@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Clients — Vertted Admin</title>
+  <link rel="icon" href="data:,">
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <style>
+    * { margin:0; padding:0; box-sizing:border-box; }
+    body { font-family:'Inter',sans-serif; background:#fafaf9; color:#1a1a24; line-height:1.5; }
+    a { text-decoration:none; color:inherit; }
+    button { font-family:'Inter',sans-serif; cursor:pointer; border:none; background:none; }
+    :root {
+      --primary:#1e2b4f; --primary-dark:#151d36;
+      --accent:#f26b21; --accent-hover:#d95b17; --accent-soft:#fdf2e8;
+      --text-main:#1a1a24; --text-muted:#5e5e6b;
+      --border-color:#e5e3df; --white:#fff;
+      --shadow-sm:0 4px 12px rgba(0,0,0,.05);
+      --shadow-md:0 12px 32px rgba(0,0,0,.08);
+      --radius-pill:50px; --radius-card:24px;
+      --green:#22c55e; --red:#ef4444; --amber:#f59e0b; --blue:#4f46e5;
+    }
+    .portal-shell { display:grid; grid-template-columns:260px 1fr; min-height:100vh; }
+    .portal-sidebar { background:var(--primary); color:#fff; padding:24px 0; position:sticky; top:0; height:100vh; display:flex; flex-direction:column; overflow-y:auto; }
+    .portal-brand { padding:0 24px 24px; border-bottom:1px solid rgba(255,255,255,.08); margin-bottom:16px; }
+    .portal-brand img { height:40px; filter:brightness(0) invert(1); opacity:.95; }
+    .portal-brand .admin-badge { display:inline-block; margin-top:8px; padding:3px 10px; border-radius:20px; background:rgba(242,107,33,.18); color:var(--accent); font-size:.65rem; font-weight:700; text-transform:uppercase; letter-spacing:.08em; }
+    .portal-nav { list-style:none; padding:0 12px; flex:1; }
+    .portal-nav li { margin-bottom:4px; }
+    .portal-nav a { display:flex; align-items:center; gap:12px; padding:12px 16px; border-radius:12px; font-size:.92rem; font-weight:500; color:rgba(255,255,255,.7); transition:all .2s; }
+    .portal-nav a i { width:18px; text-align:center; font-size:.95rem; }
+    .portal-nav a:hover { background:rgba(255,255,255,.06); color:#fff; }
+    .portal-nav a.active { background:var(--accent); color:#fff; }
+    .portal-nav .nav-section { font-size:.65rem; font-weight:700; text-transform:uppercase; letter-spacing:.1em; color:rgba(255,255,255,.35); padding:12px 16px 6px; }
+    .portal-user { padding:16px 24px; border-top:1px solid rgba(255,255,255,.08); display:flex; align-items:center; gap:12px; }
+    .portal-user img { width:36px; height:36px; border-radius:50%; object-fit:cover; }
+    .portal-user-info { flex:1; min-width:0; }
+    .portal-user-info h4 { font-size:.85rem; font-weight:600; color:#fff; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .portal-user-info span { font-size:.7rem; color:rgba(255,255,255,.55); }
+    .portal-signout { color:rgba(255,255,255,.5); font-size:.9rem; transition:color .2s; }
+    .portal-signout:hover { color:var(--accent); }
+    .portal-main { padding:32px 40px 80px; max-width:1400px; width:100%; }
+    .portal-topbar { display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:24px; gap:20px; flex-wrap:wrap; }
+    .portal-topbar h1 { font-size:1.8rem; font-weight:700; color:var(--primary); }
+    .portal-topbar p { color:var(--text-muted); font-size:.95rem; margin-top:4px; }
+    .btn-top { padding:10px 20px; border-radius:var(--radius-pill); font-weight:600; font-size:.88rem; display:inline-flex; align-items:center; gap:8px; transition:all .2s; }
+    .btn-top.ghost { background:var(--white); border:1px solid var(--border-color); color:var(--text-main); }
+    .btn-top.ghost:hover { background:#fafaf9; }
+
+    /* Page-specific */
+    .filters-bar { display:flex; gap:12px; flex-wrap:wrap; align-items:center; margin-bottom:20px; }
+    .filters-bar input { padding:11px 16px; border:1px solid var(--border-color); border-radius:var(--radius-pill); font-size:.9rem; background:#fff; min-width:280px; font-family:'Inter',sans-serif; }
+    .filters-bar input:focus { outline:none; border-color:var(--accent); box-shadow:0 0 0 3px rgba(242,107,33,.12); }
+    .muted { color:var(--text-muted); font-size:.85rem; margin-bottom:14px; }
+
+    .table-card { background:#fff; border:1px solid var(--border-color); border-radius:var(--radius-card); box-shadow:var(--shadow-sm); overflow:hidden; }
+    table.clients { width:100%; border-collapse:collapse; }
+    table.clients th, table.clients td { text-align:left; padding:14px 20px; border-bottom:1px solid var(--border-color); font-size:.9rem; }
+    table.clients th { background:#fafaf9; font-weight:600; color:var(--text-muted); font-size:.72rem; text-transform:uppercase; letter-spacing:.05em; }
+    table.clients tbody tr { transition:background .12s; }
+    table.clients tbody tr:hover { background:#fdf7f2; }
+    table.clients tbody tr:last-child td { border-bottom:none; }
+    .who { display:flex; align-items:center; gap:12px; }
+    .avatar { width:38px; height:38px; border-radius:50%; object-fit:cover; background:#f3f2ef; flex-shrink:0; }
+    .name { font-weight:600; color:var(--primary); font-size:.9rem; }
+    .sub { color:var(--text-muted); font-size:.76rem; margin-top:1px; }
+    .num { font-variant-numeric:tabular-nums; font-weight:600; color:var(--primary); }
+    .num.small { font-weight:500; color:var(--text-muted); }
+    .empty { padding:48px; text-align:center; color:var(--text-muted); }
+
+    .loading-overlay { position:fixed; inset:0; background:rgba(250,250,249,.9); backdrop-filter:blur(2px); z-index:5000; display:flex; align-items:center; justify-content:center; flex-direction:column; gap:14px; color:var(--text-muted); font-size:.95rem; }
+    .loading-overlay .spinner { width:40px; height:40px; border:3px solid var(--border-color); border-top-color:var(--accent); border-radius:50%; animation:spin .8s linear infinite; }
+    @keyframes spin { to { transform:rotate(360deg); } }
+    .loading-overlay.hidden { display:none; }
+    .toast { position:fixed; bottom:24px; right:24px; background:var(--primary); color:#fff; padding:14px 22px; border-radius:12px; font-size:.9rem; font-weight:500; box-shadow:var(--shadow-md); transform:translateY(120%); opacity:0; transition:all .3s ease; z-index:9999; display:flex; align-items:center; gap:10px; max-width:calc(100vw - 48px); }
+    .toast.show { transform:translateY(0); opacity:1; }
+    .toast.success { background:var(--green); }
+    .toast.error { background:var(--red); }
+
+    .portal-mobile-toggle { display:none; }
+    .sidebar-backdrop { position:fixed; inset:0; background:rgba(0,0,0,.4); z-index:1000; opacity:0; visibility:hidden; transition:all .2s; }
+    .sidebar-backdrop.show { opacity:1; visibility:visible; }
+    @media (max-width:900px) {
+      .portal-shell { grid-template-columns:1fr; }
+      .portal-sidebar { position:fixed; left:0; top:0; width:260px; transform:translateX(-100%); transition:transform .3s; z-index:1001; }
+      .portal-sidebar.open { transform:translateX(0); }
+      .portal-mobile-toggle { display:flex !important; position:fixed; top:16px; left:16px; width:44px; height:44px; border-radius:50%; background:var(--primary); color:#fff; align-items:center; justify-content:center; z-index:1002; font-size:1.1rem; box-shadow:var(--shadow-md); }
+      .portal-main { padding:80px 20px 40px; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="loading-overlay" id="loadingOverlay">
+    <div class="spinner"></div>
+    <span>Loading clients…</span>
+  </div>
+
+  <button class="portal-mobile-toggle" id="mobileNavToggle"><i class="fas fa-bars"></i></button>
+  <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+  <div class="portal-shell">
+    <aside class="portal-sidebar" id="portalSidebar">
+      <div class="portal-brand">
+        <a href="../../index.html"><img src="../../image/vertted-logo.jpeg" alt="Vertted" /></a>
+        <div class="admin-badge"><i class="fas fa-shield-halved" style="margin-right:4px"></i> Admin</div>
+      </div>
+      <ul class="portal-nav">
+        <li><a href="dashboard.html"><i class="fas fa-th-large"></i> Dashboard</a></li>
+        <li class="nav-section">People</li>
+        <li><a href="users.html"><i class="fas fa-users"></i> All users</a></li>
+        <li><a href="freelancers.html"><i class="fas fa-user-tie"></i> Freelancers</a></li>
+        <li><a href="clients.html" class="active"><i class="fas fa-user"></i> Clients</a></li>
+        <li class="nav-section">Marketplace</li>
+        <li><a href="gigs.html"><i class="fas fa-layer-group"></i> Gigs</a></li>
+        <li><a href="orders.html"><i class="fas fa-shopping-bag"></i> Orders</a></li>
+        <li><a href="reviews.html"><i class="fas fa-star"></i> Reviews</a></li>
+        <li class="nav-section">System</li>
+        <li><a href="settings.html"><i class="fas fa-cog"></i> Settings</a></li>
+      </ul>
+      <div class="portal-user">
+        <img src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'><circle cx='20' cy='20' r='20' fill='%23e5e3df'/></svg>" id="portalUserAvatar" alt="Admin" />
+        <div class="portal-user-info">
+          <h4 id="portalUserName">Loading…</h4>
+          <span>Administrator</span>
+        </div>
+        <button class="portal-signout" id="signOutBtn" title="Sign out"><i class="fas fa-sign-out-alt"></i></button>
+      </div>
+    </aside>
+
+    <main class="portal-main">
+      <div class="portal-topbar">
+        <div>
+          <h1>Clients</h1>
+          <p>Every client account, with order counts and last activity.</p>
+        </div>
+        <div class="actions">
+          <a href="users.html" class="btn-top ghost"><i class="fas fa-users"></i> All users</a>
+        </div>
+      </div>
+
+      <div class="filters-bar">
+        <input id="search" placeholder="Search by name, email, or company…" />
+      </div>
+      <div class="muted" id="count">Loading…</div>
+
+      <div class="table-card">
+        <table class="clients">
+          <thead>
+            <tr>
+              <th>Client</th>
+              <th>Orders</th>
+              <th>Active orders</th>
+              <th>Joined</th>
+              <th>Last activity</th>
+            </tr>
+          </thead>
+          <tbody id="rows"><tr><td colspan="5" class="empty">Loading…</td></tr></tbody>
+        </table>
+      </div>
+    </main>
+  </div>
+
+  <div class="toast" id="toast"><i class="fas fa-check-circle"></i><span id="toastMsg"></span></div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-app.js";
+    import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-auth.js";
+    import { getFirestore, collection, onSnapshot, doc, getDoc } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyDsL6tQHjXqTK0NTSDgb6SMS_1_ode2whQ",
+      authDomain: "vertted-28f7f.firebaseapp.com",
+      projectId: "vertted-28f7f",
+      storageBucket: "vertted-28f7f.firebasestorage.app",
+      messagingSenderId: "912377837951",
+      appId: "1:912377837951:web:c5550721e51b2a3a5f824a",
+      measurementId: "G-Q4FQ96Q25T"
+    };
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+    const $ = (id) => document.getElementById(id);
+
+    const toastEl = $('toast');
+    let toastTimer;
+    function toast(msg, type='success') {
+      toastEl.className = `toast ${type}`;
+      $('toastMsg').textContent = msg;
+      toastEl.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(()=>toastEl.classList.remove('show'), 3200);
+    }
+    function escapeHTML(s){ return String(s ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+    function initialsAvatar(name){ const l=(name||'U').trim().charAt(0).toUpperCase(); const svg=`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'><rect width='40' height='40' fill='%23f26b21'/><text x='50%' y='55%' font-family='Inter,sans-serif' font-size='18' fill='white' text-anchor='middle' dominant-baseline='middle'>${l}</text></svg>`; return 'data:image/svg+xml;utf8,'+svg; }
+    function toDate(ts){ if(!ts) return null; return ts.toDate ? ts.toDate() : new Date(ts); }
+    function timeAgo(ts){ const d=toDate(ts); if(!d) return '—'; const s=Math.floor((Date.now()-d.getTime())/1000); if(s<60) return 'just now'; if(s<3600) return Math.floor(s/60)+'m ago'; if(s<86400) return Math.floor(s/3600)+'h ago'; if(s<2592000) return Math.floor(s/86400)+'d ago'; return d.toLocaleDateString(); }
+    function debounce(fn,ms=200){ let t; return (...a)=>{ clearTimeout(t); t=setTimeout(()=>fn(...a),ms); }; }
+
+    const state = { clients: [], orders: [], q: '' };
+    let currentUser = null;
+    let unsubClients, unsubOrders;
+
+    const ACTIVE_STATUSES = ['pending','in_progress','in-progress','active','delivered','revision'];
+
+    // Auth guard
+    onAuthStateChanged(auth, async (user) => {
+      if (!user) { window.location.href = 'login.html'; return; }
+      try {
+        const snap = await getDoc(doc(db, 'admins', user.uid));
+        if (!snap.exists()) { await signOut(auth); window.location.href = 'login.html'; return; }
+      } catch { await signOut(auth); window.location.href = 'login.html'; return; }
+
+      currentUser = user;
+      $('portalUserName').textContent = user.displayName || 'Admin';
+      $('portalUserAvatar').src = user.photoURL || initialsAvatar(user.displayName);
+
+      unsubClients = onSnapshot(collection(db, 'clients'), (snap) => {
+        state.clients = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        render();
+      }, (err) => { console.warn('clients', err); $('rows').innerHTML = `<tr><td colspan="5" class="empty">Could not load clients (${escapeHTML(err.message)}).</td></tr>`; });
+
+      unsubOrders = onSnapshot(collection(db, 'orders'), (snap) => {
+        state.orders = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        render();
+      }, (err) => { console.warn('orders', err); });
+
+      $('loadingOverlay').classList.add('hidden');
+    });
+
+    $('signOutBtn').addEventListener('click', async () => { await signOut(auth); window.location.href = 'login.html'; });
+    $('mobileNavToggle').addEventListener('click', () => { $('portalSidebar').classList.toggle('open'); $('sidebarBackdrop').classList.toggle('show'); });
+    $('sidebarBackdrop').addEventListener('click', () => { $('portalSidebar').classList.remove('open'); $('sidebarBackdrop').classList.remove('show'); });
+
+    function render() {
+      const q = state.q.toLowerCase();
+      const filtered = state.clients.filter(c => {
+        if (!q) return true;
+        const hay = [c.displayName, c.name, c.companyName, c.fullName, c.email]
+          .filter(Boolean).join(' ').toLowerCase();
+        return hay.includes(q);
+      });
+
+      const perClient = new Map();
+      for (const o of state.orders) {
+        const cid = o.clientId || o.clientUid;
+        if (!cid) continue;
+        if (!perClient.has(cid)) perClient.set(cid, { total: 0, active: 0, last: null });
+        const rec = perClient.get(cid);
+        rec.total += 1;
+        if (ACTIVE_STATUSES.includes((o.status || '').toLowerCase())) rec.active += 1;
+        const d = toDate(o.updatedAt) || toDate(o.createdAt);
+        if (d && (!rec.last || d > rec.last)) rec.last = d;
+      }
+
+      $('count').textContent = `${filtered.length} of ${state.clients.length} clients`;
+
+      const tbody = $('rows');
+      if (!filtered.length) {
+        tbody.innerHTML = `<tr><td colspan="5" class="empty">No clients match.</td></tr>`;
+        return;
+      }
+
+      const sorted = filtered.map(c => {
+        const agg = perClient.get(c.id) || { total:0, active:0, last:null };
+        const last = agg.last || toDate(c.lastActiveAt) || toDate(c.updatedAt) || toDate(c.createdAt);
+        return { c, agg, last };
+      }).sort((a,b) => (b.last?.getTime()||0) - (a.last?.getTime()||0));
+
+      tbody.innerHTML = sorted.map(({c, agg, last}) => {
+        const name = c.displayName || c.name || c.companyName || c.fullName || '(no name)';
+        const email = c.email || c.id;
+        const ava = c.photoURL || c.avatar;
+        const avaHTML = ava
+          ? `<img class="avatar" src="${escapeHTML(ava)}" onerror="this.onerror=null;this.src='${initialsAvatar(name)}'">`
+          : `<img class="avatar" src="${initialsAvatar(name)}" alt="">`;
+        const joined = toDate(c.createdAt);
+        return `<tr>
+          <td><div class="who">${avaHTML}<div>
+            <div class="name">${escapeHTML(name)}</div>
+            <div class="sub">${escapeHTML(email)}</div>
+          </div></div></td>
+          <td class="num">${agg.total}</td>
+          <td class="num small">${agg.active}</td>
+          <td>${joined ? joined.toLocaleDateString() : '—'}</td>
+          <td>${last ? timeAgo(last) : '—'}</td>
+        </tr>`;
+      }).join('');
+    }
+
+    $('search').addEventListener('input', debounce(e => { state.q = e.target.value.trim(); render(); }));
+
+    window.addEventListener('beforeunload', () => { unsubClients?.(); unsubOrders?.(); });
+  </script>
+</body>
+</html>

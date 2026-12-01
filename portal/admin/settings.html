@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Settings — Vertted Admin</title>
+  <link rel="icon" href="data:,">
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <style>
+    * { margin:0; padding:0; box-sizing:border-box; }
+    body { font-family:'Inter',sans-serif; background:#fafaf9; color:#1a1a24; line-height:1.5; }
+    a { text-decoration:none; color:inherit; }
+    button { font-family:'Inter',sans-serif; cursor:pointer; border:none; background:none; }
+    :root {
+      --primary:#1e2b4f; --primary-dark:#151d36;
+      --accent:#f26b21; --accent-hover:#d95b17; --accent-soft:#fdf2e8;
+      --text-main:#1a1a24; --text-muted:#5e5e6b;
+      --border-color:#e5e3df; --white:#fff;
+      --shadow-sm:0 4px 12px rgba(0,0,0,.05);
+      --shadow-md:0 12px 32px rgba(0,0,0,.08);
+      --radius-pill:50px; --radius-card:24px;
+      --green:#22c55e; --red:#ef4444; --amber:#f59e0b; --blue:#4f46e5;
+    }
+    .portal-shell { display:grid; grid-template-columns:260px 1fr; min-height:100vh; }
+    .portal-sidebar { background:var(--primary); color:#fff; padding:24px 0; position:sticky; top:0; height:100vh; display:flex; flex-direction:column; overflow-y:auto; }
+    .portal-brand { padding:0 24px 24px; border-bottom:1px solid rgba(255,255,255,.08); margin-bottom:16px; }
+    .portal-brand img { height:40px; filter:brightness(0) invert(1); opacity:.95; }
+    .portal-brand .admin-badge { display:inline-block; margin-top:8px; padding:3px 10px; border-radius:20px; background:rgba(242,107,33,.18); color:var(--accent); font-size:.65rem; font-weight:700; text-transform:uppercase; letter-spacing:.08em; }
+    .portal-nav { list-style:none; padding:0 12px; flex:1; }
+    .portal-nav li { margin-bottom:4px; }
+    .portal-nav a { display:flex; align-items:center; gap:12px; padding:12px 16px; border-radius:12px; font-size:.92rem; font-weight:500; color:rgba(255,255,255,.7); transition:all .2s; }
+    .portal-nav a i { width:18px; text-align:center; font-size:.95rem; }
+    .portal-nav a:hover { background:rgba(255,255,255,.06); color:#fff; }
+    .portal-nav a.active { background:var(--accent); color:#fff; }
+    .portal-nav .nav-section { font-size:.65rem; font-weight:700; text-transform:uppercase; letter-spacing:.1em; color:rgba(255,255,255,.35); padding:12px 16px 6px; }
+    .portal-user { padding:16px 24px; border-top:1px solid rgba(255,255,255,.08); display:flex; align-items:center; gap:12px; }
+    .portal-user img { width:36px; height:36px; border-radius:50%; object-fit:cover; }
+    .portal-user-info { flex:1; min-width:0; }
+    .portal-user-info h4 { font-size:.85rem; font-weight:600; color:#fff; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .portal-user-info span { font-size:.7rem; color:rgba(255,255,255,.55); }
+    .portal-signout { color:rgba(255,255,255,.5); font-size:.9rem; transition:color .2s; }
+    .portal-signout:hover { color:var(--accent); }
+    .portal-main { padding:32px 40px 80px; max-width:1100px; width:100%; }
+    .portal-topbar { display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:24px; gap:20px; flex-wrap:wrap; }
+    .portal-topbar h1 { font-size:1.8rem; font-weight:700; color:var(--primary); }
+    .portal-topbar p { color:var(--text-muted); font-size:.95rem; margin-top:4px; }
+    .btn-top { padding:10px 20px; border-radius:var(--radius-pill); font-weight:600; font-size:.88rem; display:inline-flex; align-items:center; gap:8px; transition:all .2s; }
+    .btn-top.ghost { background:var(--white); border:1px solid var(--border-color); color:var(--text-main); }
+    .btn-top.ghost:hover { background:#fafaf9; }
+
+    /* Page-specific */
+    .panel { background:#fff; border:1px solid var(--border-color); border-radius:var(--radius-card); box-shadow:var(--shadow-sm); padding:24px; margin-bottom:20px; }
+    .panel h2 { font-size:1.05rem; font-weight:700; color:var(--primary); margin-bottom:4px; display:flex; align-items:center; gap:10px; }
+    .panel h2 i { color:var(--accent); font-size:.95rem; }
+    .panel p.desc { color:var(--text-muted); font-size:.85rem; margin-bottom:18px; }
+    .toggle-row { display:flex; justify-content:space-between; align-items:center; padding:14px 0; border-bottom:1px solid var(--border-color); gap:16px; }
+    .toggle-row:last-child { border-bottom:none; padding-bottom:0; }
+    .toggle-row .lbl { font-weight:600; font-size:.9rem; color:var(--primary); }
+    .toggle-row .sub { color:var(--text-muted); font-size:.78rem; margin-top:2px; max-width:520px; }
+    .switch { position:relative; display:inline-block; width:46px; height:26px; flex-shrink:0; }
+    .switch input { opacity:0; width:0; height:0; }
+    .switch .slider { position:absolute; inset:0; background:#d1cfc9; border-radius:26px; transition:.2s; cursor:pointer; }
+    .switch .slider::before { content:""; position:absolute; height:20px; width:20px; left:3px; bottom:3px; background:#fff; border-radius:50%; transition:.2s; }
+    .switch input:checked + .slider { background:var(--accent); }
+    .switch input:checked + .slider::before { transform:translateX(20px); }
+    .switch input:disabled + .slider { opacity:.5; cursor:not-allowed; }
+
+    .kv { display:grid; grid-template-columns:200px 1fr; gap:12px 18px; font-size:.88rem; }
+    .kv dt { color:var(--text-muted); font-weight:500; }
+    .kv dd { margin:0; font-weight:600; color:var(--primary); word-break:break-all; }
+    .kv code { font-family:'SF Mono', Menlo, monospace; font-size:.78rem; background:#fafaf9; padding:2px 6px; border-radius:4px; }
+
+    .save-bar { display:flex; gap:10px; justify-content:flex-end; margin-top:4px; }
+    .btn { border:0; padding:11px 18px; border-radius:var(--radius-pill); font-size:.85rem; font-weight:600; cursor:pointer; transition:all .2s; }
+    .btn.primary { background:var(--accent); color:#fff; }
+    .btn.primary:hover { background:var(--accent-hover); }
+    .btn.primary:disabled { background:#d1cfc9; cursor:not-allowed; }
+    .btn.ghost { background:#f3f2ef; color:var(--text-main); }
+    .btn.ghost:hover { background:#e5e3df; }
+
+    .loading-overlay { position:fixed; inset:0; background:rgba(250,250,249,.9); backdrop-filter:blur(2px); z-index:5000; display:flex; align-items:center; justify-content:center; flex-direction:column; gap:14px; color:var(--text-muted); font-size:.95rem; }
+    .loading-overlay .spinner { width:40px; height:40px; border:3px solid var(--border-color); border-top-color:var(--accent); border-radius:50%; animation:spin .8s linear infinite; }
+    @keyframes spin { to { transform:rotate(360deg); } }
+    .loading-overlay.hidden { display:none; }
+    .toast { position:fixed; bottom:24px; right:24px; background:var(--primary); color:#fff; padding:14px 22px; border-radius:12px; font-size:.9rem; font-weight:500; box-shadow:var(--shadow-md); transform:translateY(120%); opacity:0; transition:all .3s ease; z-index:9999; display:flex; align-items:center; gap:10px; max-width:calc(100vw - 48px); }
+    .toast.show { transform:translateY(0); opacity:1; }
+    .toast.success { background:var(--green); }
+    .toast.error { background:var(--red); }
+
+    .portal-mobile-toggle { display:none; }
+    .sidebar-backdrop { position:fixed; inset:0; background:rgba(0,0,0,.4); z-index:1000; opacity:0; visibility:hidden; transition:all .2s; }
+    .sidebar-backdrop.show { opacity:1; visibility:visible; }
+    @media (max-width:900px) {
+      .portal-shell { grid-template-columns:1fr; }
+      .portal-sidebar { position:fixed; left:0; top:0; width:260px; transform:translateX(-100%); transition:transform .3s; z-index:1001; }
+      .portal-sidebar.open { transform:translateX(0); }
+      .portal-mobile-toggle { display:flex !important; position:fixed; top:16px; left:16px; width:44px; height:44px; border-radius:50%; background:var(--primary); color:#fff; align-items:center; justify-content:center; z-index:1002; font-size:1.1rem; box-shadow:var(--shadow-md); }
+      .portal-main { padding:80px 20px 40px; }
+      .kv { grid-template-columns:1fr; gap:4px 0; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="loading-overlay" id="loadingOverlay">
+    <div class="spinner"></div>
+    <span>Loading settings…</span>
+  </div>
+
+  <button class="portal-mobile-toggle" id="mobileNavToggle"><i class="fas fa-bars"></i></button>
+  <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+  <div class="portal-shell">
+    <aside class="portal-sidebar" id="portalSidebar">
+      <div class="portal-brand">
+        <a href="../../index.html"><img src="../../image/vertted-logo.jpeg" alt="Vertted" /></a>
+        <div class="admin-badge"><i class="fas fa-shield-halved" style="margin-right:4px"></i> Admin</div>
+      </div>
+      <ul class="portal-nav">
+        <li><a href="dashboard.html"><i class="fas fa-th-large"></i> Dashboard</a></li>
+        <li class="nav-section">People</li>
+        <li><a href="users.html"><i class="fas fa-users"></i> All users</a></li>
+        <li><a href="freelancers.html"><i class="fas fa-user-tie"></i> Freelancers</a></li>
+        <li><a href="clients.html"><i class="fas fa-user"></i> Clients</a></li>
+        <li class="nav-section">Marketplace</li>
+        <li><a href="gigs.html"><i class="fas fa-layer-group"></i> Gigs</a></li>
+        <li><a href="orders.html"><i class="fas fa-shopping-bag"></i> Orders</a></li>
+        <li><a href="reviews.html"><i class="fas fa-star"></i> Reviews</a></li>
+        <li class="nav-section">System</li>
+        <li><a href="settings.html" class="active"><i class="fas fa-cog"></i> Settings</a></li>
+      </ul>
+      <div class="portal-user">
+        <img src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'><circle cx='20' cy='20' r='20' fill='%23e5e3df'/></svg>" id="portalUserAvatar" alt="Admin" />
+        <div class="portal-user-info">
+          <h4 id="portalUserName">Loading…</h4>
+          <span>Administrator</span>
+        </div>
+        <button class="portal-signout" id="signOutBtn" title="Sign out"><i class="fas fa-sign-out-alt"></i></button>
+      </div>
+    </aside>
+
+    <main class="portal-main">
+      <div class="portal-topbar">
+        <div>
+          <h1>Settings</h1>
+          <p>Marketplace behaviour and platform info.</p>
+        </div>
+        <div class="actions">
+          <a href="dashboard.html" class="btn-top ghost"><i class="fas fa-th-large"></i> Dashboard</a>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2><i class="fas fa-sliders"></i> Marketplace controls</h2>
+        <p class="desc">Saved to <code>settings/marketplace</code>. Read by the client and freelancer portals.</p>
+
+        <div class="toggle-row">
+          <div>
+            <div class="lbl">Auto-approve new gigs</div>
+            <div class="sub">Newly published gigs go live immediately without admin review.</div>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="autoApproveGigs" />
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="toggle-row">
+          <div>
+            <div class="lbl">Auto-approve reviews</div>
+            <div class="sub">Client reviews appear on the marketplace without moderation.</div>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="autoApproveReviews" />
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="toggle-row">
+          <div>
+            <div class="lbl">Maintenance mode</div>
+            <div class="sub">Shows a maintenance banner on the public marketplace. Admin portal stays usable.</div>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="maintenanceMode" />
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="save-bar">
+          <button class="btn ghost" id="resetBtn">Reset</button>
+          <button class="btn primary" id="saveBtn" disabled>Save changes</button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2><i class="fas fa-circle-info"></i> Platform info</h2>
+        <p class="desc">Read-only — for debugging and support.</p>
+        <dl class="kv">
+          <dt>Project ID</dt><dd><code>vertted-28f7f</code></dd>
+          <dt>Firebase Auth UID</dt><dd id="infoUid"><code>—</code></dd>
+          <dt>Email</dt><dd id="infoEmail">—</dd>
+          <dt>Admin doc</dt><dd><code>admins/&lt;uid&gt;</code></dd>
+          <dt>Users (freelancers)</dt><dd id="infoFreelancers">—</dd>
+          <dt>Clients</dt><dd id="infoClients">—</dd>
+          <dt>Gigs</dt><dd id="infoGigs">—</dd>
+          <dt>Orders</dt><dd id="infoOrders">—</dd>
+          <dt>Reviews</dt><dd id="infoReviews">—</dd>
+        </dl>
+      </div>
+
+      <div class="panel">
+        <h2><i class="fas fa-user-shield"></i> Admin access</h2>
+        <p class="desc">
+          Admin access is granted by the existence of <code>admins/&lt;uid&gt;</code> in Firestore.
+          Per the security rules, the client cannot write to this collection — add or remove admins
+          in the Firebase Console.
+        </p>
+        <dl class="kv">
+          <dt>Your UID</dt><dd><code id="infoUid2">—</code></dd>
+          <dt>To add an admin</dt><dd>Firestore → <code>admins</code> → + Add document → paste their UID → add <code>role: "admin"</code></dd>
+          <dt>To revoke</dt><dd>Delete the <code>admins/&lt;uid&gt;</code> document</dd>
+        </dl>
+      </div>
+    </main>
+  </div>
+
+  <div class="toast" id="toast"><i class="fas fa-check-circle"></i><span id="toastMsg"></span></div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-app.js";
+    import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-auth.js";
+    import {
+      getFirestore, doc, getDoc, setDoc, onSnapshot, collection, serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyDsL6tQHjXqTK0NTSDgb6SMS_1_ode2whQ",
+      authDomain: "vertted-28f7f.firebaseapp.com",
+      projectId: "vertted-28f7f",
+      storageBucket: "vertted-28f7f.firebasestorage.app",
+      messagingSenderId: "912377837951",
+      appId: "1:912377837951:web:c5550721e51b2a3a5f824a",
+      measurementId: "G-Q4FQ96Q25T"
+    };
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+    const $ = (id) => document.getElementById(id);
+
+    const toastEl = $('toast');
+    let toastTimer;
+    function toast(msg, type='success') {
+      toastEl.className = `toast ${type}`;
+      $('toastMsg').textContent = msg;
+      toastEl.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(()=>toastEl.classList.remove('show'), 3200);
+    }
+    function initialsAvatar(name){ const l=(name||'U').trim().charAt(0).toUpperCase(); const svg=`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'><rect width='40' height='40' fill='%23f26b21'/><text x='50%' y='55%' font-family='Inter,sans-serif' font-size='18' fill='white' text-anchor='middle' dominant-baseline='middle'>${l}</text></svg>`; return 'data:image/svg+xml;utf8,'+svg; }
+
+    const state = { saved: {}, draft: {}, clean: true };
+    let currentUser = null;
+    let unsubSettings;
+    const unsubs = [];
+
+    const SETTINGS_REF = () => doc(db, 'settings', 'marketplace');
+    const DEFAULTS = { autoApproveGigs: false, autoApproveReviews: false, maintenanceMode: false };
+
+    onAuthStateChanged(auth, async (user) => {
+      if (!user) { window.location.href = 'login.html'; return; }
+      try {
+        const snap = await getDoc(doc(db, 'admins', user.uid));
+        if (!snap.exists()) { await signOut(auth); window.location.href = 'login.html'; return; }
+      } catch { await signOut(auth); window.location.href = 'login.html'; return; }
+
+      currentUser = user;
+      $('portalUserName').textContent = user.displayName || 'Admin';
+      $('portalUserAvatar').src = user.photoURL || initialsAvatar(user.displayName);
+
+      $('infoUid').innerHTML = `<code>${user.uid}</code>`;
+      $('infoUid2').textContent = user.uid;
+      $('infoEmail').textContent = user.email || '—';
+
+      // Live settings doc — creates defaults in memory if missing
+      unsubSettings = onSnapshot(SETTINGS_REF(), (snap) => {
+        const data = snap.exists() ? snap.data() : DEFAULTS;
+        state.saved = { ...DEFAULTS, ...data };
+        state.draft = { ...state.saved };
+        state.clean = true;
+        applyDraftToUI();
+        updateSaveBtn();
+      }, (err) => {
+        console.warn('settings', err);
+        state.saved = { ...DEFAULTS };
+        state.draft = { ...DEFAULTS };
+        applyDraftToUI();
+      });
+      unsubs.push(unsubSettings);
+
+      // Lightweight counts for the info panel
+      ['profiles', 'clients', 'gigs', 'orders', 'reviews'].forEach(coll => {
+        const u = onSnapshot(collection(db, coll), (snap) => {
+          const map = { profiles: 'infoFreelancers', clients: 'infoClients', gigs: 'infoGigs', orders: 'infoOrders', reviews: 'infoReviews' };
+          $(map[coll]).textContent = snap.size.toLocaleString();
+        }, (err) => console.warn(coll, err));
+        unsubs.push(u);
+      });
+
+      $('loadingOverlay').classList.add('hidden');
+    });
+
+    $('signOutBtn').addEventListener('click', async () => { await signOut(auth); window.location.href = 'login.html'; });
+    $('mobileNavToggle').addEventListener('click', () => { $('portalSidebar').classList.toggle('open'); $('sidebarBackdrop').classList.toggle('show'); });
+    $('sidebarBackdrop').addEventListener('click', () => { $('portalSidebar').classList.remove('open'); $('sidebarBackdrop').classList.remove('show'); });
+
+    function applyDraftToUI() {
+      $('autoApproveGigs').checked = !!state.draft.autoApproveGigs;
+      $('autoApproveReviews').checked = !!state.draft.autoApproveReviews;
+      $('maintenanceMode').checked = !!state.draft.maintenanceMode;
+    }
+
+    function readUI() {
+      return {
+        autoApproveGigs: $('autoApproveGigs').checked,
+        autoApproveReviews: $('autoApproveReviews').checked,
+        maintenanceMode: $('maintenanceMode').checked
+      };
+    }
+
+    function same(a, b) {
+      return a.autoApproveGigs === b.autoApproveGigs
+        && a.autoApproveReviews === b.autoApproveReviews
+        && a.maintenanceMode === b.maintenanceMode;
+    }
+
+    function updateSaveBtn() {
+      const d = readUI();
+      state.draft = d;
+      state.clean = same(d, state.saved);
+      $('saveBtn').disabled = state.clean;
+    }
+
+    ['autoApproveGigs', 'autoApproveReviews', 'maintenanceMode'].forEach(id => {
+      $(id).addEventListener('change', updateSaveBtn);
+    });
+
+    $('resetBtn').addEventListener('click', () => {
+      state.draft = { ...state.saved };
+      applyDraftToUI();
+      updateSaveBtn();
+      toast('Reverted to saved values', 'success');
+    });
+
+    $('saveBtn').addEventListener('click', async () => {
+      $('saveBtn').disabled = true;
+      try {
+        await setDoc(SETTINGS_REF(), {
+          ...readUI(),
+          updatedAt: serverTimestamp(),
+          updatedBy: currentUser.uid
+        }, { merge: true });
+        toast('Settings saved', 'success');
+      } catch (err) {
+        console.error(err);
+        toast('Could not save settings: ' + err.message, 'error');
+        $('saveBtn').disabled = false;
+      }
+    });
+
+    window.addEventListener('beforeunload', () => { unsubs.forEach(u => u?.()); });
+  </script>
+</body>
+</html>
