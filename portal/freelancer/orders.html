@@ -109,7 +109,6 @@
       align-items: start;
     }
 
-    /* Orders list */
     .orders-list {
       display: flex; flex-direction: column; gap: 12px;
     }
@@ -402,7 +401,7 @@
     .modal-panel {
       background: var(--white);
       border-radius: var(--radius-card);
-      width: 100%; max-width: 560px;
+      width: 100%; max-width: 580px;
       max-height: 90vh;
       overflow-y: auto;
       box-shadow: 0 24px 64px rgba(0,0,0,.18);
@@ -451,57 +450,77 @@
       border-color: var(--primary);
       box-shadow: 0 0 0 3px rgba(30,43,79,.08);
     }
-    .file-drop {
-      border: 2px dashed var(--border-color);
-      border-radius: 12px;
-      padding: 18px;
-      text-align: center;
-      cursor: pointer;
-      transition: all .2s;
-      background: #fafaf9;
+
+    /* Link input row */
+    .link-row {
+      display: grid;
+      grid-template-columns: 1fr 1.6fr auto;
+      gap: 8px;
     }
-    .file-drop:hover, .file-drop.dragover {
-      border-color: var(--accent);
-      background: var(--accent-soft);
+    .link-row input {
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-family: 'Inter', sans-serif;
+      font-size: .88rem;
+      background: var(--white);
+      color: var(--text-main);
+      width: 100%;
     }
-    .file-drop i { font-size: 1.4rem; color: var(--text-muted); margin-bottom: 6px; display: block; }
-    .file-drop p { font-size: .85rem; color: var(--text-main); font-weight: 500; margin-bottom: 2px; }
-    .file-drop small { font-size: .75rem; color: var(--text-muted); }
-    .file-list { list-style: none; display: flex; flex-direction: column; gap: 6px; margin-top: 10px; }
-    .file-list li {
+    .link-row input:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(30,43,79,.08);
+    }
+    .link-add-btn {
+      padding: 10px 16px;
+      border-radius: 10px;
+      background: var(--primary);
+      color: #fff;
+      font-weight: 600;
+      font-size: .85rem;
+      white-space: nowrap;
+      transition: background .2s;
+    }
+    .link-add-btn:hover { background: var(--primary-dark); }
+
+    .link-list {
+      list-style: none;
+      display: flex; flex-direction: column; gap: 6px;
+      margin-top: 4px;
+    }
+    .link-list li {
       display: flex; align-items: center; gap: 8px;
-      padding: 8px 10px;
+      padding: 9px 12px;
       background: #fafaf9;
-      border-radius: 8px;
-      font-size: .82rem;
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      font-size: .84rem;
     }
-    .file-list li i { color: var(--accent); }
-    .file-list li span { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .file-list li button {
-      color: var(--red); font-size: .85rem;
-      width: 20px; height: 20px;
+    .link-list li i.fa-link { color: var(--accent); font-size: .8rem; }
+    .link-list li .link-meta { flex: 1; min-width: 0; }
+    .link-list li .link-name {
+      font-weight: 600;
+      color: var(--primary);
+      overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    }
+    .link-list li .link-url {
+      color: var(--text-muted);
+      font-size: .74rem;
+      overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    }
+    .link-list li button {
+      color: var(--red);
+      font-size: .85rem;
+      width: 24px; height: 24px;
       display: flex; align-items: center; justify-content: center;
     }
-
-    /* Upload progress */
-    .upload-progress {
-      position: fixed; bottom: 24px; left: 50%;
-      transform: translateX(-50%);
-      background: var(--primary); color: #fff;
-      padding: 12px 20px; border-radius: 12px;
-      font-size: .85rem;
-      box-shadow: var(--shadow-md);
-      z-index: 9999;
-      display: none;
-      align-items: center; gap: 10px;
+    .link-hint {
+      font-size: .78rem;
+      color: var(--text-muted);
+      line-height: 1.5;
+      margin-top: 2px;
     }
-    .upload-progress.show { display: flex; }
-    .upload-progress .bar {
-      width: 100px; height: 4px;
-      background: rgba(255,255,255,.2);
-      border-radius: 4px; overflow: hidden;
-    }
-    .upload-progress .bar span { display: block; height: 100%; background: var(--accent); width: 0%; transition: width .2s; }
 
     /* Toast */
     .toast {
@@ -562,6 +581,7 @@
         box-shadow: var(--shadow-md);
       }
       .portal-main { padding: 80px 16px 40px; }
+      .link-row { grid-template-columns: 1fr; }
     }
     .portal-mobile-toggle { display: none; }
     .sidebar-backdrop {
@@ -612,7 +632,6 @@
         </div>
       </div>
 
-      <!-- Status tabs -->
       <div class="status-tabs" id="statusTabs">
         <button class="status-tab active" data-status="all">All <span class="count" id="countAll">0</span></button>
         <button class="status-tab" data-status="active">Active <span class="count" id="countActive">0</span></button>
@@ -643,7 +662,7 @@
     </main>
   </div>
 
-  <!-- ===== DELIVERY MODAL ===== -->
+  <!-- ===== DELIVERY MODAL (link-based, no Storage) ===== -->
   <div class="modal-backdrop" id="deliveryModal">
     <div class="modal-panel">
       <div class="modal-header">
@@ -656,14 +675,17 @@
           <textarea class="form-textarea" id="deliveryNote" placeholder="Here's the final file with everything you asked for…"></textarea>
         </div>
         <div class="form-row">
-          <label>Files</label>
-          <div class="file-drop" id="deliveryDropzone">
-            <i class="fas fa-cloud-upload-alt"></i>
-            <p>Click or drop files here</p>
-            <small>Any file type · max 25MB each · up to 10 files</small>
-            <input type="file" id="deliveryFileInput" multiple hidden />
+          <label>File links</label>
+          <div class="link-row">
+            <input id="linkName" placeholder="File name (optional)" />
+            <input id="linkUrl" placeholder="https://drive.google.com/…" />
+            <button class="link-add-btn" id="linkAddBtn" type="button"><i class="fas fa-plus"></i> Add</button>
           </div>
-          <ul class="file-list" id="deliveryFileList"></ul>
+          <p class="link-hint">
+            Paste a shareable link from Google Drive, Dropbox, Imgur, or any site.
+            Buyers will see it as a clickable download link. Up to 10 links per delivery.
+          </p>
+          <ul class="link-list" id="linkList"></ul>
         </div>
       </div>
       <div class="modal-footer">
@@ -673,27 +695,17 @@
     </div>
   </div>
 
-  <!-- Upload progress -->
-  <div class="upload-progress" id="uploadProgress">
-    <i class="fas fa-cloud-upload-alt"></i>
-    <span>Uploading…</span>
-    <div class="bar"><span id="uploadBar"></span></div>
-  </div>
-
   <!-- Toast -->
   <div class="toast" id="toast"><i class="fas fa-check-circle"></i><span id="toastMsg"></span></div>
 
-  <!-- ===== FIREBASE ===== -->
+  <!-- ===== FIREBASE (no Storage imports) ===== -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-app.js";
     import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-auth.js";
     import {
       getFirestore, collection, query, where, orderBy, onSnapshot,
-      doc, getDoc, updateDoc, addDoc, serverTimestamp, increment
+      doc, getDoc, updateDoc, addDoc, serverTimestamp
     } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
-    import {
-      getStorage, ref as storageRef, uploadBytesResumable, getDownloadURL
-    } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-storage.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyDsL6tQHjXqTK0NTSDgb6SMS_1_ode2whQ",
@@ -708,17 +720,20 @@
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
     const db = getFirestore(app);
-    const storage = getStorage(app);
 
     // ==========================================
     // State
     // ==========================================
     let currentUser = null;
-    let orders = [];             // [{id, ...data}]
+    let orders = [];
     let activeStatus = 'all';
     let activeOrderId = null;
     let unsubOrders = null;
-    let deliveryFiles = [];
+
+    // Link-based delivery files. Each entry: { name, url, size, path }
+    // size and path stay empty for link-based deliveries — the buyer page
+    // gracefully hides the size when it's 0.
+    let deliveryLinks = [];
 
     const $ = (id) => document.getElementById(id);
 
@@ -758,6 +773,19 @@
       if (kb < 1024) return kb.toFixed(1) + ' KB';
       return (kb / 1024).toFixed(1) + ' MB';
     }
+    function isValidUrl(str) {
+      try {
+        const u = new URL(str);
+        return u.protocol === 'http:' || u.protocol === 'https:';
+      } catch { return false; }
+    }
+    function fileNameFromUrl(url) {
+      try {
+        const u = new URL(url);
+        const last = u.pathname.split('/').filter(Boolean).pop() || '';
+        return decodeURIComponent(last) || u.hostname;
+      } catch { return url; }
+    }
     const STATUS_LABELS = {
       active: 'Active',
       in_progress: 'Active',
@@ -789,7 +817,6 @@
 
       loadOrders();
 
-      // Auto-open from URL (?order=...)
       const wanted = new URLSearchParams(window.location.search).get('order');
       if (wanted) {
         const tryOpen = setInterval(() => {
@@ -802,7 +829,6 @@
       }
     });
 
-    // EDIT 7 — sign-out wrapped in try/catch
     $('signOutBtn').addEventListener('click', async () => {
       try {
         await signOut(auth);
@@ -840,18 +866,12 @@
         $('loadingOverlay').classList.add('hidden');
         if (activeOrderId) renderDetail();
       }, (err) => {
-        // EDIT 1 — surface index-link / permission-denied distinctly
         console.error('orders listener', err);
         $('loadingOverlay').classList.add('hidden');
-
         if (err.code === 'failed-precondition' && /index/i.test(err.message)) {
           const m = err.message.match(/https:\/\/console\.firebase\.google\.com\/\S+/);
           toast('Order index missing — see console for the create-index link', 'error');
-          if (m) {
-            console.info('%cCreate the index here: ' + m[0], 'color:#f26b21;font-weight:bold;font-size:13px');
-          } else {
-            console.info('%cMissing composite index on orders (freelancerUid ASC, createdAt DESC). Open Firestore Console → Indexes → Add index.', 'color:#f26b21;font-weight:bold');
-          }
+          if (m) console.info('%cCreate the index here: ' + m[0], 'color:#f26b21;font-weight:bold;font-size:13px');
         } else if (err.code === 'permission-denied') {
           toast('Permission denied — check your Firestore rules', 'error');
         } else {
@@ -874,9 +894,6 @@
       badge.style.display = active > 0 ? 'inline-block' : 'none';
     }
 
-    // ==========================================
-    // Status tabs
-    // ==========================================
     document.querySelectorAll('.status-tab').forEach(tab => {
       tab.addEventListener('click', () => {
         document.querySelectorAll('.status-tab').forEach(t => t.classList.remove('active'));
@@ -886,9 +903,6 @@
       });
     });
 
-    // ==========================================
-    // Render orders list
-    // ==========================================
     function renderOrders() {
       const list = $('ordersList');
       const filtered = activeStatus === 'all'
@@ -942,9 +956,6 @@
       });
     }
 
-    // ==========================================
-    // Select order → render detail
-    // ==========================================
     function selectOrder(orderId) {
       activeOrderId = orderId;
       renderOrders();
@@ -963,7 +974,6 @@
 
       const statusKey = order.status === 'in_progress' ? 'active' : order.status;
 
-      // Header
       $('detailKicker').textContent = `${STATUS_LABELS[order.status] || order.status} order · #${order.id.slice(0, 8)}`;
       $('detailTitle').textContent = order.title || 'Untitled order';
       $('detailMeta').innerHTML = `
@@ -971,7 +981,6 @@
         <span><i class="far fa-calendar"></i> ${formatDate(order.createdAt)}</span>
         ${order.threadId ? `<span style="cursor:pointer;color:var(--accent);font-weight:600" id="openThreadLink"><i class="fas fa-comment-dots"></i> Open chat</span>` : ''}
       `;
-      // EDIT 6 — guard against a missing openThreadLink span
       const openLink = $('openThreadLink');
       if (openLink) {
         openLink.addEventListener('click', () => {
@@ -979,7 +988,6 @@
         });
       }
 
-      // Body
       const revLeft = Math.max(0, (order.revisionsAllowed ?? 2) - (order.revisionCount || 0));
       $('detailBody').innerHTML = `
         <div class="detail-section">
@@ -1042,9 +1050,9 @@
                   <ul class="delivery-files">
                     ${d.files.map(f => `
                       <li>
-                        <i class="fas fa-file"></i>
-                        <a href="${f.url}" target="_blank" rel="noopener">${escapeHTML(f.name)}</a>
-                        <span class="size">${formatSize(f.size)}</span>
+                        <i class="fas fa-link"></i>
+                        <a href="${escapeHTML(f.url)}" target="_blank" rel="noopener">${escapeHTML(f.name || fileNameFromUrl(f.url))}</a>
+                        ${formatSize(f.size) ? `<span class="size">${formatSize(f.size)}</span>` : ''}
                       </li>
                     `).join('')}
                   </ul>
@@ -1063,7 +1071,6 @@
         </div>
       `;
 
-      // Footer actions
       const footer = $('detailFooter');
       footer.innerHTML = '';
       const btn = (label, icon, cls, handler, disabled = false) => {
@@ -1091,17 +1098,12 @@
         });
       }
 
-      if (footer.children.length === 0) {
-        footer.style.display = 'none';
-      } else {
-        footer.style.display = 'flex';
-      }
+      footer.style.display = footer.children.length ? 'flex' : 'none';
     }
 
     // ==========================================
-    // Actions
+    // Cancel order — order write first, thread write best-effort
     // ==========================================
-    // EDIT 5 — order write and thread write decoupled
     async function cancelOrder(order) {
       if (!confirm(`Cancel order "${order.title}"? The client will be notified.`)) return;
 
@@ -1137,12 +1139,14 @@
     }
 
     // ==========================================
-    // Delivery modal
+    // Delivery modal — link-based, no Storage
     // ==========================================
     function openDeliveryModal() {
-      deliveryFiles = [];
+      deliveryLinks = [];
       $('deliveryNote').value = '';
-      renderDeliveryFiles();
+      $('linkName').value = '';
+      $('linkUrl').value = '';
+      renderLinkList();
       $('deliveryModal').classList.add('show');
       document.body.style.overflow = 'hidden';
       setTimeout(() => $('deliveryNote').focus(), 100);
@@ -1157,180 +1161,146 @@
       if (e.target.id === 'deliveryModal') closeDeliveryModal();
     });
 
-    $('deliveryDropzone').addEventListener('click', () => $('deliveryFileInput').click());
-    $('deliveryFileInput').addEventListener('change', (e) => {
-      addDeliveryFiles(Array.from(e.target.files));
-      e.target.value = '';
-    });
-    ['dragenter','dragover'].forEach(ev => {
-      $('deliveryDropzone').addEventListener(ev, (e) => {
-        e.preventDefault();
-        $('deliveryDropzone').classList.add('dragover');
+    // Add link
+    function addLinkFromInputs() {
+      const url = $('linkUrl').value.trim();
+      const name = $('linkName').value.trim();
+      if (!url) return toast('Paste a link first', 'error');
+      if (!isValidUrl(url)) return toast('That doesn\'t look like a valid URL', 'error');
+      if (deliveryLinks.length >= 10) return toast('Max 10 links per delivery', 'error');
+      if (deliveryLinks.some(l => l.url === url)) return toast('That link is already added', 'error');
+      deliveryLinks.push({
+        name: name || fileNameFromUrl(url),
+        url,
+        size: 0,
+        path: ''
       });
-    });
-    ['dragleave','drop'].forEach(ev => {
-      $('deliveryDropzone').addEventListener(ev, (e) => {
-        e.preventDefault();
-        $('deliveryDropzone').classList.remove('dragover');
+      $('linkName').value = '';
+      $('linkUrl').value = '';
+      renderLinkList();
+      $('linkUrl').focus();
+    }
+
+    $('linkAddBtn').addEventListener('click', addLinkFromInputs);
+    ['linkName', 'linkUrl'].forEach(id => {
+      $(id).addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') { e.preventDefault(); addLinkFromInputs(); }
       });
-    });
-    $('deliveryDropzone').addEventListener('drop', (e) => {
-      addDeliveryFiles(Array.from(e.dataTransfer.files));
     });
 
-    function addDeliveryFiles(files) {
-      files.forEach(f => {
-        if (f.size > 25 * 1024 * 1024) return toast(`${f.name} is over 25MB`, 'error');
-        if (deliveryFiles.length >= 10) return toast('Max 10 files per delivery', 'error');
-        deliveryFiles.push(f);
-      });
-      renderDeliveryFiles();
-    }
-    function renderDeliveryFiles() {
-      const list = $('deliveryFileList');
-      list.innerHTML = deliveryFiles.map((f, i) => `
+    function renderLinkList() {
+      const list = $('linkList');
+      if (!deliveryLinks.length) { list.innerHTML = ''; return; }
+      list.innerHTML = deliveryLinks.map((l, i) => `
         <li>
-          <i class="fas fa-file"></i>
-          <span>${escapeHTML(f.name)}</span>
-          <button type="button" data-idx="${i}"><i class="fas fa-times"></i></button>
+          <i class="fas fa-link"></i>
+          <div class="link-meta">
+            <div class="link-name">${escapeHTML(l.name)}</div>
+            <div class="link-url">${escapeHTML(l.url)}</div>
+          </div>
+          <button type="button" data-idx="${i}" title="Remove"><i class="fas fa-times"></i></button>
         </li>
       `).join('');
       list.querySelectorAll('button').forEach(b => {
         b.addEventListener('click', () => {
-          deliveryFiles.splice(parseInt(b.dataset.idx, 10), 1);
-          renderDeliveryFiles();
+          deliveryLinks.splice(parseInt(b.dataset.idx, 10), 1);
+          renderLinkList();
         });
       });
     }
 
-    // ==========================================
-    // Send delivery — EDIT 2/3/4
-    //  - Upload files first (best-effort, aborts on upload failure)
-    //  - Write order doc FIRST (critical path)
-    //  - Write thread message AFTER, in its own try/catch
-    //  - Use new Date() inside deliveries[] (never serverTimestamp there)
-    // ==========================================
     $('deliverySendBtn').addEventListener('click', async () => {
       const order = orders.find(o => o.id === activeOrderId);
       if (!order) return toast('No active order', 'error');
 
       const note = $('deliveryNote').value.trim();
-      if (!note && deliveryFiles.length === 0) {
-        return toast('Add a note or at least one file', 'error');
+      if (!note && deliveryLinks.length === 0) {
+        return toast('Add a note or at least one file link', 'error');
       }
 
       const btn = $('deliverySendBtn');
       btn.disabled = true;
       btn.innerHTML = `<span style="display:inline-block;width:14px;height:14px;border:2px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite;margin-right:6px"></span>Sending…`;
 
+      const revision = order.revisionCount || 0;
+
+      // sentAt must be a Date inside the array — serverTimestamp() is not
+      // valid inside array elements. Only top-level fields can use it.
+      const newDelivery = {
+        note,
+        files: deliveryLinks.map(l => ({
+          name: l.name,
+          url: l.url,
+          size: 0,
+          path: ''
+        })),
+        revision: revision > 0 ? revision : 0,
+        sentAt: new Date(),
+        msgId: null
+      };
+
+      let updatedDeliveryIndex = (order.deliveries || []).length;
+
+      // ---- 1) CRITICAL: write the order first ----
       try {
-        // ---- 1) Upload files ----
-        const uploaded = [];
-        if (deliveryFiles.length > 0) {
-          $('uploadProgress').classList.add('show');
-          $('uploadBar').style.width = '0%';
-          for (let i = 0; i < deliveryFiles.length; i++) {
-            const f = deliveryFiles[i];
-            const path = `deliveries/${currentUser.uid}/${order.threadId || order.id}/${Date.now()}_${f.name}`;
-            const ref = storageRef(storage, path);
-            const task = uploadBytesResumable(ref, f);
-            await new Promise((resolve, reject) => {
-              task.on('state_changed',
-                (snap) => {
-                  const overall = ((i + snap.bytesTransferred / snap.totalBytes) / deliveryFiles.length) * 100;
-                  $('uploadBar').style.width = Math.round(overall) + '%';
-                },
-                reject,
-                async () => {
-                  const url = await getDownloadURL(task.snapshot.ref);
-                  uploaded.push({ name: f.name, url, size: f.size, path });
-                  resolve();
-                }
-              );
-            });
-          }
-          $('uploadProgress').classList.remove('show');
-        }
-
-        const revision = order.revisionCount || 0;
-
-        // ---- 2) CRITICAL: write the order first so the state change is durable ----
-        // sentAt uses `new Date()` because Firestore rejects serverTimestamp()
-        // inside array elements. Only top-level fields can use serverTimestamp().
-        const newDelivery = {
-          note,
-          files: uploaded,
-          revision: revision > 0 ? revision : 0,
-          sentAt: new Date(),       // ← must be Date, not serverTimestamp()
-          msgId: null               // backfilled below once the thread message exists
-        };
-
-        let updatedDeliveryIndex = (order.deliveries || []).length;
-
-        try {
-          await updateDoc(doc(db, 'orders', order.id), {
-            deliveries: [...(order.deliveries || []), newDelivery],
-            status: 'delivered',
-            updatedAt: serverTimestamp()
-          });
-        } catch (err) {
-          console.error('delivery (order write) failed', err);
-          throw new Error('Order update failed: ' + err.message);
-        }
-
-        // ---- 3) Best-effort: mirror into the thread ----
-        try {
-          if (order.threadId) {
-            const msgRef = await addDoc(collection(db, 'threads', order.threadId, 'messages'), {
-              senderUid: currentUser.uid,
-              type: 'delivery',
-              delivery: { note, files: uploaded, revision },
-              deliveryStatus: 'delivered',
-              orderId: order.id,
-              createdAt: serverTimestamp()
-            });
-
-            // Backfill msgId on the order's delivery array so the client page
-            // can later update deliveryStatus on the message doc when accepting.
-            try {
-              const fresh = await getDoc(doc(db, 'orders', order.id));
-              const deliveries = (fresh.data()?.deliveries || []).slice();
-              if (deliveries[updatedDeliveryIndex]) {
-                deliveries[updatedDeliveryIndex] = {
-                  ...deliveries[updatedDeliveryIndex],
-                  msgId: msgRef.id
-                };
-                await updateDoc(doc(db, 'orders', order.id), { deliveries });
-              }
-            } catch (e) {
-              console.warn('msgId backfill skipped:', e.message);
-            }
-
-            await updateDoc(doc(db, 'threads', order.threadId), {
-              lastMessage: `Delivery sent: ${order.title}`,
-              lastMessageAt: serverTimestamp()
-            });
-          }
-        } catch (e) {
-          console.warn('thread mirror skipped:', e.message);
-          // Do not throw — the order is already marked delivered, which is what matters.
-        }
-
-        closeDeliveryModal();
-        toast('Delivery sent', 'success');
+        await updateDoc(doc(db, 'orders', order.id), {
+          deliveries: [...(order.deliveries || []), newDelivery],
+          status: 'delivered',
+          updatedAt: serverTimestamp()
+        });
       } catch (err) {
-        console.error('send delivery failed', err);
-        $('uploadProgress').classList.remove('show');
+        console.error('delivery (order write) failed', err);
         toast('Could not send delivery: ' + err.message, 'error');
-      } finally {
         btn.disabled = false;
         btn.innerHTML = `<i class="fas fa-paper-plane"></i> Send delivery`;
+        return;
       }
+
+      // ---- 2) Best-effort: mirror into the thread ----
+      try {
+        if (order.threadId) {
+          const msgRef = await addDoc(collection(db, 'threads', order.threadId, 'messages'), {
+            senderUid: currentUser.uid,
+            type: 'delivery',
+            delivery: {
+              note,
+              files: deliveryLinks.map(l => ({ name: l.name, url: l.url })),
+              revision
+            },
+            deliveryStatus: 'delivered',
+            orderId: order.id,
+            createdAt: serverTimestamp()
+          });
+
+          try {
+            const fresh = await getDoc(doc(db, 'orders', order.id));
+            const deliveries = (fresh.data()?.deliveries || []).slice();
+            if (deliveries[updatedDeliveryIndex]) {
+              deliveries[updatedDeliveryIndex] = {
+                ...deliveries[updatedDeliveryIndex],
+                msgId: msgRef.id
+              };
+              await updateDoc(doc(db, 'orders', order.id), { deliveries });
+            }
+          } catch (e) {
+            console.warn('msgId backfill skipped:', e.message);
+          }
+
+          await updateDoc(doc(db, 'threads', order.threadId), {
+            lastMessage: `Delivery sent: ${order.title}`,
+            lastMessageAt: serverTimestamp()
+          });
+        }
+      } catch (e) {
+        console.warn('thread mirror skipped:', e.message);
+      }
+
+      closeDeliveryModal();
+      toast('Delivery sent', 'success');
+      btn.disabled = false;
+      btn.innerHTML = `<i class="fas fa-paper-plane"></i> Send delivery`;
     });
 
-    // ==========================================
-    // Cleanup
-    // ==========================================
     window.addEventListener('beforeunload', () => {
       unsubOrders?.();
     });
