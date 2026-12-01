@@ -850,7 +850,7 @@
         freelancerUid: order.freelancerUid,
         gigTitle: order.title || ''
       });
-      window.location.href = `../../review.html?${params.toString()}`;
+      window.location.href = `../../portal/client/review.html?${params.toString()}`;
     }
 
     window.addEventListener('beforeunload', () => { unsubOrders?.(); });
