@@ -802,9 +802,15 @@
       }
     });
 
+    // EDIT 7 — sign-out wrapped in try/catch
     $('signOutBtn').addEventListener('click', async () => {
-      await signOut(auth);
-      window.location.href = 'login.html';
+      try {
+        await signOut(auth);
+        window.location.href = 'login.html';
+      } catch (e) {
+        console.error('sign-out failed', e);
+        toast('Sign-out failed: ' + e.message, 'error');
+      }
     });
     $('mobileNavToggle').addEventListener('click', () => {
       $('portalSidebar').classList.toggle('open');
@@ -832,12 +838,25 @@
         renderOrders();
         updateNavBadge();
         $('loadingOverlay').classList.add('hidden');
-        // If a detail was open, refresh it
         if (activeOrderId) renderDetail();
       }, (err) => {
+        // EDIT 1 — surface index-link / permission-denied distinctly
         console.error('orders listener', err);
         $('loadingOverlay').classList.add('hidden');
-        toast('Could not load orders — check Firestore index', 'error');
+
+        if (err.code === 'failed-precondition' && /index/i.test(err.message)) {
+          const m = err.message.match(/https:\/\/console\.firebase\.google\.com\/\S+/);
+          toast('Order index missing — see console for the create-index link', 'error');
+          if (m) {
+            console.info('%cCreate the index here: ' + m[0], 'color:#f26b21;font-weight:bold;font-size:13px');
+          } else {
+            console.info('%cMissing composite index on orders (freelancerUid ASC, createdAt DESC). Open Firestore Console → Indexes → Add index.', 'color:#f26b21;font-weight:bold');
+          }
+        } else if (err.code === 'permission-denied') {
+          toast('Permission denied — check your Firestore rules', 'error');
+        } else {
+          toast('Could not load orders: ' + err.message, 'error');
+        }
       });
     }
 
@@ -952,8 +971,10 @@
         <span><i class="far fa-calendar"></i> ${formatDate(order.createdAt)}</span>
         ${order.threadId ? `<span style="cursor:pointer;color:var(--accent);font-weight:600" id="openThreadLink"><i class="fas fa-comment-dots"></i> Open chat</span>` : ''}
       `;
-      if (order.threadId) {
-        $('openThreadLink').addEventListener('click', () => {
+      // EDIT 6 — guard against a missing openThreadLink span
+      const openLink = $('openThreadLink');
+      if (openLink) {
+        openLink.addEventListener('click', () => {
           window.location.href = `inbox.html?thread=${order.threadId}`;
         });
       }
@@ -1050,7 +1071,7 @@
         b.className = cls;
         b.innerHTML = `<i class="fas ${icon}"></i> ${label}`;
         b.disabled = disabled;
-        if (!disabled) b.addEventListener('click', handler);
+        if (!disabled && handler) b.addEventListener('click', handler);
         footer.appendChild(b);
         return b;
       };
@@ -1080,14 +1101,22 @@
     // ==========================================
     // Actions
     // ==========================================
+    // EDIT 5 — order write and thread write decoupled
     async function cancelOrder(order) {
       if (!confirm(`Cancel order "${order.title}"? The client will be notified.`)) return;
+
       try {
         await updateDoc(doc(db, 'orders', order.id), {
           status: 'cancelled',
           updatedAt: serverTimestamp()
         });
-        // Notify in thread
+      } catch (err) {
+        console.error('cancelOrder (order write) failed', err);
+        toast('Could not cancel order: ' + err.message, 'error');
+        return;
+      }
+
+      try {
         if (order.threadId) {
           await addDoc(collection(db, 'threads', order.threadId, 'messages'), {
             senderUid: currentUser.uid,
@@ -1100,11 +1129,11 @@
             lastMessageAt: serverTimestamp()
           });
         }
-        toast('Order cancelled', 'success');
-      } catch (err) {
-        console.error(err);
-        toast('Could not cancel order', 'error');
+      } catch (e) {
+        console.warn('cancel system message skipped:', e.message);
       }
+
+      toast('Order cancelled', 'success');
     }
 
     // ==========================================
@@ -1174,6 +1203,13 @@
       });
     }
 
+    // ==========================================
+    // Send delivery — EDIT 2/3/4
+    //  - Upload files first (best-effort, aborts on upload failure)
+    //  - Write order doc FIRST (critical path)
+    //  - Write thread message AFTER, in its own try/catch
+    //  - Use new Date() inside deliveries[] (never serverTimestamp there)
+    // ==========================================
     $('deliverySendBtn').addEventListener('click', async () => {
       const order = orders.find(o => o.id === activeOrderId);
       if (!order) return toast('No active order', 'error');
@@ -1188,7 +1224,7 @@
       btn.innerHTML = `<span style="display:inline-block;width:14px;height:14px;border:2px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite;margin-right:6px"></span>Sending…`;
 
       try {
-        // Upload files
+        // ---- 1) Upload files ----
         const uploaded = [];
         if (deliveryFiles.length > 0) {
           $('uploadProgress').classList.add('show');
@@ -1217,49 +1253,75 @@
         }
 
         const revision = order.revisionCount || 0;
-        const deliveryEntry = {
+
+        // ---- 2) CRITICAL: write the order first so the state change is durable ----
+        // sentAt uses `new Date()` because Firestore rejects serverTimestamp()
+        // inside array elements. Only top-level fields can use serverTimestamp().
+        const newDelivery = {
           note,
           files: uploaded,
           revision: revision > 0 ? revision : 0,
-          sentAt: new Date()   // we'll convert to serverTimestamp below
+          sentAt: new Date(),       // ← must be Date, not serverTimestamp()
+          msgId: null               // backfilled below once the thread message exists
         };
 
-        // Also mirror into the thread so the client sees the delivery there
-        let deliveryMsgId = null;
-        if (order.threadId) {
-          const msgRef = await addDoc(collection(db, 'threads', order.threadId, 'messages'), {
-            senderUid: currentUser.uid,
-            type: 'delivery',
-            delivery: { note, files: uploaded, revision },
-            deliveryStatus: 'delivered',
-            orderId: order.id,
-            createdAt: serverTimestamp()
+        let updatedDeliveryIndex = (order.deliveries || []).length;
+
+        try {
+          await updateDoc(doc(db, 'orders', order.id), {
+            deliveries: [...(order.deliveries || []), newDelivery],
+            status: 'delivered',
+            updatedAt: serverTimestamp()
           });
-          deliveryMsgId = msgRef.id;
-          await updateDoc(doc(db, 'threads', order.threadId), {
-            lastMessage: `Delivery sent: ${order.title}`,
-            lastMessageAt: serverTimestamp()
-          });
+        } catch (err) {
+          console.error('delivery (order write) failed', err);
+          throw new Error('Order update failed: ' + err.message);
         }
 
-        // Append to order.deliveries and bump status
-        const newDelivery = {
-          ...deliveryEntry,
-          msgId: deliveryMsgId,
-          sentAt: serverTimestamp()
-        };
-        await updateDoc(doc(db, 'orders', order.id), {
-          deliveries: [...(order.deliveries || []), newDelivery],
-          status: 'delivered',
-          updatedAt: serverTimestamp()
-        });
+        // ---- 3) Best-effort: mirror into the thread ----
+        try {
+          if (order.threadId) {
+            const msgRef = await addDoc(collection(db, 'threads', order.threadId, 'messages'), {
+              senderUid: currentUser.uid,
+              type: 'delivery',
+              delivery: { note, files: uploaded, revision },
+              deliveryStatus: 'delivered',
+              orderId: order.id,
+              createdAt: serverTimestamp()
+            });
+
+            // Backfill msgId on the order's delivery array so the client page
+            // can later update deliveryStatus on the message doc when accepting.
+            try {
+              const fresh = await getDoc(doc(db, 'orders', order.id));
+              const deliveries = (fresh.data()?.deliveries || []).slice();
+              if (deliveries[updatedDeliveryIndex]) {
+                deliveries[updatedDeliveryIndex] = {
+                  ...deliveries[updatedDeliveryIndex],
+                  msgId: msgRef.id
+                };
+                await updateDoc(doc(db, 'orders', order.id), { deliveries });
+              }
+            } catch (e) {
+              console.warn('msgId backfill skipped:', e.message);
+            }
+
+            await updateDoc(doc(db, 'threads', order.threadId), {
+              lastMessage: `Delivery sent: ${order.title}`,
+              lastMessageAt: serverTimestamp()
+            });
+          }
+        } catch (e) {
+          console.warn('thread mirror skipped:', e.message);
+          // Do not throw — the order is already marked delivered, which is what matters.
+        }
 
         closeDeliveryModal();
         toast('Delivery sent', 'success');
       } catch (err) {
-        console.error(err);
+        console.error('send delivery failed', err);
         $('uploadProgress').classList.remove('show');
-        toast('Could not send delivery', 'error');
+        toast('Could not send delivery: ' + err.message, 'error');
       } finally {
         btn.disabled = false;
         btn.innerHTML = `<i class="fas fa-paper-plane"></i> Send delivery`;

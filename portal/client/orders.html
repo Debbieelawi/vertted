@@ -422,8 +422,13 @@
     });
 
     $('signOutBtn').addEventListener('click', async () => {
-      await signOut(auth);
-      window.location.href = 'login.html';
+      try {
+        await signOut(auth);
+        window.location.href = 'login.html';
+      } catch (e) {
+        console.error('sign-out failed', e);
+        toast('Sign-out failed: ' + e.message, 'error');
+      }
     });
     $('mobileNavToggle').addEventListener('click', () => {
       $('portalSidebar').classList.toggle('open');
@@ -453,9 +458,24 @@
         $('loadingOverlay').classList.add('hidden');
         if (activeOrderId) renderDetail();
       }, (err) => {
+        // EDIT 1 — surface the composite-index link clearly, and distinguish
+        // permission-denied (rules) from other errors.
         console.error('orders listener', err);
         $('loadingOverlay').classList.add('hidden');
-        toast('Could not load orders — check Firestore index', 'error');
+
+        if (err.code === 'failed-precondition' && /index/i.test(err.message)) {
+          const m = err.message.match(/https:\/\/console\.firebase\.google\.com\/\S+/);
+          toast('Order index missing — see console for the create-index link', 'error');
+          if (m) {
+            console.info('%cCreate the index here: ' + m[0], 'color:#f26b21;font-weight:bold;font-size:13px');
+          } else {
+            console.info('%cMissing composite index on orders (clientUid ASC, createdAt DESC). Open Firestore Console → Indexes → Add index.', 'color:#f26b21;font-weight:bold');
+          }
+        } else if (err.code === 'permission-denied') {
+          toast('Permission denied — check your Firestore rules', 'error');
+        } else {
+          toast('Could not load orders: ' + err.message, 'error');
+        }
       });
     }
 
@@ -561,9 +581,12 @@
         ${order.threadId ? `<span style="cursor:pointer;color:var(--accent);font-weight:600" id="openThreadLink"><i class="fas fa-comment-dots"></i> Open chat</span>` : ''}
       `;
       if (order.threadId) {
-        $('openThreadLink').addEventListener('click', () => {
-          window.location.href = `inbox.html?thread=${order.threadId}`;
-        });
+        const openLink = $('openThreadLink');
+        if (openLink) {
+          openLink.addEventListener('click', () => {
+            window.location.href = `inbox.html?thread=${order.threadId}`;
+          });
+        }
       }
 
       const revLeft = Math.max(0, (order.revisionsAllowed ?? 2) - (order.revisionCount || 0));
@@ -658,12 +681,11 @@
         b.className = cls;
         b.innerHTML = `<i class="fas ${icon}"></i> ${label}`;
         b.disabled = disabled;
-        if (!disabled) b.addEventListener('click', handler);
+        if (!disabled && handler) b.addEventListener('click', handler);
         footer.appendChild(b);
       };
 
       if (order.status === 'delivered') {
-        // Client can accept or request a revision
         btn('Accept delivery', 'fa-check', 'btn-primary', () => acceptDelivery(order));
         if (revLeft > 0) {
           btn('Request revision', 'fa-undo', 'btn-secondary', () => requestRevision(order));
@@ -690,35 +712,48 @@
     // ==========================================
     // Actions
     // ==========================================
+
     async function acceptDelivery(order) {
       const lastIdx = (order.deliveries || []).length - 1;
       if (lastIdx < 0) return toast('No delivery to accept', 'error');
       if (!confirm('Accept this delivery and mark the order complete?')) return;
 
+      const lastDelivery = order.deliveries[lastIdx];
+
+      // Build updated deliveries BEFORE the write, so the closure stays stable
+      // even if `orders` refreshes from the snapshot mid-flight.
+      const updatedDeliveries = order.deliveries.map((d, i) =>
+        i === lastIdx ? { ...d, acceptedAt: new Date() } : d
+      );
+
       try {
-        // Update order
-        const updatedDeliveries = order.deliveries.map((d, i) =>
-          i === lastIdx ? { ...d, acceptedAt: new Date() } : d
-        );
+        // 1) The critical write — this is what makes the order complete.
         await updateDoc(doc(db, 'orders', order.id), {
           deliveries: updatedDeliveries,
           status: 'completed',
           completedAt: serverTimestamp(),
           updatedAt: serverTimestamp()
         });
+      } catch (err) {
+        console.error('acceptDelivery (order write) failed', err);
+        toast('Could not accept delivery: ' + err.message, 'error');
+        return; // Stop here — don't touch the chat.
+      }
 
-        // If the delivery came from a message, update its deliveryStatus too
-        const lastDelivery = order.deliveries[lastIdx];
+      // 2) Best-effort side effects — failure here must NOT make the order look
+      //    un-completed to the user.
+      try {
         if (lastDelivery?.msgId && order.threadId) {
-          try {
-            await updateDoc(doc(db, 'threads', order.threadId, 'messages', lastDelivery.msgId), {
-              deliveryStatus: 'accepted',
-              'delivery.acceptedAt': serverTimestamp()
-            });
-          } catch (e) {}
+          await updateDoc(doc(db, 'threads', order.threadId, 'messages', lastDelivery.msgId), {
+            deliveryStatus: 'accepted',
+            'delivery.acceptedAt': serverTimestamp()
+          });
         }
+      } catch (e) {
+        console.warn('deliveryStatus update skipped:', e.message);
+      }
 
-        // System message
+      try {
         if (order.threadId) {
           await addDoc(collection(db, 'threads', order.threadId, 'messages'), {
             senderUid: currentUser.uid,
@@ -731,24 +766,30 @@
             lastMessageAt: serverTimestamp()
           });
         }
-
-        toast('Order completed', 'success');
-      } catch (err) {
-        console.error(err);
-        toast('Could not accept delivery', 'error');
+      } catch (e) {
+        console.warn('system message skipped:', e.message);
       }
+
+      toast('Order completed', 'success');
     }
 
     async function requestRevision(order) {
       const reason = prompt('Briefly describe what needs revising:');
       if (!reason || reason.trim().length < 5) return;
+
       try {
         await updateDoc(doc(db, 'orders', order.id), {
           status: 'revision',
           revisionCount: (order.revisionCount || 0) + 1,
           updatedAt: serverTimestamp()
         });
+      } catch (err) {
+        console.error('requestRevision (order write) failed', err);
+        toast('Could not request revision: ' + err.message, 'error');
+        return;
+      }
 
+      try {
         if (order.threadId) {
           await addDoc(collection(db, 'threads', order.threadId, 'messages'), {
             senderUid: currentUser.uid,
@@ -761,21 +802,28 @@
             lastMessageAt: serverTimestamp()
           });
         }
-
-        toast('Revision requested', 'success');
-      } catch (err) {
-        console.error(err);
-        toast('Could not request revision', 'error');
+      } catch (e) {
+        console.warn('revision system message skipped:', e.message);
       }
+
+      toast('Revision requested', 'success');
     }
 
     async function cancelOrder(order) {
       if (!confirm(`Cancel "${order.title}"? This cannot be undone.`)) return;
+
       try {
         await updateDoc(doc(db, 'orders', order.id), {
           status: 'cancelled',
           updatedAt: serverTimestamp()
         });
+      } catch (err) {
+        console.error('cancelOrder (order write) failed', err);
+        toast('Could not cancel order: ' + err.message, 'error');
+        return;
+      }
+
+      try {
         if (order.threadId) {
           await addDoc(collection(db, 'threads', order.threadId, 'messages'), {
             senderUid: currentUser.uid,
@@ -788,11 +836,11 @@
             lastMessageAt: serverTimestamp()
           });
         }
-        toast('Order cancelled', 'success');
-      } catch (err) {
-        console.error(err);
-        toast('Could not cancel order', 'error');
+      } catch (e) {
+        console.warn('cancel system message skipped:', e.message);
       }
+
+      toast('Order cancelled', 'success');
     }
 
     async function writeReview(order) {
