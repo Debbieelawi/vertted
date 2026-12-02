@@ -1199,10 +1199,11 @@
 
         <p>Explore a network of valuable, virtuous and verified talents. Find the right people to turn your ideas into reality.</p>
 
-        <div class="search-wrapper">
+                <div class="search-wrapper">
           <i class="fas fa-search"></i>
           <div class="search-input-container">
             <span class="typewriter-text" id="typewriter"></span>
+            <input type="text" id="mainSearch" placeholder= >
           </div>
           <button type="button" onclick="redirectToService('mainSearch')">Search</button>
         </div>
@@ -1640,15 +1641,14 @@
       <h2>Your Access to Vertted global talent.</h2>
       <p>Connect with trusted professionals, who turns your business goals into reality.</p>
 
-      <div class="search-wrapper centered-search">
+            <div class="search-wrapper centered-search">
         <i class="fas fa-search"></i>
         <div class="search-input-container">
           <span class="typewriter-text" id="typewriterBottom"></span>
+          <input type="text" id="bottomSearch" placeholder="Try &ldquo;Shopify expert&rdquo; or &ldquo;Video editor&rdquo;" />
         </div>
         <button type="button" onclick="redirectToService('bottomSearch')">Explore Services</button>
       </div>
-    </div>
-  </section>
 
   <!-- ===== FOOTER ===== -->
   <footer class="vert-footer" id="vertFooter">
@@ -1705,9 +1705,9 @@
             <div class="vert-footer-col">
               <h4>Explore</h4>
               <ul>
-                <li><a href="#">Explore services</a></li>
-                <li><a href="#">Find freelancers</a></li>
-                <li><a href="#">Hire the agency</a></li>
+                <li><a href="service">Explore services</a></li>
+                <li><a href="service">Find freelancers</a></li>
+                <li><a href="agency">Hire the agency</a></li>
                 <li><a href="#">How it works</a></li>
                 <li><a href="#">Verified reviews</a></li>
               </ul>
@@ -1812,6 +1812,14 @@
       window.location.href = 'service.html' + q;
     }
     window.redirectToService = redirectToService;
+
+        // Add Enter key listener for search
+    document.addEventListener('keypress', function(e) {
+      if (e.key === 'Enter') {
+        if (e.target.id === 'mainSearch') redirectToService('mainSearch');
+        if (e.target.id === 'bottomSearch') redirectToService('bottomSearch');
+      }
+    });
 
     // Chatbot open/close
     (function () {
