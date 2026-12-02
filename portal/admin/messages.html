@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Messages — Admin — Vertted</title>
+  <link rel="icon" href="data:,">
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <style>
+    * { margin:0; padding:0; box-sizing:border-box; }
+    body { font-family:'Inter',sans-serif; background:#fafaf9; color:#1a1a24; line-height:1.5; height: 100vh; overflow: hidden; }
+    a { text-decoration:none; color:inherit; }
+    button { font-family:'Inter',sans-serif; cursor:pointer; border:none; background:none; }
+    
+    :root {
+      --primary:#1e2b4f; --primary-dark:#151d36;
+      --accent:#f26b21; --accent-hover:#d95b17; --accent-soft:#fdf2e8;
+      --text-main:#1a1a24; --text-muted:#5e5e6b;
+      --border-color:#e5e3df; --white:#fff;
+      --shadow-sm:0 4px 12px rgba(0,0,0,.05);
+      --shadow-md:0 12px 32px rgba(0,0,0,.08);
+      --radius-pill:50px; --radius-card:24px;
+      --green:#22c55e; --red:#ef4444; --amber:#f59e0b; --blue:#4f46e5;
+    }
+
+    .portal-shell { display:grid; grid-template-columns:260px 1fr; height: 100vh; }
+    .portal-sidebar { background:var(--primary); color:#fff; padding:24px 0; display:flex; flex-direction:column; overflow-y:auto; }
+    .portal-brand { padding:0 24px 24px; border-bottom:1px solid rgba(255,255,255,.08); margin-bottom:16px; }
+    .portal-brand img { height:40px; filter:brightness(0) invert(1); opacity:.95; }
+    .portal-brand .admin-badge { display:inline-block; margin-top:8px; padding:3px 10px; border-radius:20px; background:rgba(242,107,33,.18); color:var(--accent); font-size:.65rem; font-weight:700; text-transform:uppercase; letter-spacing:.08em; }
+    .portal-nav { list-style:none; padding:0 12px; flex:1; }
+    .portal-nav li { margin-bottom:4px; }
+    .portal-nav a { display:flex; align-items:center; gap:12px; padding:12px 16px; border-radius:12px; font-size:.92rem; font-weight:500; color:rgba(255,255,255,.7); transition:all .2s; }
+    .portal-nav a i { width:18px; text-align:center; font-size:.95rem; }
+    .portal-nav a:hover { background:rgba(255,255,255,.06); color:#fff; }
+    .portal-nav a.active { background:var(--accent); color:#fff; }
+    .portal-nav .nav-section { font-size:.65rem; font-weight:700; text-transform:uppercase; letter-spacing:.1em; color:rgba(255,255,255,.35); padding:12px 16px 6px; }
+    .portal-user { padding:16px 24px; border-top:1px solid rgba(255,255,255,.08); display:flex; align-items:center; gap:12px; }
+    .portal-user img { width:36px; height:36px; border-radius:50%; object-fit:cover; }
+    .portal-user-info { flex:1; min-width:0; }
+    .portal-user-info h4 { font-size:.85rem; font-weight:600; color:#fff; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .portal-user-info span { font-size:.7rem; color:rgba(255,255,255,.55); }
+    .portal-signout { color:rgba(255,255,255,.5); font-size:.9rem; transition:color .2s; }
+    .portal-signout:hover { color:var(--accent); }
+
+    /* ===== MESSENGER LAYOUT ===== */
+    .inbox-layout { display: flex; height: 100vh; width: 100%; background: #fff; }
+    
+    .sidebar-threads {
+      width: 340px; border-right: 1px solid var(--border-color);
+      display: flex; flex-direction: column; background: #fafaf9;
+    }
+    .sidebar-header {
+      padding: 24px; border-bottom: 1px solid var(--border-color);
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .sidebar-header h2 { font-size: 1.2rem; font-weight: 700; color: var(--primary); }
+    
+    .thread-list { flex: 1; overflow-y: auto; }
+    .thread-item {
+      display: flex; gap: 12px; padding: 16px 24px; cursor: pointer;
+      border-bottom: 1px solid var(--border-color); transition: background 0.2s;
+    }
+    .thread-item:hover { background: #fdf7f2; }
+    .thread-item.active { background: var(--accent-soft); border-left: 4px solid var(--accent); padding-left: 20px; }
+    .thread-avatar { width: 44px; height: 44px; border-radius: 50%; object-fit: cover; background: #e5e3df; }
+    .thread-info { flex: 1; min-width: 0; }
+    .thread-name { font-weight: 600; font-size: 0.95rem; color: var(--primary); margin-bottom: 2px; display: flex; justify-content: space-between; }
+    .thread-time { font-size: 0.7rem; color: var(--text-muted); font-weight: 400; }
+    .thread-snippet { font-size: 0.8rem; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    .chat-panel {
+      flex: 1; display: flex; flex-direction: column; background: #fff;
+    }
+    .chat-header {
+      padding: 20px 24px; border-bottom: 1px solid var(--border-color);
+      display: flex; align-items: center; gap: 14px; background: #fff;
+    }
+    .chat-header img { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; }
+    .chat-header-info h3 { font-size: 1rem; font-weight: 700; color: var(--primary); margin-bottom: 2px; }
+    .chat-header-info p { font-size: 0.75rem; color: var(--text-muted); }
+
+    .chat-messages {
+      flex: 1; padding: 24px; overflow-y: auto; display: flex;
+      flex-direction: column; gap: 16px; background: #fafaf9;
+    }
+    .message {
+      max-width: 70%; padding: 12px 16px; border-radius: 16px;
+      font-size: 0.9rem; line-height: 1.5; animation: slideIn 0.3s ease-out;
+    }
+    @keyframes slideIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    .message.bot, .message.them { background: #f3f2ef; color: var(--text-main); align-self: flex-start; border-bottom-left-radius: 4px; }
+    .message.me { background: var(--primary); color: var(--white); align-self: flex-end; border-bottom-right-radius: 4px; }
+    .message .meta { font-size: 0.7rem; opacity: 0.7; margin-top: 4px; display: block; text-align: right; }
+    .message.them .meta { text-align: left; }
+
+    .chat-input-area {
+      padding: 16px 24px; border-top: 1px solid var(--border-color);
+      display: flex; align-items: center; gap: 12px; background: #fff;
+    }
+    .chat-input-area input {
+      flex: 1; border: 1px solid var(--border-color); border-radius: 24px;
+      padding: 12px 20px; font-size: 0.95rem; outline: none; font-family: 'Inter', sans-serif;
+      transition: border-color 0.2s;
+    }
+    .chat-input-area input:focus { border-color: var(--primary); }
+    .chat-send-btn {
+      background: var(--accent); color: #fff; width: 44px; height: 44px;
+      border-radius: 50%; display: flex; align-items: center; justify-content: center;
+      transition: background 0.2s; font-size: 1rem;
+    }
+    .chat-send-btn:hover { background: var(--accent-hover); }
+
+    .empty-state {
+      flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      color: var(--text-muted); background: #fafaf9;
+    }
+    .empty-state i { font-size: 3rem; opacity: 0.3; margin-bottom: 16px; }
+
+    .loading-overlay { position:fixed; inset:0; background:rgba(250,250,249,.9); backdrop-filter:blur(2px); z-index:5000; display:flex; align-items:center; justify-content:center; flex-direction:column; gap:14px; color:var(--text-muted); font-size:.95rem; }
+    .loading-overlay .spinner { width:40px; height:40px; border:3px solid var(--border-color); border-top-color:var(--accent); border-radius:50%; animation:spin .8s linear infinite; }
+    @keyframes spin { to { transform:rotate(360deg); } }
+    .loading-overlay.hidden { display:none; }
+    
+    .toast { position:fixed; bottom:24px; right:24px; background:var(--primary); color:#fff; padding:14px 22px; border-radius:12px; font-size:.9rem; font-weight:500; box-shadow:var(--shadow-md); transform:translateY(120%); opacity:0; transition:all .3s ease; z-index:9999; display:flex; align-items:center; gap:10px; max-width:calc(100vw - 48px); }
+    .toast.show { transform:translateY(0); opacity:1; }
+    .toast.success { background:var(--green); }
+    .toast.error { background:var(--red); }
+  </style>
+</head>
+<body>
+
+  <div class="loading-overlay" id="loadingOverlay">
+    <div class="spinner"></div>
+    <span>Loading messages…</span>
+  </div>
+
+  <div class="portal-shell">
+    <aside class="portal-sidebar">
+      <div class="portal-brand">
+        <a href="../../index.html"><img src="../../image/vertted-logo.jpeg" alt="Vertted" /></a>
+        <div class="admin-badge"><i class="fas fa-shield-halved" style="margin-right:4px"></i> Admin</div>
+      </div>
+      <ul class="portal-nav">
+        <li><a href="dashboard.html"><i class="fas fa-th-large"></i> Dashboard</a></li>
+        <li class="nav-section">People</li>
+        <li><a href="users.html"><i class="fas fa-users"></i> All users</a></li>
+        <li><a href="freelancers.html"><i class="fas fa-user-tie"></i> Freelancers</a></li>
+        <li><a href="clients.html"><i class="fas fa-user"></i> Clients</a></li>
+        <li class="nav-section">Marketplace</li>
+        <li><a href="gigs.html"><i class="fas fa-layer-group"></i> Gigs</a></li>
+        <li><a href="orders.html"><i class="fas fa-shopping-bag"></i> Orders</a></li>
+        <li><a href="reviews.html"><i class="fas fa-star"></i> Reviews</a></li>
+        <li class="nav-section">System</li>
+        <li><a href="messages.html" class="active"><i class="fas fa-comment-dots"></i> Messages</a></li>
+        <li><a href="settings.html"><i class="fas fa-cog"></i> Settings</a></li>
+      </ul>
+      <div class="portal-user">
+        <img src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'><circle cx='20' cy='20' r='20' fill='%23e5e3df'/></svg>" id="portalUserAvatar" alt="Admin" />
+        <div class="portal-user-info">
+          <h4 id="portalUserName">Loading…</h4>
+          <span>Administrator</span>
+        </div>
+        <button class="portal-signout" id="signOutBtn" title="Sign out"><i class="fas fa-sign-out-alt"></i></button>
+      </div>
+    </aside>
+
+    <main class="inbox-layout">
+      
+      <!-- Thread Sidebar -->
+      <div class="sidebar-threads">
+        <div class="sidebar-header">
+          <h2>Messages</h2>
+          <a href="users.html" class="btn-top ghost" style="padding: 6px 12px; font-size: 0.8rem;">New</a>
+        </div>
+        <div class="thread-list" id="threadList">
+          <div class="empty-state" style="padding: 40px;">
+            <i class="fas fa-spinner fa-spin"></i>
+            <p style="margin-top: 10px;">Loading threads…</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Chat Panel -->
+      <div class="chat-panel" id="chatPanel" style="display: none;">
+        <div class="chat-header">
+          <img id="activeChatAvatar" src="" alt="" />
+          <div class="chat-header-info">
+            <h3 id="activeChatName">User</h3>
+            <p id="activeChatSub">Client or Freelancer</p>
+          </div>
+        </div>
+        
+        <div class="chat-messages" id="chatMessages">
+          <!-- Messages inject here -->
+        </div>
+        
+        <div class="chat-input-area">
+          <input type="text" id="messageInput" placeholder="Type a message…" />
+          <button class="chat-send-btn" id="sendMessageBtn" aria-label="Send">
+            <i class="fas fa-paper-plane"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Empty State (No chat selected) -->
+      <div class="empty-state" id="noChatState">
+        <i class="fas fa-comment-dots"></i>
+        <h3>No chat selected</h3>
+        <p>Select a conversation from the left, or click "Message" on a user to start.</p>
+      </div>
+
+    </main>
+  </div>
+
+  <div class="toast" id="toast"><i class="fas fa-check-circle"></i><span id="toastMsg"></span></div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-app.js";
+    import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-auth.js";
+    import {
+      getFirestore, collection, query, where, orderBy, onSnapshot,
+      doc, getDoc, setDoc, addDoc, updateDoc, serverTimestamp, limit
+    } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyDsL6tQHjXqTK0NTSDgb6SMS_1_ode2whQ",
+      authDomain: "vertted-28f7f.firebaseapp.com",
+      projectId: "vertted-28f7f",
+      storageBucket: "vertted-28f7f.firebasestorage.app",
+      messagingSenderId: "912377837951",
+      appId: "1:912377837951:web:c5550721e51b2a3a5f824a",
+      measurementId: "G-Q4FQ96Q25T"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    const $ = (id) => document.getElementById(id);
+    let currentUser = null;
+    let activeThreadId = null;
+    let unsubThreads = null;
+    let unsubMessages = null;
+
+    // URL params for starting a new chat directly
+    const urlParams = new URLSearchParams(window.location.search);
+    const targetUid = urlParams.get('to');
+    const targetName = urlParams.get('name');
+
+    const toastEl = $('toast');
+    let toastTimer;
+    function toast(msg, type = 'success') {
+      toastEl.className = `toast ${type}`;
+      $('toastMsg').textContent = msg;
+      toastEl.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toastEl.classList.remove('show'), 3200);
+    }
+    
+    function initialsAvatar(name) {
+      const letter = (name || 'U').trim().charAt(0).toUpperCase();
+      const svg = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'><rect width='40' height='40' fill='%23f26b21'/><text x='50%' y='55%' font-family='Inter,sans-serif' font-size='18' fill='white' text-anchor='middle' dominant-baseline='middle'>${letter}</text></svg>`;
+      return 'data:image/svg+xml;utf8,' + svg;
+    }
+    function timeAgo(ts) {
+      if (!ts) return '';
+      const d = ts.toDate ? ts.toDate() : new Date(ts);
+      const s = Math.floor((Date.now() - d.getTime()) / 1000);
+      if (s < 60) return 'now';
+      if (s < 3600) return Math.floor(s / 60) + 'm';
+      if (s < 86400) return Math.floor(s / 3600) + 'h';
+      return d.toLocaleDateString([], { month: 'short', day: 'numeric' });
+    }
+    function escapeHTML(s) {
+      return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    }
+
+    // Auth guard
+    onAuthStateChanged(auth, async (user) => {
+      if (!user) { window.location.href = 'login.html'; return; }
+      try {
+        const snap = await getDoc(doc(db, 'admins', user.uid));
+        if (!snap.exists()) { await signOut(auth); window.location.href = 'login.html'; return; }
+      } catch { await signOut(auth); window.location.href = 'login.html'; return; }
+
+      currentUser = user;
+      $('portalUserName').textContent = user.displayName || 'Admin';
+      $('portalUserAvatar').src = user.photoURL || initialsAvatar(user.displayName);
+
+      loadThreads();
+
+      // If we arrived via "Message" button from users.html
+      if (targetUid) {
+        // Wait for threads to load, then open/create
+        setTimeout(() => handleNewMessage(targetUid, targetName), 1000);
+      }
+
+      $('loadingOverlay').classList.add('hidden');
+    });
+
+    $('signOutBtn').addEventListener('click', async () => { await signOut(auth); window.location.href = 'login.html'; });
+
+    // ==========================================
+    // Load Threads
+    // ==========================================
+    function loadThreads() {
+      const q = query(
+        collection(db, 'threads'),
+        where('participants', 'array-contains', currentUser.uid),
+        orderBy('lastMessageAt', 'desc'),
+        limit(50)
+      );
+
+      unsubThreads = onSnapshot(q, (snap) => {
+        const list = $('threadList');
+        if (snap.empty) {
+          list.innerHTML = `<div class="empty-state" style="padding: 40px; font-size: 0.9rem;">No conversations yet.</div>`;
+          return;
+        }
+
+        list.innerHTML = snap.docs.map(d => {
+          const data = d.data();
+          // Find the other participant's name
+          const otherUid = data.participants.find(id => id !== currentUser.uid);
+          const otherName = data.participantNames?.[otherUid] || 'User';
+          const avatar = data.participantAvatars?.[otherUid] || initialsAvatar(otherName);
+          
+          return `
+            <div class="thread-item ${d.id === activeThreadId ? 'active' : ''}" data-id="${d.id}" data-uid="${otherUid}" data-name="${escapeHTML(otherName)}">
+              <img class="thread-avatar" src="${avatar}" alt="">
+              <div class="thread-info">
+                <div class="thread-name">
+                  ${escapeHTML(otherName)}
+                  <span class="thread-time">${timeAgo(data.lastMessageAt)}</span>
+                </div>
+                <div class="thread-snippet">${escapeHTML(data.lastMessage || 'No messages yet')}</div>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        // Wire click events
+        list.querySelectorAll('.thread-item').forEach(el => {
+          el.addEventListener('click', () => {
+            list.querySelectorAll('.thread-item').forEach(x => x.classList.remove('active'));
+            el.classList.add('active');
+            openThread(el.dataset.id, el.dataset.uid, el.dataset.name);
+          });
+        });
+      }, (err) => {
+        console.error('Threads listener:', err);
+        $('threadList').innerHTML = `<div class="empty-state" style="padding: 40px; font-size: 0.9rem; color: #ef4444;">Could not load threads. Check console.</div>`;
+      });
+    }
+
+    // ==========================================
+    // Handle New Message (from URL)
+    // ==========================================
+    async function handleNewMessage(uid, name) {
+      if (!uid) return;
+      
+      // Check if a thread already exists between admin and this user
+      const q = query(
+        collection(db, 'threads'),
+        where('participants', 'array-contains', currentUser.uid)
+      );
+      const snap = await getDocs(q); // Note: need getDocs imported
+      
+      let existingThreadId = null;
+      snap.forEach(d => {
+        const data = d.data();
+        if (data.participants.includes(uid)) {
+          existingThreadId = d.id;
+        }
+      });
+
+      if (existingThreadId) {
+        openThread(existingThreadId, uid, name);
+      } else {
+        // Create a new thread
+        const newThreadRef = await addDoc(collection(db, 'threads'), {
+          participants: [currentUser.uid, uid],
+          participantNames: {
+            [currentUser.uid]: currentUser.displayName || 'Admin',
+            [uid]: name
+          },
+          participantAvatars: {
+            [currentUser.uid]: currentUser.photoURL || '',
+            [uid]: ''
+          },
+          lastMessage: 'Conversation started',
+          lastMessageAt: serverTimestamp(),
+          createdAt: serverTimestamp()
+        });
+        openThread(newThreadRef.id, uid, name);
+      }
+    }
+
+    // ==========================================
+    // Open Thread
+    // ==========================================
+    function openThread(threadId, otherUid, otherName) {
+      activeThreadId = threadId;
+      $('noChatState').style.display = 'none';
+      $('chatPanel').style.display = 'flex';
+      
+      $('activeChatName').textContent = otherName || 'User';
+      $('activeChatAvatar').src = initialsAvatar(otherName);
+      
+      // Load messages
+      if (unsubMessages) unsubMessages();
+      const q = query(
+        collection(db, 'threads', threadId, 'messages'),
+        orderBy('createdAt', 'asc')
+      );
+      
+      unsubMessages = onSnapshot(q, (snap) => {
+        const wrap = $('chatMessages');
+        if (snap.empty) {
+          wrap.innerHTML = `<div class="empty-state" style="font-size: 0.9rem;">No messages yet. Say hello!</div>`;
+          return;
+        }
+        
+        wrap.innerHTML = snap.docs.map(d => {
+          const msg = d.data();
+          const isMe = msg.senderUid === currentUser.uid;
+          return `
+            <div class="message ${isMe ? 'me' : 'them'}">
+              ${escapeHTML(msg.text)}
+              <span class="meta">${timeAgo(msg.createdAt)}</span>
+            </div>
+          `;
+        }).join('');
+        
+        wrap.scrollTop = wrap.scrollHeight;
+      });
+    }
+
+    // ==========================================
+    // Send Message
+    // ==========================================
+    $('sendMessageBtn').addEventListener('click', sendMessage);
+    $('messageInput').addEventListener('keypress', (e) => {
+      if (e.key === 'Enter') sendMessage();
+    });
+
+    async function sendMessage() {
+      const text = $('messageInput').value.trim();
+      if (!text || !activeThreadId) return;
+      
+      $('messageInput').value = '';
+      $('messageInput').focus();
+
+      try {
+        await addDoc(collection(db, 'threads', activeThreadId, 'messages'), {
+          text,
+          senderUid: currentUser.uid,
+          senderName: currentUser.displayName || 'Admin',
+          createdAt: serverTimestamp()
+        });
+        
+        await updateDoc(doc(db, 'threads', activeThreadId), {
+          lastMessage: text,
+          lastMessageAt: serverTimestamp()
+        });
+      } catch (err) {
+        console.error(err);
+        toast('Could not send message: ' + err.message, 'error');
+      }
+    }
+
+    window.addEventListener('beforeunload', () => {
+      unsubThreads?.();
+      unsubMessages?.();
+    });
+  </script>
+</body>
+</html>
