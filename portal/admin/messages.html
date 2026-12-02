@@ -221,9 +221,10 @@
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-app.js";
     import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-auth.js";
+    // ✅ FIXED: Added getDocs to the imports
     import {
       getFirestore, collection, query, where, orderBy, onSnapshot,
-      doc, getDoc, setDoc, addDoc, updateDoc, serverTimestamp, limit
+      doc, getDoc, getDocs, setDoc, addDoc, updateDoc, serverTimestamp, limit
     } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
 
     const firebaseConfig = {
@@ -353,7 +354,14 @@
         });
       }, (err) => {
         console.error('Threads listener:', err);
-        $('threadList').innerHTML = `<div class="empty-state" style="padding: 40px; font-size: 0.9rem; color: #ef4444;">Could not load threads. Check console.</div>`;
+        // ✅ If the index is missing, this friendly message shows instead of breaking the page entirely.
+        if (err.code === 'failed-precondition' && /index/i.test(err.message)) {
+          $('threadList').innerHTML = `<div class="empty-state" style="padding: 40px; font-size: 0.9rem; color: #ef4444; text-align: center; line-height: 1.6;">
+            <strong>Missing Index</strong><br>Please check the browser console to create the Firebase Index, then refresh.
+          </div>`;
+        } else {
+          $('threadList').innerHTML = `<div class="empty-state" style="padding: 40px; font-size: 0.9rem; color: #ef4444;">Could not load threads.</div>`;
+        }
       });
     }
 
@@ -368,7 +376,9 @@
         collection(db, 'threads'),
         where('participants', 'array-contains', currentUser.uid)
       );
-      const snap = await getDocs(q); // Note: need getDocs imported
+      
+      // ✅ This will work now that getDocs is imported
+      const snap = await getDocs(q); 
       
       let existingThreadId = null;
       snap.forEach(d => {
