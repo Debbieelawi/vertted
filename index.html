@@ -86,7 +86,6 @@
     }
     .btn-signin:hover { color: var(--accent); }
 
-    /* NEW: Dashboard button shown when logged in */
     .btn-dashboard {
       display: inline-flex; align-items: center; gap: 8px;
       font-weight: 600; font-size: 0.92rem; color: var(--accent);
@@ -1204,7 +1203,6 @@
           <i class="fas fa-search"></i>
           <div class="search-input-container">
             <span class="typewriter-text" id="typewriter"></span>
-            
           </div>
           <button type="button" onclick="redirectToService('mainSearch')">Search</button>
         </div>
@@ -1276,6 +1274,7 @@
       </div>
 
       <div class="services-layout">
+        <!-- Big Featured Card -->
         <div class="featured-service-card" id="featuredCard">
           <div class="featured-content" id="featuredContent">
             <div class="featured-icon" id="featuredIcon"><i class="fas fa-robot"></i></div>
@@ -1297,6 +1296,7 @@
           </div>
         </div>
 
+        <!-- Small Cards Grid -->
         <div class="service-cards-grid">
           <div class="service-small-card" data-service="web">
             <div class="small-card-header">
@@ -1398,7 +1398,7 @@
           <div class="freelancers-label">VERIFIED FREELANCERS</div>
           <h2>Top talent. Ready to work.</h2>
         </div>
-        <a href="#" class="view-all-link">View all freelancers <i class="fas fa-arrow-right"></i></a>
+        <a href="service" class="view-all-link">View all freelancers <i class="fas fa-arrow-right"></i></a>
       </div>
 
       <div class="freelancers-grid" id="freelancersGrid"></div>
@@ -1644,7 +1644,6 @@
         <i class="fas fa-search"></i>
         <div class="search-input-container">
           <span class="typewriter-text" id="typewriterBottom"></span>
-         
         </div>
         <button type="button" onclick="redirectToService('bottomSearch')">Explore Services</button>
       </div>
@@ -1830,10 +1829,8 @@
       closeBtn?.addEventListener('click', close);
       overlay?.addEventListener('click', close);
 
-      // Simple canned reply on option click
       document.querySelectorAll('.chat-option-btn').forEach(btn => {
         btn.addEventListener('click', () => {
-          const topic = btn.dataset.topic;
           const msgs = document.getElementById('chatbotMessages');
           if (!msgs) return;
           const userMsg = document.createElement('div');
@@ -1918,7 +1915,6 @@
       typewriter(document.getElementById('typewriter'), phrases);
       typewriter(document.getElementById('typewriterBottom'), phrases);
 
-      // Hide typewriter while typing in the input
       document.querySelectorAll('.search-input-container input').forEach((inp) => {
         const tw = inp.parentElement.querySelector('.typewriter-text');
         if (!tw) return;
@@ -1948,7 +1944,69 @@
       targets.forEach(el => io.observe(el));
     })();
 
-    // Verified freelancers — live from Firestore, rotating randomly
+    // MAIN SERVICES: Dynamic update on small card click
+    (function() {
+      const smallCards = document.querySelectorAll('.service-small-card');
+      const featuredCard = document.getElementById('featuredCard');
+      const featuredIcon = document.getElementById('featuredIcon');
+      const featuredTitle = document.getElementById('featuredTitle');
+      const featuredTags = document.getElementById('featuredTags');
+
+      if (!smallCards.length || !featuredCard) return;
+
+      // Default data for each service
+      const serviceData = {
+        web: {
+          title: 'Website & Development',
+          icon: '<i class="fas fa-code"></i>',
+          image: 'url(https://images.unsplash.com/photo-1498050108023-c5249f4df085?q=80&w=800&auto=format&fit=crop)',
+          tags: ['UI/UX design', 'WordPress', 'Webflow', 'Shopify']
+        },
+        marketing: {
+          title: 'Marketing',
+          icon: '<i class="fas fa-bullhorn"></i>',
+          image: 'url(https://images.unsplash.com/photo-1552664730-d307ca884978?q=80&w=800&auto=format&fit=crop)',
+          tags: ['Social media', 'SEO', 'Paid ads', 'Email']
+        },
+        video: {
+          title: 'Video & Animation',
+          icon: '<i class="fas fa-video"></i>',
+          image: 'url(https://images.unsplash.com/photo-1574717024653-61fd2cf4d44d?q=80&w=800&auto=format&fit=crop)',
+          tags: ['Video editing', 'Motion graphics', 'Explainers', 'Reels']
+        },
+        ai: {
+          title: 'AI Automation',
+          icon: '<i class="fas fa-robot"></i>',
+          image: 'url(https://images.unsplash.com/photo-1620712943543-bcc4688e7485?q=80&w=800&auto=format&fit=crop)',
+          tags: ['AI integration', 'Chatbots', 'Workflow automation', 'Prompt engineering']
+        }
+      };
+
+      // Set initial background
+      featuredCard.style.backgroundImage = "url('https://images.unsplash.com/photo-1620712943543-bcc4688e7485?q=80&w=800&auto=format&fit=crop')"; // AI Default
+
+      smallCards.forEach(card => {
+        card.addEventListener('click', () => {
+          const serviceKey = card.getAttribute('data-service');
+          const data = serviceData[serviceKey];
+          if (!data) return;
+
+          // Update active state
+          smallCards.forEach(c => c.classList.remove('active'));
+          card.classList.add('active');
+
+          // Update featured card content
+          featuredIcon.innerHTML = data.icon;
+          featuredTitle.textContent = data.title;
+          featuredTags.innerHTML = data.tags.map(t => `<span>${t}</span>`).join('');
+          
+          // Update background image
+          featuredCard.style.backgroundImage = data.image;
+        });
+      });
+    })();
+
+        // Verified freelancers — live from Firestore, rotating randomly
     (function () {
       const grid = document.getElementById('freelancersGrid');
       if (!grid) return;
@@ -1995,7 +2053,8 @@
 
       import('https://www.gstatic.com/firebasejs/10.8.1/firebase-app.js')
         .then(async ({ initializeApp }) => {
-          const { getFirestore, collection, getDocs } = await import('https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js');
+          // ✅ NEW: Imported 'where' and 'getDocs' to fetch real reviews
+          const { getFirestore, collection, getDocs, query, where } = await import('https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js');
 
           const app = initializeApp({
             apiKey: "AIzaSyDsL6tQHjXqTK0NTSDgb6SMS_1_ode2whQ",
@@ -2038,11 +2097,15 @@
             return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
           }
 
-          function cardHTML(p) {
+          // ✅ NEW: Card generator now takes actual review stats
+          function cardHTML(p, stats) {
             const name = p.displayName || p.name || p.fullName || 'Freelancer';
             const role = p.title || p.role || (Array.isArray(p.skills) ? p.skills.slice(0, 2).join(' · ') : 'Verified specialist');
-            const rating = Number(p.rating ?? p.avgRating ?? 4.9).toFixed(1);
-            const reviewCount = Number(p.reviewCount ?? p.reviewsCount ?? 0);
+            
+            // Use fetched stats, fallback to 4.9 if no reviews exist yet so it doesn't look broken
+            const rating = stats.count > 0 ? stats.avg.toFixed(1) : '4.9'; 
+            const reviewCount = stats.count;
+            
             const photo = p.photoURL || p.avatar || initials(name);
             const skills = (p.skills && p.skills.length ? p.skills : (p.categories || [])).slice(0, 3);
             return `
@@ -2078,10 +2141,40 @@
           }
 
           let rotationTimer = null;
-          function renderRotatingSet() {
+          async function renderRotatingSet() {
             grid.classList.add('rotating');
+            
+            // Pick 6 freelancers
+            const picked = pick(6);
+            
+            // ✅ NEW: Fetch the real reviews for these 6 freelancers
+            const statsMap = {};
+            try {
+              const reviewPromises = picked.map(async (p) => {
+                const rQ = query(
+                  collection(db, 'reviews'), 
+                  where('freelancerUid', '==', p.id), 
+                  where('status', '==', 'approved')
+                );
+                const rSnap = await getDocs(rQ);
+                let count = 0, sum = 0;
+                rSnap.forEach(d => { 
+                  count++; 
+                  sum += (Number(d.data().rating) || 0); 
+                });
+                statsMap[p.id] = { 
+                  count, 
+                  avg: count > 0 ? (sum / count) : 0 
+                };
+              });
+              await Promise.all(reviewPromises);
+            } catch (e) {
+              console.warn('Could not fetch review stats', e);
+            }
+
+            // Render the cards with the fetched stats
             setTimeout(() => {
-              grid.innerHTML = pick(6).map(cardHTML).join('');
+              grid.innerHTML = picked.map(p => cardHTML(p, statsMap[p.id] || { count: 0, avg: 0 })).join('');
               wireCards();
               grid.classList.remove('rotating');
             }, 200);

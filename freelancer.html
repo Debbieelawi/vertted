@@ -647,7 +647,7 @@
     // ==========================================
     (async function init() {
       const urlParams = new URLSearchParams(window.location.search);
-      const uidParam = urlParams.get('id');
+      const uidParam = urlParams.get('uid');
       const nameParam = urlParams.get('name') || urlParams.get('slug');
 
       let targetUid = uidParam;
