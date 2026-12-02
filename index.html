@@ -2069,10 +2069,10 @@
             grid.querySelectorAll('.freelancer-card[data-uid]').forEach(card => {
               card.querySelector('.btn-contact')?.addEventListener('click', (e) => {
                 e.stopPropagation();
-                window.location.href = `profile.html?uid=${encodeURIComponent(card.dataset.uid)}`;
+                window.location.href = `freelancer.html?uid=${encodeURIComponent(card.dataset.uid)}`;
               });
               card.addEventListener('click', () => {
-                window.location.href = `profile.html?uid=${encodeURIComponent(card.dataset.uid)}`;
+                window.location.href = `freelancer.html?uid=${encodeURIComponent(card.dataset.uid)}`;
               });
             });
           }
