@@ -454,8 +454,7 @@
     $('messageInput').addEventListener('keypress', (e) => {
       if (e.key === 'Enter') sendMessage();
     });
-
-        async function sendMessage() {
+    async function sendMessage() {
       const text = $('messageInput').value.trim();
       if (!text || !activeThreadId) return;
       
@@ -463,20 +462,33 @@
       $('messageInput').focus();
 
       try {
-        // ✅ We are sending BOTH 'text' and 'message' so whichever one the client uses, it works!
+        // 1. Add the message with 'type: text' so the client portal renders it
         await addDoc(collection(db, 'threads', activeThreadId, 'messages'), {
-          text: text,          // For the admin panel
-          message: text,       // For the client/freelancer portals
           senderUid: currentUser.uid,
           senderName: currentUser.displayName || 'Vertted Support',
-          createdAt: serverTimestamp(),
-          sentAt: serverTimestamp()
+          type: 'text',
+          text: text,
+          createdAt: serverTimestamp()
         });
         
-        await updateDoc(doc(db, 'threads', activeThreadId), {
-          lastMessage: text,
-          lastMessageAt: serverTimestamp()
-        });
+        // 2. Update the thread metadata with unread counters for the client
+        const threadDoc = await getDoc(doc(db, 'threads', activeThreadId));
+        if (threadDoc.exists()) {
+          const threadData = threadDoc.data();
+          const otherUid = (threadData.participants || []).find(id => id !== currentUser.uid);
+          
+          const updates = {
+            lastMessage: text.slice(0, 140),
+            lastMessageAt: serverTimestamp(),
+            [`unreadBy.${currentUser.uid}`]: 0
+          };
+          
+          if (otherUid) {
+            updates[`unreadBy.${otherUid}`] = increment(1);
+          }
+          
+          await updateDoc(doc(db, 'threads', activeThreadId), updates);
+        }
       } catch (err) {
         console.error(err);
         toast('Could not send message: ' + err.message, 'error');
