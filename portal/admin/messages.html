@@ -365,25 +365,25 @@
       });
     }
 
-    // ==========================================
-    // Handle New Message (from URL)
+     // Handle New Message (from URL)
     // ==========================================
     async function handleNewMessage(uid, name) {
       if (!uid) return;
       
-      // Check if a thread already exists between admin and this user
+      // We check if a thread exists with ANY field name to be safe
       const q = query(
         collection(db, 'threads'),
         where('participants', 'array-contains', currentUser.uid)
       );
       
-      // ✅ This will work now that getDocs is imported
       const snap = await getDocs(q); 
       
       let existingThreadId = null;
       snap.forEach(d => {
         const data = d.data();
-        if (data.participants.includes(uid)) {
+        // Check both 'participants' and 'users' arrays
+        const list = data.participants || data.users || [];
+        if (list.includes(uid)) {
           existingThreadId = d.id;
         }
       });
@@ -391,16 +391,13 @@
       if (existingThreadId) {
         openThread(existingThreadId, uid, name);
       } else {
-        // Create a new thread
+        // Create a new thread with BOTH field names so it works everywhere
         const newThreadRef = await addDoc(collection(db, 'threads'), {
-          participants: [currentUser.uid, uid],
+          participants: [currentUser.uid, uid], // For admin
+          users: [currentUser.uid, uid],        // For client/freelancer portals
           participantNames: {
-            [currentUser.uid]: currentUser.displayName || 'Admin',
+            [currentUser.uid]: currentUser.displayName || 'Vertted Support',
             [uid]: name
-          },
-          participantAvatars: {
-            [currentUser.uid]: currentUser.photoURL || '',
-            [uid]: ''
           },
           lastMessage: 'Conversation started',
           lastMessageAt: serverTimestamp(),
