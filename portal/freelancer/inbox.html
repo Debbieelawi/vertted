@@ -1211,12 +1211,13 @@
       wrap.scrollTop = wrap.scrollHeight;
     }
 
+    // ✅ FIXED: Render text messages even if the 'type' field is missing
     function renderMessage(m, thread) {
       const mine = m.senderUid === currentUser.uid;
       const sideClass = mine ? 'mine' : 'theirs';
 
       if (m.type === 'system') {
-        return `<div class="system-msg">${escapeHTML(m.text || '')}</div>`;
+        return `<div class="system-msg">${escapeHTML(m.text || m.message || '')}</div>`;
       }
 
       // Initials only — no profile images.
@@ -1224,13 +1225,16 @@
         ? initialOf(currentUser.displayName)
         : initialOf(thread.otherName);
 
-      if (m.type === 'text') {
+      const messageText = m.text || m.message || '';
+
+      // If it's a text message (or has text but no specific type), render it
+      if (m.type === 'text' || (!m.type && messageText)) {
         return `
           <div class="msg-row ${sideClass}">
             <div class="msg-avatar">${escapeHTML(avatarInitial)}</div>
             <div class="msg-bubble">
-              ${escapeHTML(m.text || '').replace(/\n/g, '<br>')}
-              <div class="msg-time">${formatTime(m.createdAt)}</div>
+              ${escapeHTML(messageText).replace(/\n/g, '<br>')}
+              <div class="msg-time">${formatTime(m.createdAt || m.sentAt)}</div>
             </div>
           </div>
         `;
