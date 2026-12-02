@@ -43,6 +43,16 @@
     .header-actions { display: flex; align-items: center; gap: 1.2rem; flex-shrink: 0; }
     .btn-signin { font-weight: 600; font-size: 0.92rem; color: var(--text-main); transition: color 0.2s; white-space: nowrap; }
     .btn-signin:hover { color: var(--accent); }
+    /* CHANGE 1: added .btn-dashboard styles */
+    .btn-dashboard {
+      display: inline-flex; align-items: center; gap: 8px;
+      font-weight: 600; font-size: 0.92rem; color: var(--accent);
+      padding: 8px 16px; border-radius: 40px;
+      background: var(--accent-soft); border: 1px solid transparent;
+      transition: background 0.2s, color 0.2s, border-color 0.2s; white-space: nowrap;
+    }
+    .btn-dashboard:hover { background: var(--accent); color: var(--white); border-color: var(--accent); }
+    .btn-dashboard i { font-size: 0.85rem; }
     .btn-primary-dark { background: var(--primary); color: var(--white); padding: 10px 24px; border-radius: 40px; font-weight: 600; font-size: 0.9rem; transition: background 0.2s, transform 0.1s; white-space: nowrap; }
     .btn-primary-dark:hover { background: var(--primary-dark); transform: translateY(-1px); }
     .menu-toggle { display: none; font-size: 1.4rem; color: var(--primary); }
@@ -211,10 +221,12 @@
       .filters-sidebar { position: relative; top: 0; display: flex; flex-wrap: wrap; gap: 20px; }
       .filter-group { flex: 1 1 200px; margin-bottom: 0; }
     }
+    /* CHANGE 2: hide dashboard too on mobile */
     @media (max-width: 900px) {
       .header-search-wrapper { display: none; }
       .menu-toggle { display: block; }
-      .header-actions .btn-signin { display: none; }
+      .header-actions .btn-signin,
+      .header-actions .btn-dashboard { display: none; }
     }
     @media (max-width: 768px) {
       .gig-grid { grid-template-columns: 1fr; }
@@ -247,8 +259,12 @@
           <i class="fas fa-search"></i>
         </button>
       </div>
+      <!-- CHANGE 3: added id="signInBtn" + dashboard anchor -->
       <div class="header-actions">
-        <button class="btn-signin" onclick="window.location.href='portal/freelancer/login.html'">Sign in</button>
+        <button class="btn-signin" id="signInBtn" onclick="window.location.href='portal/freelancer/login.html'">Sign in</button>
+        <a href="portal/freelancer/dashboard.html" class="btn-dashboard" id="dashboardBtn" style="display:none;">
+          <i class="fas fa-th-large"></i> Dashboard
+        </a>
         <button class="btn-primary-dark">Hire The Agency</button>
         <button class="menu-toggle"><i class="fas fa-bars"></i></button>
       </div>
@@ -438,6 +454,37 @@
       </div>
     </div>
   </footer>
+
+  <!-- ===== CHANGE 4: SIGN-IN / DASHBOARD TOGGLE ===== -->
+  <script>
+    (function () {
+      function getLoggedInUid() {
+        try {
+          var keys = ['vertted_uid', 'verttedUid', 'freelancerUid', 'uid', 'currentUid', 'userId'];
+          for (var i = 0; i < keys.length; i++) {
+            var v = localStorage.getItem(keys[i]) || sessionStorage.getItem(keys[i]);
+            if (v) return v;
+          }
+          var raw = localStorage.getItem('verttedUser') ||
+                    localStorage.getItem('user') ||
+                    sessionStorage.getItem('verttedUser');
+          if (raw) {
+            var obj = JSON.parse(raw);
+            if (obj && (obj.uid || obj.id)) return obj.uid || obj.id;
+          }
+        } catch (e) { /* storage blocked or bad JSON → treat as logged out */ }
+        return null;
+      }
+
+      var uid = getLoggedInUid();
+      var signIn = document.getElementById('signInBtn');
+      var dash   = document.getElementById('dashboardBtn');
+      if (uid && signIn && dash) {
+        signIn.style.display = 'none';
+        dash.style.display   = 'inline-flex';
+      }
+    })();
+  </script>
 
   <!-- ===== FIREBASE + LOGIC ===== -->
   <script type="module">
