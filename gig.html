@@ -852,7 +852,7 @@
       $('gigCategoryMeta').textContent = gigData.category || '—';
 
       $('contactSellerBtn').addEventListener('click', onContactSeller);
-      $('viewProfileBtn').href = `freelancer.html?id=${encodeURIComponent(gigData.ownerUid)}`;
+      $('viewProfileBtn').href = `freelancer.html?uid=${encodeURIComponent(gigData.ownerUid)}`;
     }
 
     function renderGallery() {
