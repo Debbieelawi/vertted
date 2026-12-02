@@ -755,25 +755,30 @@
       wrap.scrollTop = wrap.scrollHeight;
     }
 
-    function renderMessage(m, thread) {
+        function renderMessage(m, thread) {
       const mine = m.senderUid === currentUser.uid;
       const sideClass = mine ? 'mine' : 'theirs';
 
+      // If it's explicitly a system message, show it as a system message
       if (m.type === 'system') {
-        return `<div class="system-msg">${escapeHTML(m.text || '')}</div>`;
+        return `<div class="system-msg">${escapeHTML(m.text || m.message || '')}</div>`;
       }
 
       const avatarUrl = mine
         ? (currentUser.photoURL || initialsAvatar(currentUser.displayName))
         : (thread.otherAvatar || initialsAvatar(thread.otherName));
 
-      if (m.type === 'text') {
+      // ✅ THE FIX: If it has text (or is a standard text msg), render the bubble.
+      // We check m.text AND m.message so it works no matter which field name is used.
+      const messageText = m.text || m.message || '';
+      
+      if (m.type === 'text' || (!m.type && messageText)) {
         return `
           <div class="msg-row ${sideClass}">
             <img class="msg-avatar" src="${avatarUrl}" alt="" />
             <div class="msg-bubble">
-              ${escapeHTML(m.text || '').replace(/\n/g, '<br>')}
-              <div class="msg-time">${formatTime(m.createdAt)}</div>
+              ${escapeHTML(messageText).replace(/\n/g, '<br>')}
+              <div class="msg-time">${formatTime(m.createdAt || m.sentAt)}</div>
             </div>
           </div>
         `;
@@ -781,7 +786,8 @@
 
       if (m.type === 'offer') return renderOfferCard(m, mine, avatarUrl);
       if (m.type === 'delivery') return renderDeliveryCard(m, mine, avatarUrl);
-      return '';
+      
+      return ''; // Ignore unknown types
     }
 
     function renderOfferCard(m, mine, avatarUrl) {
