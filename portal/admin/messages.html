@@ -455,7 +455,7 @@
       if (e.key === 'Enter') sendMessage();
     });
 
-    async function sendMessage() {
+        async function sendMessage() {
       const text = $('messageInput').value.trim();
       if (!text || !activeThreadId) return;
       
@@ -463,11 +463,14 @@
       $('messageInput').focus();
 
       try {
+        // ✅ We are sending BOTH 'text' and 'message' so whichever one the client uses, it works!
         await addDoc(collection(db, 'threads', activeThreadId, 'messages'), {
-          text,
+          text: text,          // For the admin panel
+          message: text,       // For the client/freelancer portals
           senderUid: currentUser.uid,
-          senderName: currentUser.displayName || 'Admin',
-          createdAt: serverTimestamp()
+          senderName: currentUser.displayName || 'Vertted Support',
+          createdAt: serverTimestamp(),
+          sentAt: serverTimestamp()
         });
         
         await updateDoc(doc(db, 'threads', activeThreadId), {
@@ -479,7 +482,7 @@
         toast('Could not send message: ' + err.message, 'error');
       }
     }
-
+    
     window.addEventListener('beforeunload', () => {
       unsubThreads?.();
       unsubMessages?.();
