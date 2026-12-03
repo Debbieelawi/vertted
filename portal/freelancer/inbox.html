@@ -954,30 +954,29 @@
       return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
     }
     
-    function linkifyText(text) {
-  const escaped = escapeHTML(text);
-  const urlRegex = /((https?:\/\/|www\.)[^\s<]+)/gi;
+    
+function linkifyText(text) {
+  const linkRegex = /\[([^\]]+)\]\(((?:https?:\/\/|www\.)[^\s)]+)\)|((?:https?:\/\/|www\.)[^\s<]+)/gi;
 
-  return escaped.replace(urlRegex, (url) => {
-    let cleanUrl = url;
+  return String(text ?? '').replace(linkRegex, (match, label, markdownUrl, plainUrl) => {
+    let url = markdownUrl || plainUrl;
     let trailing = '';
 
-    while (/[.,!?;:)]+$/.test(cleanUrl)) {
-      trailing = cleanUrl.slice(-1) + trailing;
-      cleanUrl = cleanUrl.slice(0, -1);
+    while (/[.,!?;:)]+$/.test(url)) {
+      trailing = url.slice(-1) + trailing;
+      url = url.slice(0, -1);
     }
 
-    const href = cleanUrl.startsWith('www.')
-      ? `https://${cleanUrl}`
-      : cleanUrl;
+    const href = url.startsWith('www.') ? `https://${url}` : url;
+    const displayText = label || url;
 
-    return `<a href="${href}" target="_blank"
+    return `<a href="${escapeHTML(href)}"
+      target="_blank"
       rel="noopener noreferrer"
-      style="color:inherit;text-decoration:underline;word-break:break-word;">
-      ${cleanUrl}
-    </a>${trailing}`;
+      style="color:inherit;text-decoration:underline;word-break:break-word;">${escapeHTML(displayText)}</a>${trailing}`;
   });
 }
+
 
     function formatTime(ts) {
       if (!ts) return '';
