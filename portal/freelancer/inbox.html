@@ -954,29 +954,26 @@
       return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
     }
     
-    
-function linkifyText(text) {
-  const linkRegex = /\[([^\]]+)\]\(((?:https?:\/\/|www\.)[^\s)]+)\)|((?:https?:\/\/|www\.)[^\s<]+)/gi;
+        function linkifyText(text) {
+      const linkRegex = /\[([^\]]+)\]\(((?:https?:\/\/|www\.)[^\s)]+)\)|((?:https?:\/\/|www\.)[^\s<]+)/gi;
 
-  return String(text ?? '').replace(linkRegex, (match, label, markdownUrl, plainUrl) => {
-    let url = markdownUrl || plainUrl;
-    let trailing = '';
+      return String(text ?? '').replace(linkRegex, (match, label, markdownUrl, plainUrl) => {
+        let url = markdownUrl || plainUrl;
+        let trailing = '';
 
-    while (/[.,!?;:)]+$/.test(url)) {
-      trailing = url.slice(-1) + trailing;
-      url = url.slice(0, -1);
+        // Strip trailing punctuation from the URL
+        while (/[.,!?;:)]+$/.test(url)) {
+          trailing = url.slice(-1) + trailing;
+          url = url.slice(0, -1);
+        }
+
+        const href = url.startsWith('www.') ? `https://${url}` : url;
+        const displayText = label || url;
+
+        // Use single quotes for attributes to avoid breaking template literals
+        return `<a href='${escapeHTML(href)}' target='_blank' rel='noopener noreferrer' style='color:inherit;text-decoration:underline;word-break:break-word;'>${escapeHTML(displayText)}</a>${trailing}`;
+      });
     }
-
-    const href = url.startsWith('www.') ? `https://${url}` : url;
-    const displayText = label || url;
-
-    return `<a href="${escapeHTML(href)}"
-      target="_blank"
-      rel="noopener noreferrer"
-      style="color:inherit;text-decoration:underline;word-break:break-word;">${escapeHTML(displayText)}</a>${trailing}`;
-  });
-}
-
 
     function formatTime(ts) {
       if (!ts) return '';
