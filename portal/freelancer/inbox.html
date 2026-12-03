@@ -689,9 +689,12 @@
       }
       .portal-main { padding: 80px 12px 12px; height: 100vh; }
       .inbox-grid { grid-template-columns: 1fr; }
-      .threads-pane { display: none; }
-      .threads-pane.mobile-show { display: flex; }
-      .conversation-pane.mobile-hide { display: none; }
+      /* Mobile default = conversation LIST visible, chat hidden.
+         When a conversation is opened, JS adds .chat-open to .inbox-grid
+         which swaps them. No initial classes needed on the panes. */
+      .conversation-pane { display: none; }
+      .inbox-grid.chat-open .threads-pane { display: none; }
+      .inbox-grid.chat-open .conversation-pane { display: flex; }
       .conv-back-btn { display: flex !important; }
       .form-grid { grid-template-columns: 1fr; }
     }
@@ -1141,9 +1144,9 @@
       if (activeThreadId === threadId) return;
       activeThreadId = threadId;
 
+      // Mobile: switch from the list view to the chat view
       if (window.innerWidth <= 900) {
-        $('threadsPane').classList.remove('mobile-show');
-        $('conversationPane').classList.remove('mobile-hide');
+        document.querySelector('.inbox-grid').classList.add('chat-open');
       }
 
       const thread = threads.find(t => t.id === threadId);
@@ -1739,8 +1742,8 @@
     // Misc UI
     // ==========================================
     $('convBackBtn').addEventListener('click', () => {
-      $('threadsPane').classList.add('mobile-show');
-      $('conversationPane').classList.add('mobile-hide');
+      // Mobile: go back from the chat view to the list view
+      document.querySelector('.inbox-grid').classList.remove('chat-open');
       activeThreadId = null;
     });
     $('convProfileBtn').addEventListener('click', () => {

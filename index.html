@@ -1239,7 +1239,7 @@
       </div>
 
       <div class="header-actions">
-        <a href="portal/client/login.html" class="btn-signin" id="signInBtn">Sign in</a>
+        <a href="portal/client/login" class="btn-signin" id="signInBtn">Sign in</a>
         <a href="#" class="btn-dashboard" id="dashboardBtn" style="display:none;">
           <i class="fas fa-th-large"></i> Dashboard
         </a>
@@ -1252,10 +1252,10 @@
     <div class="mobile-menu" id="mobileMenu">
       <div class="container">
         <div class="mobile-menu-inner">
-          <button class="mobile-menu-item" id="mobileSignInBtn" onclick="window.location.href='portal/client/login.html'">
+          <button class="mobile-menu-item" id="mobileSignInBtn" onclick="window.location.href='portal/client/login'">
             <i class="fas fa-sign-in-alt"></i> Sign in
           </button>
-          <a class="mobile-menu-item" id="mobileDashboardBtn" href="portal/client/dashboard.html" style="display:none;">
+          <a class="mobile-menu-item" id="mobileDashboardBtn" href="portal/client/dashboard" style="display:none;">
             <i class="fas fa-th-large"></i> Dashboard
           </a>
           <button class="mobile-menu-item primary">
@@ -1743,7 +1743,7 @@
               <h3>Let’s build your <em>next great thing.</em></h3>
             </div>
             <div class="vert-footer-cta-actions">
-              <a href="portal/client/inbox.html" class="vert-footer-btn vert-footer-btn-solid">
+              <a href="portal/client/inbox" class="vert-footer-btn vert-footer-btn-solid">
                 <i class="fas fa-headset"></i> Contact support
               </a>
               <a href="#" class="vert-footer-btn vert-footer-btn-ghost" onclick="document.getElementById('floatingChatBtn')?.click(); return false;">
@@ -1935,18 +1935,18 @@
         if (pSnap.exists()) {
           const p = pSnap.data();
           const role = String(p.role || p.userType || p.accountType || p.type || '').toLowerCase();
-          if (['freelancer','seller','provider','talent'].includes(role)) return 'portal/freelancer/dashboard.html';
-          if (['client','buyer','customer','employer'].includes(role))  return 'portal/client/dashboard.html';
-          if (p.isFreelancer === true || p.isSeller === true) return 'portal/freelancer/dashboard.html';
-          if (p.isClient === true || p.isBuyer === true)       return 'portal/client/dashboard.html';
+          if (['freelancer','seller','provider','talent'].includes(role)) return 'portal/freelancer/dashboard';
+          if (['client','buyer','customer','employer'].includes(role))  return 'portal/client/dashboard';
+          if (p.isFreelancer === true || p.isSeller === true) return 'portal/freelancer/dashboard';
+          if (p.isClient === true || p.isBuyer === true)       return 'portal/client/dashboard';
         }
       } catch (e) {}
       try {
         const gq = query(collection(db, 'gigs'), where('ownerUid', '==', uid), limit(1));
         const gs = await getDocs(gq);
-        if (!gs.empty) return 'portal/freelancer/dashboard.html';
+        if (!gs.empty) return 'portal/freelancer/dashboard';
       } catch (e) {}
-      return 'portal/client/dashboard.html';
+      return 'portal/client/dashboard';
     }
 
     onAuthStateChanged(auth, async (user) => {
@@ -1957,7 +1957,7 @@
 
       if (user) {
         if (signIn) signIn.style.display = 'none';
-        let href = 'portal/client/dashboard.html';
+        let href = 'portal/client/dashboard';
         try { href = await resolveDashboardHref(user.uid); } catch (e) {}
         if (dash) { dash.href = href; dash.style.display = 'inline-flex'; }
         if (mSignIn) mSignIn.style.display = 'none';
@@ -2146,7 +2146,7 @@
             </div>
           `;
           card.addEventListener('click', () => {
-            window.location.href = 'gig.html?id=' + encodeURIComponent(g.id);
+            window.location.href = 'gig?id=' + encodeURIComponent(g.id);
           });
           list.appendChild(card);
         });
