@@ -452,7 +452,7 @@
     </div>
   </footer>
 
-  <!-- ===== FIREBASE + LOGIC ===== -->
+  <!-- ===== FIREBASE + LOGIC (gig fetching — unchanged) ===== -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-app.js";
     import {
@@ -476,9 +476,9 @@
     // ==========================================
     // State
     // ==========================================
-    let allGigs = [];                 // raw live gigs from Firestore
-    let sellerCache = {};             // uid -> profile data
-    let reviewsCache = {};            // uid -> { rating, count }
+    let allGigs = [];
+    let sellerCache = {};
+    let reviewsCache = {};
     let currentSearchQuery = '';
     let extractedKeywords = [];
     let unsubGigs = null;
@@ -533,9 +533,7 @@
       unsubGigs = onSnapshot(q, async (snap) => {
         allGigs = [];
         snap.forEach(d => allGigs.push({ id: d.id, ...d.data() }));
-        // newest first
         allGigs.sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
-        // Enrich with seller + review stats (batched)
         await enrichGigs(allGigs);
         applyFilters();
       }, (err) => {
@@ -552,7 +550,6 @@
     }
 
     async function enrichGigs(gigs) {
-      // Fetch seller profiles not already cached
       const needSellers = [...new Set(
         gigs.map(g => g.ownerUid).filter(uid => uid && !sellerCache[uid])
       )];
@@ -565,20 +562,17 @@
         }
       }));
 
-      // Fetch review aggregates for seller ratings on cards
       const needReviews = [...new Set(
         gigs.map(g => g.ownerUid).filter(uid => uid && !reviewsCache[uid])
       )];
       await Promise.all(needReviews.map(async uid => {
         try {
-          // Use approved reviews only
           const rs = await new Promise((resolve, reject) => {
             const qr = query(
               collection(db, 'reviews'),
               where('freelancerUid', '==', uid),
               where('status', '==', 'approved')
             );
-            // one-shot read via onSnapshot first emission, or getDocs
             import('https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js')
               .then(({ getDocs }) => getDocs(qr).then(resolve).catch(reject));
           });
@@ -631,7 +625,6 @@
       const selectedAvailability = Array.from(document.querySelectorAll('.filter-availability:checked')).map(cb => cb.value);
       const sortBy = $('sortSelect').value;
 
-      // Compute search score once
       const scored = allGigs.map(g => {
         const seller = sellerCache[g.ownerUid] || {};
         const reviews = reviewsCache[g.ownerUid] || { rating: 0, count: 0 };
@@ -644,7 +637,6 @@
         return { ...g, _seller: seller, _reviews: reviews, _price: price, _searchScore: searchScore };
       });
 
-      // Filter
       const filtered = scored.filter(g => {
         if (extractedKeywords.length > 0 && g._searchScore === 0) return false;
         if (selectedCategories.length > 0 && !selectedCategories.includes(g.category)) return false;
@@ -661,13 +653,11 @@
         }
         if (selectedAvailability.length > 0) {
           if (selectedAvailability.includes('online') && g._seller.online === false) return false;
-          // "verified": profiles where the doc exists (Freelancer got one when signing up) — you can tighten later
           if (selectedAvailability.includes('verified') && !sellerCache[g.ownerUid]) return false;
         }
         return true;
       });
 
-      // Sort
       if (sortBy === 'rating') {
         filtered.sort((a, b) => (b._reviews.rating || 0) - (a._reviews.rating || 0));
       } else if (sortBy === 'price-low') {
@@ -721,7 +711,6 @@
         const verified = !!sellerCache[g.ownerUid];
         const price = g._price;
 
-        // Cover
         let coverHtml;
         if (g.coverUrl && g.coverType === 'video') {
           coverHtml = `<video src="${escapeAttr(g.coverUrl)}" muted playsinline></video>`;
@@ -731,7 +720,6 @@
           coverHtml = `<div class="gig-cover-placeholder"><i class="fas fa-image"></i></div>`;
         }
 
-        // Tag highlights based on keyword match
         const tagSlice = (g.tags || []).slice(0, 5);
         const tagsHTML = tagSlice.map(t => {
           const hl = extractedKeywords.some(kw => t.toLowerCase().includes(kw));
@@ -776,7 +764,6 @@
         `;
       }).join('');
 
-      // Click → gig.html
       grid.querySelectorAll('.gig-card').forEach(card => {
         card.addEventListener('click', () => {
           window.location.href = `gig.html?id=${card.dataset.gigId}`;
@@ -803,14 +790,12 @@
       if (e.key === 'Enter') window.handleHeaderSearch();
     });
 
-    // Cleanup
     window.addEventListener('beforeunload', () => { unsubGigs?.(); });
 
-    // Boot
     init();
   </script>
 
-  <!-- ===== HEADER AUTH TOGGLE (Firebase Auth aware) ===== -->
+  <!-- ===== HEADER AUTH TOGGLE (freelancer vs client aware) ===== -->
   <script type="module">
     import {
       initializeApp, getApps, getApp
@@ -818,6 +803,10 @@
     import {
       getAuth, onAuthStateChanged
     } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-auth.js";
+    import {
+      getFirestore, doc, getDoc,
+      collection, query, where, getDocs, limit
+    } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyDsL6tQHjXqTK0NTSDgb6SMS_1_ode2whQ",
@@ -829,21 +818,51 @@
       measurementId: "G-Q4FQ96Q25T"
     };
 
-    // Reuse the app the main script already initialized (avoids "app already exists" error)
     const app  = getApps().length ? getApp() : initializeApp(firebaseConfig);
     const auth = getAuth(app);
+    const db   = getFirestore(app);
 
     const signIn = document.getElementById('signInBtn');
     const dash   = document.getElementById('dashboardBtn');
+
+    async function resolveDashboardHref(uid) {
+      // 1) Role field on the profile doc
+      try {
+        const pSnap = await getDoc(doc(db, 'profiles', uid));
+        if (pSnap.exists()) {
+          const p = pSnap.data();
+          const role = String(p.role || p.userType || p.accountType || p.type || '').toLowerCase();
+          if (['freelancer','seller','provider','talent'].includes(role)) return 'portal/freelancer/dashboard.html';
+          if (['client','buyer','customer','employer'].includes(role))  return 'portal/client/dashboard.html';
+          if (p.isFreelancer === true || p.isSeller === true) return 'portal/freelancer/dashboard.html';
+          if (p.isClient === true || p.isBuyer === true)       return 'portal/client/dashboard.html';
+        }
+      } catch (e) { /* ignore */ }
+
+      // 2) Do they own any gig?
+      try {
+        const gq = query(collection(db, 'gigs'), where('ownerUid', '==', uid), limit(1));
+        const gs = await getDocs(gq);
+        if (!gs.empty) return 'portal/freelancer/dashboard.html';
+      } catch (e) { /* ignore */ }
+
+      // 3) Default
+      return 'portal/client/dashboard.html';
+    }
 
     if (!signIn || !dash) {
       console.warn('[vertted] header auth buttons missing — signInBtn=' + !!signIn +
                    ', dashboardBtn=' + !!dash);
     } else {
-      onAuthStateChanged(auth, (user) => {
+      onAuthStateChanged(auth, async (user) => {
         if (user) {
           signIn.style.display = 'none';
           dash.style.display   = 'inline-flex';
+          try {
+            dash.href = await resolveDashboardHref(user.uid);
+          } catch (e) {
+            dash.href = 'portal/client/dashboard.html';
+          }
         } else {
           signIn.style.display = '';
           dash.style.display   = 'none';
