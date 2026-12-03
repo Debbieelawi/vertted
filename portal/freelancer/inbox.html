@@ -953,6 +953,32 @@
     function escapeHTML(s) {
       return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
     }
+    
+    function linkifyText(text) {
+  const escaped = escapeHTML(text);
+  const urlRegex = /((https?:\/\/|www\.)[^\s<]+)/gi;
+
+  return escaped.replace(urlRegex, (url) => {
+    let cleanUrl = url;
+    let trailing = '';
+
+    while (/[.,!?;:)]+$/.test(cleanUrl)) {
+      trailing = cleanUrl.slice(-1) + trailing;
+      cleanUrl = cleanUrl.slice(0, -1);
+    }
+
+    const href = cleanUrl.startsWith('www.')
+      ? `https://${cleanUrl}`
+      : cleanUrl;
+
+    return `<a href="${href}" target="_blank"
+      rel="noopener noreferrer"
+      style="color:inherit;text-decoration:underline;word-break:break-word;">
+      ${cleanUrl}
+    </a>${trailing}`;
+  });
+}
+
     function formatTime(ts) {
       if (!ts) return '';
       const d = ts.toDate ? ts.toDate() : new Date(ts);
@@ -1236,13 +1262,15 @@
           <div class="msg-row ${sideClass}">
             <div class="msg-avatar">${escapeHTML(avatarInitial)}</div>
             <div class="msg-bubble">
-              ${escapeHTML(messageText).replace(/\n/g, '<br>')}
+              ${linkifyText(messageText).replace(/\n/g, '<br>')}
               <div class="msg-time">${formatTime(m.createdAt || m.sentAt)}</div>
             </div>
           </div>
         `;
       }
 
+
+      
       if (m.type === 'offer') return renderOfferCard(m, mine, avatarInitial);
       if (m.type === 'delivery') return renderDeliveryCard(m, mine, avatarInitial);
       return '';
