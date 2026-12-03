@@ -1372,7 +1372,7 @@
                 <img src="https://randomuser.me/api/portraits/women/68.jpg" alt="Specialist">
                 <img src="https://randomuser.me/api/portraits/women/45.jpg" alt="Specialist">
               </div>
-              <a href="service.html?category=AI%20Automation" class="featured-browse" id="featuredBrowse">Browse <i class="fas fa-arrow-right"></i></a>
+              <a href="service?category=AI%20Automation" class="featured-browse" id="featuredBrowse">Browse <i class="fas fa-arrow-right"></i></a>
             </div>
           </div>
         </div>
@@ -1479,7 +1479,7 @@
           <div class="freelancers-label">VERIFIED FREELANCERS</div>
           <h2>Top talent. Ready to work.</h2>
         </div>
-        <a href="service.html" class="view-all-link">View all freelancers <i class="fas fa-arrow-right"></i></a>
+        <a href="service" class="view-all-link">View all freelancers <i class="fas fa-arrow-right"></i></a>
       </div>
 
       <div class="freelancers-grid" id="freelancersGrid"></div>
@@ -1567,7 +1567,7 @@
           <div class="stand-label">What We Stand For</div>
           <h2>Exceptional People.<br><span style="color: var(--accent);">Extraordinary Work.</span><br>Lasting Impact.</h2>
         </div>
-        <a href="service.html" class="btn-explore-services">Explore our services <i class="fas fa-arrow-up-right"></i></a>
+        <a href="service" class="btn-explore-services">Explore our services <i class="fas fa-arrow-up-right"></i></a>
       </div>
 
       <div class="stand-cards-container" id="standCardsContainer">
@@ -1633,7 +1633,7 @@
       <div class="how-visual">
         <div class="how-video-wrapper">
           <video autoplay loop muted playsinline preload="auto" poster="https://images.unsplash.com/photo-1573164713988-8665fc963095?q=80&w=1200&auto=format&fit=crop">
-            <source src="https://cdn.pixabay.com/video/2020/08/12/47144-450030936_large.mp4" type="video/mp4" />
+            <source src="image/n.mp4" type="video/mp4" />
           </video>
           <div class="video-overlay">
             <div class="play-btn-group">
@@ -1706,7 +1706,7 @@
           <p>Hand your project to the Vertted agency. We assemble the right specialists and manage delivery.</p>
         </div>
         <div class="agency-actions">
-          <a href="service.html" class="btn-white-pill">Find a specialist</a>
+          <a href="service" class="btn-white-pill">Find a specialist</a>
           <a href="#" class="btn-outline-white-pill"><i class="fas fa-building"></i> Hire the agency</a>
         </div>
         <div class="agency-watermark"></div>
@@ -1787,8 +1787,8 @@
             <div class="vert-footer-col">
               <h4>Explore</h4>
               <ul>
-                <li><a href="service.html">Explore services</a></li>
-                <li><a href="service.html">Find freelancers</a></li>
+                <li><a href="service">Explore services</a></li>
+                <li><a href="service">Find freelancers</a></li>
                 <li><a href="#">Hire the agency</a></li>
                 <li><a href="#">How it works</a></li>
                 <li><a href="#">Verified reviews</a></li>
@@ -1977,7 +1977,7 @@
     function redirectToService(inputId) {
       const val = (document.getElementById(inputId)?.value || '').trim();
       const q = val ? ('?q=' + encodeURIComponent(val)) : '';
-      window.location.href = 'service.html' + q;
+      window.location.href = 'service' + q;
     }
     window.redirectToService = redirectToService;
 
@@ -2426,7 +2426,7 @@
           ).join('');
         }
         if (featuredBrowse) {
-          featuredBrowse.href = `service.html?category=${encodeURIComponent(data.title)}`;
+          featuredBrowse.href = `service?category=${encodeURIComponent(data.title)}`;
         }
       }
 
@@ -2438,7 +2438,7 @@
 
           // Browse sub-element clicked → filter+redirect
           if (e.target.closest('.small-card-browse')) {
-            window.location.href = `service.html?category=${encodeURIComponent(data.title)}`;
+            window.location.href = `service?category=${encodeURIComponent(data.title)}`;
             return;
           }
 
