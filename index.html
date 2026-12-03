@@ -106,6 +106,40 @@
 
     .menu-toggle { display: none; font-size: 1.4rem; color: var(--primary); }
 
+    /* ===== MOBILE MENU (new) ===== */
+    .mobile-menu {
+      display: none;
+      position: absolute;
+      top: 100%;
+      left: 0;
+      right: 0;
+      background: var(--white);
+      border-bottom: 1px solid var(--border-color);
+      box-shadow: var(--shadow-md);
+      padding: 14px 0;
+      z-index: 99;
+    }
+    .mobile-menu.open { display: block; }
+    .mobile-menu-inner { display: flex; flex-direction: column; gap: 6px; }
+    .mobile-menu-item {
+      display: flex; align-items: center; gap: 12px;
+      width: 100%;
+      padding: 12px 16px;
+      border-radius: 12px;
+      font-weight: 600;
+      font-size: 0.95rem;
+      color: var(--text-main);
+      text-align: left;
+      transition: background 0.2s, color 0.2s;
+    }
+    .mobile-menu-item:hover { background: var(--accent-soft); color: var(--accent); }
+    .mobile-menu-item i { width: 20px; text-align: center; color: var(--accent); font-size: 0.95rem; }
+    .mobile-menu-item.primary {
+      background: var(--primary); color: var(--white); justify-content: center;
+    }
+    .mobile-menu-item.primary i { color: var(--white); }
+    .mobile-menu-item.primary:hover { background: var(--primary-dark); color: var(--white); }
+
     /* ===== HERO ===== */
     .hero {
       padding: 40px 0 50px;
@@ -461,7 +495,6 @@
     }
     .btn-contact:hover { background: var(--primary); color: var(--white); border-color: var(--primary); }
 
-    /* Skeleton for freelancer cards */
     .freelancer-card.skeleton { pointer-events: none; opacity: 0.55; }
     .freelancer-card.skeleton .skeleton-line {
       background: #efede9; border-radius: 6px; height: 12px;
@@ -500,7 +533,6 @@
       background: var(--accent); border-radius: 50%; z-index: 3; opacity: 0.1;
     }
 
-    /* Floating info cards + dots on About image */
     .about-float {
       position: absolute; display: flex; align-items: center; gap: 12px;
       background: var(--white); border: 1px solid var(--border-color);
@@ -1157,6 +1189,37 @@
     }
 
     html { scroll-behavior: smooth; }
+
+    /* ===== ADDED: better mobile layout for How It Works ===== */
+    @media (max-width: 600px) {
+      .how-steps {
+        align-items: stretch;
+        width: 100%;
+        max-width: 100%;
+        padding: 0;
+        gap: 12px;
+      }
+      .how-step {
+        background: rgba(255, 255, 255, 0.06);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 12px;
+        padding: 14px 16px;
+        width: 100%;
+        max-width: none;
+        justify-content: flex-start;
+      }
+      .how-step .step-number {
+        width: 34px;
+        height: 34px;
+        font-size: 0.95rem;
+        flex-shrink: 0;
+      }
+      .how-step .step-text {
+        font-size: 0.95rem;
+        text-align: left;
+        flex: 1;
+      }
+    }
   </style>
 </head>
 <body>
@@ -1181,7 +1244,24 @@
           <i class="fas fa-th-large"></i> Dashboard
         </a>
         <button class="btn-primary-dark">Hire The Agency</button>
-        <button class="menu-toggle"><i class="fas fa-bars"></i></button>
+        <button class="menu-toggle" id="menuToggle" aria-label="Toggle menu"><i class="fas fa-bars"></i></button>
+      </div>
+    </div>
+
+    <!-- Mobile dropdown menu -->
+    <div class="mobile-menu" id="mobileMenu">
+      <div class="container">
+        <div class="mobile-menu-inner">
+          <button class="mobile-menu-item" id="mobileSignInBtn" onclick="window.location.href='portal/client/login.html'">
+            <i class="fas fa-sign-in-alt"></i> Sign in
+          </button>
+          <a class="mobile-menu-item" id="mobileDashboardBtn" href="portal/client/dashboard.html" style="display:none;">
+            <i class="fas fa-th-large"></i> Dashboard
+          </a>
+          <button class="mobile-menu-item primary">
+            <i class="fas fa-briefcase"></i> Hire The Agency
+          </button>
+        </div>
       </div>
     </div>
   </header>
@@ -1199,11 +1279,11 @@
 
         <p>Explore a network of valuable, virtuous and verified talents. Find the right people to turn your ideas into reality.</p>
 
-                <div class="search-wrapper">
+        <div class="search-wrapper">
           <i class="fas fa-search"></i>
           <div class="search-input-container">
             <span class="typewriter-text" id="typewriter"></span>
-            <input type="text" id="mainSearch" placeholder= >
+            <input type="text" id="mainSearch" placeholder="Try &ldquo;Webflow designer&rdquo; or &ldquo;AI expert&rdquo;" />
           </div>
           <button type="button" onclick="redirectToService('mainSearch')">Search</button>
         </div>
@@ -1287,12 +1367,12 @@
               <span>Prompt engineering</span>
             </div>
             <div class="featured-bottom-row">
-              <div class="featured-avatars">
+              <div class="featured-avatars" id="featuredAvatars">
                 <img src="https://randomuser.me/api/portraits/men/32.jpg" alt="Specialist">
                 <img src="https://randomuser.me/api/portraits/women/68.jpg" alt="Specialist">
                 <img src="https://randomuser.me/api/portraits/women/45.jpg" alt="Specialist">
               </div>
-              <a href="service.html" class="featured-browse">Browse <i class="fas fa-arrow-right"></i></a>
+              <a href="service.html?category=AI%20Automation" class="featured-browse" id="featuredBrowse">Browse <i class="fas fa-arrow-right"></i></a>
             </div>
           </div>
         </div>
@@ -1399,7 +1479,7 @@
           <div class="freelancers-label">VERIFIED FREELANCERS</div>
           <h2>Top talent. Ready to work.</h2>
         </div>
-        <a href="service" class="view-all-link">View all freelancers <i class="fas fa-arrow-right"></i></a>
+        <a href="service.html" class="view-all-link">View all freelancers <i class="fas fa-arrow-right"></i></a>
       </div>
 
       <div class="freelancers-grid" id="freelancersGrid"></div>
@@ -1487,7 +1567,7 @@
           <div class="stand-label">What We Stand For</div>
           <h2>Exceptional People.<br><span style="color: var(--accent);">Extraordinary Work.</span><br>Lasting Impact.</h2>
         </div>
-        <a href="#" class="btn-explore-services">Explore our services <i class="fas fa-arrow-up-right"></i></a>
+        <a href="service.html" class="btn-explore-services">Explore our services <i class="fas fa-arrow-up-right"></i></a>
       </div>
 
       <div class="stand-cards-container" id="standCardsContainer">
@@ -1552,7 +1632,7 @@
 
       <div class="how-visual">
         <div class="how-video-wrapper">
-          <video autoplay loop muted playsinline poster="https://images.unsplash.com/photo-1573164713988-8665fc963095?q=80&w=1200&auto=format&fit=crop">
+          <video autoplay loop muted playsinline preload="auto" poster="https://images.unsplash.com/photo-1573164713988-8665fc963095?q=80&w=1200&auto=format&fit=crop">
             <source src="https://cdn.pixabay.com/video/2020/08/12/47144-450030936_large.mp4" type="video/mp4" />
           </video>
           <div class="video-overlay">
@@ -1626,7 +1706,7 @@
           <p>Hand your project to the Vertted agency. We assemble the right specialists and manage delivery.</p>
         </div>
         <div class="agency-actions">
-          <a href="#" class="btn-white-pill">Find a specialist</a>
+          <a href="service.html" class="btn-white-pill">Find a specialist</a>
           <a href="#" class="btn-outline-white-pill"><i class="fas fa-building"></i> Hire the agency</a>
         </div>
         <div class="agency-watermark"></div>
@@ -1641,7 +1721,7 @@
       <h2>Your Access to Vertted global talent.</h2>
       <p>Connect with trusted professionals, who turns your business goals into reality.</p>
 
-            <div class="search-wrapper centered-search">
+      <div class="search-wrapper centered-search">
         <i class="fas fa-search"></i>
         <div class="search-input-container">
           <span class="typewriter-text" id="typewriterBottom"></span>
@@ -1649,6 +1729,8 @@
         </div>
         <button type="button" onclick="redirectToService('bottomSearch')">Explore Services</button>
       </div>
+    </div>
+  </section>
 
   <!-- ===== FOOTER ===== -->
   <footer class="vert-footer" id="vertFooter">
@@ -1661,7 +1743,7 @@
               <h3>Let’s build your <em>next great thing.</em></h3>
             </div>
             <div class="vert-footer-cta-actions">
-              <a href="mailto:support@vertted.com" class="vert-footer-btn vert-footer-btn-solid">
+              <a href="portal/client/inbox.html" class="vert-footer-btn vert-footer-btn-solid">
                 <i class="fas fa-headset"></i> Contact support
               </a>
               <a href="#" class="vert-footer-btn vert-footer-btn-ghost" onclick="document.getElementById('floatingChatBtn')?.click(); return false;">
@@ -1705,9 +1787,9 @@
             <div class="vert-footer-col">
               <h4>Explore</h4>
               <ul>
-                <li><a href="service">Explore services</a></li>
-                <li><a href="service">Find freelancers</a></li>
-                <li><a href="agency">Hire the agency</a></li>
+                <li><a href="service.html">Explore services</a></li>
+                <li><a href="service.html">Find freelancers</a></li>
+                <li><a href="#">Hire the agency</a></li>
                 <li><a href="#">How it works</a></li>
                 <li><a href="#">Verified reviews</a></li>
               </ul>
@@ -1787,7 +1869,7 @@
     <div class="chatbot-messages" id="chatbotMessages">
       <div class="message bot">
         Hi 👋 I’m Vertted AI. Tell me what you’re trying to build and I’ll point you to the right specialists.
-        <div class="chat-options">
+        <div class="chat-options" id="chatInitialOptions">
           <button class="chat-option-btn" data-topic="web">Website</button>
           <button class="chat-option-btn" data-topic="marketing">Marketing</button>
           <button class="chat-option-btn" data-topic="video">Video</button>
@@ -1803,7 +1885,93 @@
     </div>
   </aside>
 
-  <!-- ===== SCRIPTS ===== -->
+  <!-- ===== FIREBASE MODULE (auth + chatbot search) ===== -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-app.js";
+    import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-auth.js";
+    import {
+      getFirestore, doc, getDoc,
+      collection, query, where, getDocs, limit
+    } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyDsL6tQHjXqTK0NTSDgb6SMS_1_ode2whQ",
+      authDomain: "vertted-28f7f.firebaseapp.com",
+      projectId: "vertted-28f7f",
+      storageBucket: "vertted-28f7f.firebasestorage.app",
+      messagingSenderId: "912377837951",
+      appId: "1:912377837951:web:c5550721e51b2a3a5f824a",
+      measurementId: "G-Q4FQ96Q25T"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    // Expose minimal API for the non-module script (chatbot)
+    window.__vertFirebase = {
+      db,
+      helpers: { collection, query, where, getDocs, limit }
+    };
+
+    window.__vertEnrichGigs = async function (gigs) {
+      const results = [];
+      for (const g of gigs) {
+        try {
+          const pSnap = await getDoc(doc(db, 'profiles', g.ownerUid));
+          const seller = pSnap.exists() ? pSnap.data() : null;
+          results.push({ ...g, _seller: seller });
+        } catch (e) {
+          results.push({ ...g, _seller: null });
+        }
+      }
+      return results;
+    };
+
+    // ===== Auth toggle (freelancer vs client) =====
+    async function resolveDashboardHref(uid) {
+      try {
+        const pSnap = await getDoc(doc(db, 'profiles', uid));
+        if (pSnap.exists()) {
+          const p = pSnap.data();
+          const role = String(p.role || p.userType || p.accountType || p.type || '').toLowerCase();
+          if (['freelancer','seller','provider','talent'].includes(role)) return 'portal/freelancer/dashboard.html';
+          if (['client','buyer','customer','employer'].includes(role))  return 'portal/client/dashboard.html';
+          if (p.isFreelancer === true || p.isSeller === true) return 'portal/freelancer/dashboard.html';
+          if (p.isClient === true || p.isBuyer === true)       return 'portal/client/dashboard.html';
+        }
+      } catch (e) {}
+      try {
+        const gq = query(collection(db, 'gigs'), where('ownerUid', '==', uid), limit(1));
+        const gs = await getDocs(gq);
+        if (!gs.empty) return 'portal/freelancer/dashboard.html';
+      } catch (e) {}
+      return 'portal/client/dashboard.html';
+    }
+
+    onAuthStateChanged(auth, async (user) => {
+      const signIn  = document.getElementById('signInBtn');
+      const dash    = document.getElementById('dashboardBtn');
+      const mSignIn = document.getElementById('mobileSignInBtn');
+      const mDash   = document.getElementById('mobileDashboardBtn');
+
+      if (user) {
+        if (signIn) signIn.style.display = 'none';
+        let href = 'portal/client/dashboard.html';
+        try { href = await resolveDashboardHref(user.uid); } catch (e) {}
+        if (dash) { dash.href = href; dash.style.display = 'inline-flex'; }
+        if (mSignIn) mSignIn.style.display = 'none';
+        if (mDash) { mDash.href = href; mDash.style.display = 'flex'; }
+      } else {
+        if (signIn) signIn.style.display = '';
+        if (dash) dash.style.display = 'none';
+        if (mSignIn) mSignIn.style.display = 'flex';
+        if (mDash) mDash.style.display = 'none';
+      }
+    });
+  </script>
+
+  <!-- ===== SCRIPTS (regular, unchanged except noted) ===== -->
   <script>
     // Helper used by all search buttons
     function redirectToService(inputId) {
@@ -1813,48 +1981,276 @@
     }
     window.redirectToService = redirectToService;
 
-        // Add Enter key listener for search
+    // Enter key for search (now includes headerSearchInput)
     document.addEventListener('keypress', function(e) {
       if (e.key === 'Enter') {
         if (e.target.id === 'mainSearch') redirectToService('mainSearch');
         if (e.target.id === 'bottomSearch') redirectToService('bottomSearch');
+        if (e.target.id === 'headerSearchInput') redirectToService('headerSearchInput');
       }
     });
 
-    // Chatbot open/close
+    // ===== Mobile menu toggle =====
     (function () {
-      const panel   = document.getElementById('chatbotPanel');
-      const overlay = document.getElementById('chatbotOverlay');
-      const openBtn = document.getElementById('openChatBtn');
-      const floatBtn= document.getElementById('floatingChatBtn');
-      const closeBtn= document.getElementById('chatbotClose');
+      const toggle = document.getElementById('menuToggle');
+      const menu = document.getElementById('mobileMenu');
+      if (!toggle || !menu) return;
 
-      function open() { panel.classList.add('active'); overlay.classList.add('active'); panel.setAttribute('aria-hidden', 'false'); }
-      function close() { panel.classList.remove('active'); overlay.classList.remove('active'); panel.setAttribute('aria-hidden', 'true'); }
+      toggle.addEventListener('click', (e) => {
+        e.stopPropagation();
+        menu.classList.toggle('open');
+      });
 
-      openBtn?.addEventListener('click', open);
-      floatBtn?.addEventListener('click', open);
-      closeBtn?.addEventListener('click', close);
-      overlay?.addEventListener('click', close);
+      menu.addEventListener('click', (e) => {
+        if (e.target.closest('a, button')) {
+          setTimeout(() => menu.classList.remove('open'), 50);
+        }
+      });
 
-      document.querySelectorAll('.chat-option-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const msgs = document.getElementById('chatbotMessages');
-          if (!msgs) return;
-          const userMsg = document.createElement('div');
-          userMsg.className = 'message user';
-          userMsg.textContent = btn.textContent;
-          msgs.appendChild(userMsg);
-          const botMsg = document.createElement('div');
-          botMsg.className = 'message bot';
-          botMsg.textContent = "Great — I'd start by browsing our " + btn.textContent + " specialists. Want me to open that page?";
-          msgs.appendChild(botMsg);
-          msgs.scrollTop = msgs.scrollHeight;
-        });
+      document.addEventListener('click', (e) => {
+        if (!menu.classList.contains('open')) return;
+        if (menu.contains(e.target) || toggle.contains(e.target)) return;
+        menu.classList.remove('open');
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') menu.classList.remove('open');
       });
     })();
 
-    // Back to top
+    // ===== Chatbot (multi-step flow) =====
+    (function () {
+      const panel    = document.getElementById('chatbotPanel');
+      const overlay  = document.getElementById('chatbotOverlay');
+      const openBtn  = document.getElementById('openChatBtn');
+      const floatBtn = document.getElementById('floatingChatBtn');
+      const closeBtn = document.getElementById('chatbotClose');
+      const messages = document.getElementById('chatbotMessages');
+      const input    = document.getElementById('chatbotInput');
+      const sendBtn  = document.getElementById('chatbotSend');
+      if (!panel || !messages) return;
+
+      function openChat()  { panel.classList.add('active'); overlay.classList.add('active'); panel.setAttribute('aria-hidden', 'false'); }
+      function closeChat() { panel.classList.remove('active'); overlay.classList.remove('active'); panel.setAttribute('aria-hidden', 'true'); }
+      openBtn?.addEventListener('click', openChat);
+      floatBtn?.addEventListener('click', openChat);
+      closeBtn?.addEventListener('click', closeChat);
+      overlay?.addEventListener('click', closeChat);
+
+      let chatState = 'project';
+      const ctx = { topic: null, budget: null, timeline: null };
+
+      function scrollToEnd() { messages.scrollTop = messages.scrollHeight; }
+
+      function addUser(text) {
+        const m = document.createElement('div');
+        m.className = 'message user';
+        m.textContent = text;
+        messages.appendChild(m);
+        scrollToEnd();
+      }
+
+      function addBot(html, options) {
+        const m = document.createElement('div');
+        m.className = 'message bot';
+        m.innerHTML = html;
+        if (options && options.length) {
+          const opts = document.createElement('div');
+          opts.className = 'chat-options';
+          options.forEach(o => {
+            const b = document.createElement('button');
+            b.className = 'chat-option-btn';
+            b.textContent = o.label;
+            b.addEventListener('click', () => {
+              opts.remove();
+              addUser(o.label);
+              o.onClick();
+            });
+            opts.appendChild(b);
+          });
+          m.appendChild(opts);
+        }
+        messages.appendChild(m);
+        scrollToEnd();
+      }
+
+      function escapeHTML(s) {
+        return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+      }
+
+      function getStartingPrice(g) {
+        if (g.startingPrice && Number(g.startingPrice) > 0) return Number(g.startingPrice);
+        const pk = g.packages || {};
+        const prices = ['basic','standard','premium']
+          .map(t => pk[t] && pk[t].enabled ? Number(pk[t].price) : 0)
+          .filter(n => n > 0);
+        return prices.length ? Math.min(...prices) : 0;
+      }
+
+      async function getFirebase() {
+        for (let i = 0; i < 30; i++) {
+          if (window.__vertFirebase && window.__vertEnrichGigs) return true;
+          await new Promise(r => setTimeout(r, 100));
+        }
+        return false;
+      }
+
+      async function queryGigs(category, budget) {
+        const ok = await getFirebase();
+        if (!ok) return [];
+        const { db, helpers } = window.__vertFirebase;
+        const { collection, query, where, getDocs, limit } = helpers;
+        try {
+          const q = query(
+            collection(db, 'gigs'),
+            where('status', '==', 'live'),
+            where('category', '==', category),
+            limit(20)
+          );
+          const snap = await getDocs(q);
+          const all = [];
+          snap.forEach(d => all.push({ id: d.id, ...d.data() }));
+          const filtered = all.filter(g => {
+            if (!budget) return true;
+            const price = getStartingPrice(g);
+            return price >= budget.min && price <= budget.max;
+          });
+          return filtered.slice(0, 3);
+        } catch (e) {
+          console.error('Chatbot query failed', e);
+          return [];
+        }
+      }
+
+      async function addGigs(gigs) {
+        if (!gigs.length) {
+          addBot("Hmm — I couldn't find a match with those filters right now. Try browsing all services or tweak the budget.");
+          return;
+        }
+        const enriched = await window.__vertEnrichGigs(gigs);
+        const m = document.createElement('div');
+        m.className = 'message bot';
+        m.innerHTML = "Here are the closest matches:";
+        const list = document.createElement('div');
+        list.className = 'chat-gig-list';
+        enriched.forEach(g => {
+          const seller = g._seller || {};
+          const card = document.createElement('div');
+          card.className = 'chat-gig-card';
+          card.innerHTML = `
+            <img src="${seller.photoURL || 'https://randomuser.me/api/portraits/men/32.jpg'}" alt="">
+            <div class="chat-gig-info">
+              <strong>${escapeHTML(g.title || 'Gig')}</strong>
+              <span>${escapeHTML(seller.displayName || 'Freelancer')}</span>
+              <div class="chat-gig-meta">${escapeHTML(g.category || '')} · from $${getStartingPrice(g).toLocaleString()}</div>
+            </div>
+          `;
+          card.addEventListener('click', () => {
+            window.location.href = 'gig.html?id=' + encodeURIComponent(g.id);
+          });
+          list.appendChild(card);
+        });
+        m.appendChild(list);
+        messages.appendChild(m);
+        scrollToEnd();
+      }
+
+      function askBudget() {
+        addBot("Great — what's your budget range?", [
+          { label: '$0 – $500',        onClick: () => selectBudget({ min: 0, max: 500 }) },
+          { label: '$500 – $1,000',    onClick: () => selectBudget({ min: 500, max: 1000 }) },
+          { label: '$1,000 – $5,000',  onClick: () => selectBudget({ min: 1000, max: 5000 }) },
+          { label: '$5,000+',          onClick: () => selectBudget({ min: 5000, max: 999999 }) },
+        ]);
+      }
+
+      function selectBudget(budget) {
+        ctx.budget = budget;
+        chatState = 'timeline';
+        setTimeout(askTimeline, 400);
+      }
+
+      function askTimeline() {
+        addBot("And when do you need this done?", [
+          { label: '1–3 days',   onClick: () => selectTimeline('1–3 days') },
+          { label: '1–2 weeks',  onClick: () => selectTimeline('1–2 weeks') },
+          { label: '2–4 weeks',  onClick: () => selectTimeline('2–4 weeks') },
+          { label: '1+ month',   onClick: () => selectTimeline('1+ month') },
+        ]);
+      }
+
+      function selectTimeline(timeline) {
+        ctx.timeline = timeline;
+        chatState = 'results';
+        setTimeout(runSearch, 400);
+      }
+
+      async function runSearch() {
+        addBot("Perfect — searching for the best matches…");
+        const gigs = await queryGigs(ctx.topic, ctx.budget);
+        await addGigs(gigs);
+      }
+
+      // Wire up the pre-rendered initial buttons
+      document.querySelectorAll('.chat-option-btn[data-topic]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const map = {
+            'web': 'Website & Development',
+            'marketing': 'Marketing',
+            'video': 'Video & Animation',
+            'ai': 'AI Automation'
+          };
+          const category = map[btn.dataset.topic] || btn.textContent;
+          const initialOpts = document.getElementById('chatInitialOptions');
+          if (initialOpts) initialOpts.remove();
+          addUser(btn.textContent);
+          ctx.topic = category;
+          chatState = 'budget';
+          setTimeout(askBudget, 400);
+        });
+      });
+
+      // Typed messages
+      async function handleTypedMessage() {
+        const text = input.value.trim();
+        if (!text) return;
+        addUser(text);
+        input.value = '';
+
+        if (chatState === 'project') {
+          const t = text.toLowerCase();
+          let cat = null;
+          if (t.includes('web') || t.includes('develop') || t.includes('site')) cat = 'Website & Development';
+          else if (t.includes('market') || t.includes('seo') || t.includes('ads')) cat = 'Marketing';
+          else if (t.includes('video') || t.includes('anim') || t.includes('edit')) cat = 'Video & Animation';
+          else if (t.includes('ai') || t.includes('auto') || t.includes('chatbot')) cat = 'AI Automation';
+
+          if (cat) {
+            ctx.topic = cat;
+            chatState = 'budget';
+            setTimeout(askBudget, 400);
+          } else {
+            setTimeout(() => {
+              addBot("I can help with Website, Marketing, Video or AI Automation. Which is closest?", [
+                { label: 'Website',       onClick: () => { addUser('Website');       ctx.topic = 'Website & Development'; chatState = 'budget'; setTimeout(askBudget, 400); } },
+                { label: 'Marketing',     onClick: () => { addUser('Marketing');     ctx.topic = 'Marketing';             chatState = 'budget'; setTimeout(askBudget, 400); } },
+                { label: 'Video',         onClick: () => { addUser('Video');         ctx.topic = 'Video & Animation';     chatState = 'budget'; setTimeout(askBudget, 400); } },
+                { label: 'AI Automation', onClick: () => { addUser('AI Automation'); ctx.topic = 'AI Automation';         chatState = 'budget'; setTimeout(askBudget, 400); } },
+              ]);
+            }, 400);
+          }
+        } else {
+          setTimeout(() => addBot("Use the buttons above, or tell me more and I'll point you to the right specialist."), 400);
+        }
+      }
+
+      sendBtn?.addEventListener('click', handleTypedMessage);
+      input?.addEventListener('keypress', (e) => {
+        if (e.key === 'Enter') handleTypedMessage();
+      });
+    })();
+
+    // ===== Back to top =====
     (function () {
       const btn = document.getElementById('backToTop');
       if (!btn) return;
@@ -1864,25 +2260,25 @@
       btn.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
     })();
 
-    // Footer year
+    // ===== Footer year =====
     (function () {
       const y = document.getElementById('footerYear');
       if (y) y.textContent = new Date().getFullYear();
     })();
 
-    // Footer newsletter (visual only)
+    // ===== Footer newsletter (visual only) =====
     (function () {
       const form = document.getElementById('footerNewsletterForm');
       if (!form) return;
       form.addEventListener('submit', (e) => {
         e.preventDefault();
         form.closest('.vert-footer-newsletter')?.classList.add('is-sent');
-        const input = form.querySelector('input');
-        if (input) input.value = '';
+        const inp = form.querySelector('input');
+        if (inp) inp.value = '';
       });
     })();
 
-    // Typewriter for hero + bottom search
+    // ===== Typewriter for hero + bottom search =====
     (function () {
       const phrases = [
         'a Webflow designer…',
@@ -1933,7 +2329,7 @@
       });
     })();
 
-    // Reveal-on-scroll for About visual
+    // ===== Reveal-on-scroll for About visual =====
     (function () {
       const targets = document.querySelectorAll('.reveal-on-scroll');
       if (!targets.length) return;
@@ -1952,312 +2348,105 @@
       targets.forEach(el => io.observe(el));
     })();
 
-    // MAIN SERVICES: Dynamic update on small card click
+    // ===== Force autoplay for videos =====
+    (function () {
+      document.querySelectorAll('video').forEach(v => {
+        v.muted = true;
+        const p = v.play();
+        if (p && typeof p.catch === 'function') {
+          p.catch(() => {
+            const retry = () => {
+              v.play().catch(() => {});
+              document.removeEventListener('click', retry);
+              document.removeEventListener('touchstart', retry);
+            };
+            document.addEventListener('click', retry, { once: true });
+            document.addEventListener('touchstart', retry, { once: true });
+          });
+        }
+      });
+    })();
+
+    // ===== MAIN SERVICES: dynamic featured card + browse filter =====
     (function() {
       const smallCards = document.querySelectorAll('.service-small-card');
       const featuredCard = document.getElementById('featuredCard');
       const featuredIcon = document.getElementById('featuredIcon');
       const featuredTitle = document.getElementById('featuredTitle');
       const featuredTags = document.getElementById('featuredTags');
+      const featuredAvatars = document.getElementById('featuredAvatars');
+      const featuredBrowse = document.getElementById('featuredBrowse');
 
       if (!smallCards.length || !featuredCard) return;
 
-      // Default data for each service
       const serviceData = {
         web: {
           title: 'Website & Development',
           icon: '<i class="fas fa-code"></i>',
           image: 'url(https://images.unsplash.com/photo-1498050108023-c5249f4df085?q=80&w=800&auto=format&fit=crop)',
-          tags: ['UI/UX design', 'WordPress', 'Webflow', 'Shopify']
+          tags: ['UI/UX design', 'WordPress', 'Webflow', 'Shopify'],
+          avatars: ['men/32', 'women/44', 'men/85']
         },
         marketing: {
           title: 'Marketing',
           icon: '<i class="fas fa-bullhorn"></i>',
           image: 'url(https://images.unsplash.com/photo-1552664730-d307ca884978?q=80&w=800&auto=format&fit=crop)',
-          tags: ['Social media', 'SEO', 'Paid ads', 'Email']
+          tags: ['Social media', 'SEO', 'Paid ads', 'Email'],
+          avatars: ['women/65', 'men/22', 'women/12']
         },
         video: {
           title: 'Video & Animation',
           icon: '<i class="fas fa-video"></i>',
           image: 'url(https://images.unsplash.com/photo-1574717024653-61fd2cf4d44d?q=80&w=800&auto=format&fit=crop)',
-          tags: ['Video editing', 'Motion graphics', 'Explainers', 'Reels']
+          tags: ['Video editing', 'Motion graphics', 'Explainers', 'Reels'],
+          avatars: ['men/78', 'women/90', 'men/15']
         },
         ai: {
           title: 'AI Automation',
           icon: '<i class="fas fa-robot"></i>',
           image: 'url(https://images.unsplash.com/photo-1620712943543-bcc4688e7485?q=80&w=800&auto=format&fit=crop)',
-          tags: ['AI integration', 'Chatbots', 'Workflow automation', 'Prompt engineering']
+          tags: ['AI integration', 'Chatbots', 'Workflow automation', 'Prompt engineering'],
+          avatars: ['men/32', 'women/68', 'women/45']
         }
       };
 
-      // Set initial background
-      featuredCard.style.backgroundImage = "url('https://images.unsplash.com/photo-1620712943543-bcc4688e7485?q=80&w=800&auto=format&fit=crop')"; // AI Default
+      // Set initial background to AI (matches default title/icon)
+      featuredCard.style.backgroundImage = serviceData.ai.image;
+
+      function renderFeatured(key) {
+        const data = serviceData[key];
+        if (!data) return;
+        featuredCard.style.backgroundImage = data.image;
+        if (featuredIcon)  featuredIcon.innerHTML = data.icon;
+        if (featuredTitle) featuredTitle.textContent = data.title;
+        if (featuredTags)  featuredTags.innerHTML = data.tags.map(t => `<span>${t}</span>`).join('');
+        if (featuredAvatars) {
+          featuredAvatars.innerHTML = data.avatars.map(a =>
+            `<img src="https://randomuser.me/api/portraits/${a}.jpg" alt="Specialist">`
+          ).join('');
+        }
+        if (featuredBrowse) {
+          featuredBrowse.href = `service.html?category=${encodeURIComponent(data.title)}`;
+        }
+      }
 
       smallCards.forEach(card => {
-        card.addEventListener('click', () => {
-          const serviceKey = card.getAttribute('data-service');
-          const data = serviceData[serviceKey];
+        card.addEventListener('click', (e) => {
+          const key = card.dataset.service;
+          const data = serviceData[key];
           if (!data) return;
 
-          // Update active state
-          smallCards.forEach(c => c.classList.remove('active'));
-          card.classList.add('active');
+          // Browse sub-element clicked → filter+redirect
+          if (e.target.closest('.small-card-browse')) {
+            window.location.href = `service.html?category=${encodeURIComponent(data.title)}`;
+            return;
+          }
 
-          // Update featured card content
-          featuredIcon.innerHTML = data.icon;
-          featuredTitle.textContent = data.title;
-          featuredTags.innerHTML = data.tags.map(t => `<span>${t}</span>`).join('');
-          
-          // Update background image
-          featuredCard.style.backgroundImage = data.image;
+          // Otherwise update featured card
+          renderFeatured(key);
         });
       });
     })();
-
-        // Verified freelancers — live from Firestore, rotating randomly
-    (function () {
-      const grid = document.getElementById('freelancersGrid');
-      if (!grid) return;
-
-      grid.innerHTML = Array.from({ length: 3 }, () => `
-        <div class="freelancer-card skeleton">
-          <div class="freelancer-card-header">
-            <div class="skeleton-line h-20"></div>
-            <div style="flex:1">
-              <div class="skeleton-line w-60"></div>
-              <div class="skeleton-line w-40"></div>
-            </div>
-          </div>
-          <div class="skeleton-line w-80"></div>
-          <div class="skeleton-line w-60"></div>
-          <div class="skeleton-line w-40"></div>
-        </div>
-      `).join('');
-
-      function renderFallback() {
-        const fallback = [
-          { name: 'Adaeze Okafor', role: 'Webflow & Framer Developer', rating: '4.9', reviews: 128, tags: ['Webflow', 'Framer', 'UI/UX'], photo: 'https://randomuser.me/api/portraits/women/44.jpg' },
-          { name: 'Daniel Kim',    role: 'AI Automation Specialist',  rating: '5.0', reviews: 84,  tags: ['AI', 'Zapier', 'n8n'],      photo: 'https://randomuser.me/api/portraits/men/32.jpg' },
-          { name: 'Sofia Reyes',   role: 'Video Editor & Motion Graphics', rating: '4.8', reviews: 56, tags: ['Premiere', 'After Effects', 'Reels'], photo: 'https://randomuser.me/api/portraits/women/68.jpg' }
-        ];
-        grid.innerHTML = fallback.map(f => `
-          <div class="freelancer-card">
-            <div class="freelancer-card-header">
-              <div class="freelancer-avatar-wrap">
-                <img class="freelancer-avatar" src="${f.photo}" alt="${f.name}">
-                <span class="online-indicator"></span>
-              </div>
-              <div class="freelancer-info">
-                <h3>${f.name} <i class="fas fa-circle-check verified-badge"></i></h3>
-                <p>${f.role}</p>
-              </div>
-            </div>
-            <div class="freelancer-rating"><i class="fas fa-star star"></i> ${f.rating} <span>(${f.reviews} reviews)</span></div>
-            <div class="freelancer-tags">${f.tags.map(t => `<span>${t}</span>`).join('')}</div>
-            <button class="btn-contact" type="button">Contact me</button>
-          </div>
-        `).join('');
-      }
-
-      import('https://www.gstatic.com/firebasejs/10.8.1/firebase-app.js')
-        .then(async ({ initializeApp }) => {
-          // ✅ NEW: Imported 'where' and 'getDocs' to fetch real reviews
-          const { getFirestore, collection, getDocs, query, where } = await import('https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js');
-
-          const app = initializeApp({
-            apiKey: "AIzaSyDsL6tQHjXqTK0NTSDgb6SMS_1_ode2whQ",
-            authDomain: "vertted-28f7f.firebaseapp.com",
-            projectId: "vertted-28f7f",
-            storageBucket: "vertted-28f7f.firebasestorage.app",
-            messagingSenderId: "912377837951",
-            appId: "1:912377837951:web:c5550721e51b2a3a5f824a",
-            measurementId: "G-Q4FQ96Q25T"
-          });
-          const db = getFirestore(app);
-
-          let pool = [];
-          try {
-            const snap = await getDocs(collection(db, 'profiles'));
-            pool = snap.docs
-              .map(d => ({ id: d.id, ...d.data() }))
-              .filter(p => (p.displayName || p.name || p.fullName) && !p.suspended);
-          } catch (e) {
-            console.warn('profiles load failed, using fallback cards', e);
-          }
-
-          if (!pool.length) { renderFallback(); return; }
-
-          function shuffle(arr) {
-            const a = arr.slice();
-            for (let i = a.length - 1; i > 0; i--) {
-              const j = Math.floor(Math.random() * (i + 1));
-              [a[i], a[j]] = [a[j], a[i]];
-            }
-            return a;
-          }
-          function pick(n) { return shuffle(pool).slice(0, Math.min(n, pool.length)); }
-          function initials(name) {
-            const l = (name || 'U').trim().charAt(0).toUpperCase();
-            const svg = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'><rect width='40' height='40' fill='%23f26b21'/><text x='50%' y='55%' font-family='Inter,sans-serif' font-size='18' fill='white' text-anchor='middle' dominant-baseline='middle'>${l}</text></svg>`;
-            return 'data:image/svg+xml;utf8,' + svg;
-          }
-          function esc(s) {
-            return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-          }
-
-          // ✅ NEW: Card generator now takes actual review stats
-          function cardHTML(p, stats) {
-            const name = p.displayName || p.name || p.fullName || 'Freelancer';
-            const role = p.title || p.role || (Array.isArray(p.skills) ? p.skills.slice(0, 2).join(' · ') : 'Verified specialist');
-            
-            // Use fetched stats, fallback to 4.9 if no reviews exist yet so it doesn't look broken
-            const rating = stats.count > 0 ? stats.avg.toFixed(1) : '4.9'; 
-            const reviewCount = stats.count;
-            
-            const photo = p.photoURL || p.avatar || initials(name);
-            const skills = (p.skills && p.skills.length ? p.skills : (p.categories || [])).slice(0, 3);
-            return `
-              <div class="freelancer-card" data-uid="${esc(p.id)}">
-                <div class="freelancer-card-header">
-                  <div class="freelancer-avatar-wrap">
-                    <img class="freelancer-avatar" src="${esc(photo)}" alt="${esc(name)}"
-                         onerror="this.onerror=null;this.src='${initials(name)}'">
-                    <span class="online-indicator"></span>
-                  </div>
-                  <div class="freelancer-info">
-                    <h3>${esc(name)} <i class="fas fa-circle-check verified-badge"></i></h3>
-                    <p>${esc(role)}</p>
-                  </div>
-                </div>
-                <div class="freelancer-rating"><i class="fas fa-star star"></i> ${rating} <span>(${reviewCount} reviews)</span></div>
-                <div class="freelancer-tags">${skills.map(s => `<span>${esc(s)}</span>`).join('') || '<span>Verified</span>'}</div>
-                <button class="btn-contact" type="button">Contact me</button>
-              </div>
-            `;
-          }
-
-          function wireCards() {
-            grid.querySelectorAll('.freelancer-card[data-uid]').forEach(card => {
-              card.querySelector('.btn-contact')?.addEventListener('click', (e) => {
-                e.stopPropagation();
-                window.location.href = `freelancer.html?uid=${encodeURIComponent(card.dataset.uid)}`;
-              });
-              card.addEventListener('click', () => {
-                window.location.href = `freelancer.html?uid=${encodeURIComponent(card.dataset.uid)}`;
-              });
-            });
-          }
-
-          let rotationTimer = null;
-          async function renderRotatingSet() {
-            grid.classList.add('rotating');
-            
-            // Pick 6 freelancers
-            const picked = pick(6);
-            
-            // ✅ NEW: Fetch the real reviews for these 6 freelancers
-            const statsMap = {};
-            try {
-              const reviewPromises = picked.map(async (p) => {
-                const rQ = query(
-                  collection(db, 'reviews'), 
-                  where('freelancerUid', '==', p.id), 
-                  where('status', '==', 'approved')
-                );
-                const rSnap = await getDocs(rQ);
-                let count = 0, sum = 0;
-                rSnap.forEach(d => { 
-                  count++; 
-                  sum += (Number(d.data().rating) || 0); 
-                });
-                statsMap[p.id] = { 
-                  count, 
-                  avg: count > 0 ? (sum / count) : 0 
-                };
-              });
-              await Promise.all(reviewPromises);
-            } catch (e) {
-              console.warn('Could not fetch review stats', e);
-            }
-
-            // Render the cards with the fetched stats
-            setTimeout(() => {
-              grid.innerHTML = picked.map(p => cardHTML(p, statsMap[p.id] || { count: 0, avg: 0 })).join('');
-              wireCards();
-              grid.classList.remove('rotating');
-            }, 200);
-          }
-
-          renderRotatingSet();
-          rotationTimer = setInterval(renderRotatingSet, 8000);
-
-          document.addEventListener('visibilitychange', () => {
-            if (document.hidden) {
-              clearInterval(rotationTimer);
-              rotationTimer = null;
-            } else if (!rotationTimer) {
-              rotationTimer = setInterval(renderRotatingSet, 8000);
-            }
-          });
-        })
-        .catch(err => {
-          console.warn('Firebase SDK failed to load, using fallback cards', err);
-          renderFallback();
-        });
-    })();
-  </script>
-
-  <!-- Auth-aware header (loaded on demand) -->
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-app.js";
-    import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-auth.js";
-    import { getFirestore, doc, getDoc } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
-
-    const firebaseConfig = {
-      apiKey: "AIzaSyDsL6tQHjXqTK0NTSDgb6SMS_1_ode2whQ",
-      authDomain: "vertted-28f7f.firebaseapp.com",
-      projectId: "vertted-28f7f",
-      storageBucket: "vertted-28f7f.firebasestorage.app",
-      messagingSenderId: "912377837951",
-      appId: "1:912377837951:web:c5550721e51b2a3a5f824a",
-      measurementId: "G-Q4FQ96Q25T"
-    };
-
-    const app  = initializeApp(firebaseConfig);
-    const auth = getAuth(app);
-    const db   = getFirestore(app);
-
-    const signInBtn    = document.getElementById('signInBtn');
-    const dashboardBtn = document.getElementById('dashboardBtn');
-
-    onAuthStateChanged(auth, async (user) => {
-      if (!user) {
-        if (signInBtn)    signInBtn.style.display    = '';
-        if (dashboardBtn) dashboardBtn.style.display = 'none';
-        return;
-      }
-
-      let dashboardHref = 'portal/freelancer/dashboard.html';
-      try {
-        const [profileSnap, clientSnap] = await Promise.all([
-          getDoc(doc(db, 'profiles', user.uid)).catch(() => null),
-          getDoc(doc(db, 'clients',  user.uid)).catch(() => null)
-        ]);
-        if (profileSnap?.exists()) {
-          dashboardHref = 'portal/freelancer/dashboard.html';
-        } else if (clientSnap?.exists()) {
-          dashboardHref = 'portal/client/dashboard.html';
-        }
-      } catch (e) {
-        console.warn('role lookup failed, using default dashboard', e);
-      }
-
-      if (dashboardBtn) {
-        dashboardBtn.href = dashboardHref;
-        dashboardBtn.style.display = '';
-      }
-      if (signInBtn) signInBtn.style.display = 'none';
-    });
   </script>
 </body>
 </html>
