@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sign In — Vertted Agency</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Inter', sans-serif; background: #fafaf9; display: flex; align-items: center; justify-content: center; min-height: 100vh; color: #1a1a24; }
+    :root {
+      --primary: #1e2b4f; --primary-dark: #151d36;
+      --accent: #f26b21; --accent-hover: #d95b17;
+      --border-color: #e5e3df; --white: #fff;
+      --shadow-md: 0 12px 32px rgba(0,0,0,.08);
+      --radius-pill: 50px; --radius-card: 24px;
+    }
+    .login-card { background: var(--white); width: 100%; max-width: 420px; padding: 40px; border-radius: var(--radius-card); box-shadow: var(--shadow-md); border: 1px solid var(--border-color); }
+    .login-header { text-align: center; margin-bottom: 32px; }
+    .login-header img { height: 48px; margin-bottom: 24px; }
+    .login-header h1 { font-size: 1.5rem; font-weight: 700; color: var(--primary); margin-bottom: 8px; }
+    .login-header p { font-size: 0.9rem; color: #5e5e6b; }
+    
+    .form-row { margin-bottom: 20px; }
+    .form-row label { display: block; font-size: 0.85rem; font-weight: 600; color: var(--primary); margin-bottom: 8px; }
+    .form-input { width: 100%; padding: 12px 16px; border: 1px solid var(--border-color); border-radius: 12px; font-family: 'Inter', sans-serif; font-size: 0.95rem; outline: none; transition: border-color 0.2s; }
+    .form-input:focus { border-color: var(--primary); }
+    
+    .btn-submit { width: 100%; padding: 14px; background: var(--primary); color: white; border-radius: var(--radius-pill); font-weight: 600; font-size: 1rem; border: none; cursor: pointer; transition: background 0.2s; margin-top: 10px; display: flex; justify-content: center; align-items: center; gap: 8px; }
+    .btn-submit:hover { background: var(--primary-dark); }
+    .btn-submit:disabled { opacity: 0.7; cursor: not-allowed; }
+
+    .btn-google { width: 100%; padding: 12px; background: var(--white); color: var(--primary); border: 1px solid var(--border-color); border-radius: var(--radius-pill); font-weight: 600; font-size: 0.95rem; cursor: pointer; display: flex; justify-content: center; align-items: center; gap: 10px; transition: all 0.2s; margin-top: 16px; }
+    .btn-google:hover { background: #fafaf9; }
+    .btn-google img { width: 18px; height: 18px; }
+
+    .error-msg { background: #fdeaea; color: #ef4444; padding: 12px; border-radius: 8px; font-size: 0.85rem; margin-bottom: 20px; text-align: center; display: none; }
+    
+    .login-footer { text-align: center; margin-top: 24px; font-size: 0.85rem; color: #5e5e6b; }
+    .login-footer a { color: var(--accent); font-weight: 600; text-decoration: none; }
+  </style>
+</head>
+<body>
+
+  <div class="login-card">
+    <div class="login-header">
+      <img src="../../image/vertted-logo.jpeg" alt="Vertted" />
+      <h1>Agency Portal</h1>
+      <p>Sign in to manage your agency services.</p>
+    </div>
+
+    <div class="error-msg" id="errorMsg"></div>
+
+    <form id="loginForm">
+      <div class="form-row">
+        <label>Email Address</label>
+        <input type="email" id="email" class="form-input" placeholder="agency@company.com" required />
+      </div>
+      <div class="form-row">
+        <label>Password</label>
+        <input type="password" id="password" class="form-input" placeholder="••••••••" required />
+      </div>
+      <button type="submit" class="btn-submit" id="submitBtn">
+        Sign In
+      </button>
+    </form>
+
+    <div style="display: flex; align-items: center; gap: 10px; margin: 24px 0;">
+      <div style="flex: 1; height: 1px; background: var(--border-color);"></div>
+      <span style="font-size: 0.8rem; color: #5e5e6b; font-weight: 500;">OR</span>
+      <div style="flex: 1; height: 1px; background: var(--border-color);"></div>
+    </div>
+
+    <button type="button" class="btn-google" id="googleBtn">
+      <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="Google" />
+      Continue with Google
+    </button>
+
+    <div class="login-footer">
+      Don't have an agency account? <a href="../../index.html">Contact support</a>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-app.js";
+    import { 
+      getAuth, signInWithEmailAndPassword, 
+      GoogleAuthProvider, signInWithPopup,
+      onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-auth.js";
+    import { getFirestore, doc, getDoc } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyDsL6tQHjXqTK0NTSDgb6SMS_1_ode2whQ",
+      authDomain: "vertted-28f7f.firebaseapp.com",
+      projectId: "vertted-28f7f",
+      storageBucket: "vertted-28f7f.firebasestorage.app",
+      messagingSenderId: "912377837951",
+      appId: "1:912377837951:web:c5550721e51b2a3a5f824a",
+      measurementId: "G-Q4FQ96Q25T"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    const errorMsg = document.getElementById('errorMsg');
+    const submitBtn = document.getElementById('submitBtn');
+
+    function showError(msg) {
+      errorMsg.textContent = msg;
+      errorMsg.style.display = 'block';
+      submitBtn.disabled = false;
+      submitBtn.textContent = 'Sign In';
+    }
+
+    // Check if they are already logged in
+    onAuthStateChanged(auth, async (user) => {
+      if (user) {
+        // Verify they actually have an agency profile
+        try {
+          const docSnap = await getDoc(doc(db, 'agencies', user.uid));
+          if (docSnap.exists()) {
+            window.location.href = 'dashboard.html';
+          } else {
+            // Logged in, but not an agency. Sign them out.
+            await auth.signOut();
+            showError('This account is not registered as an agency.');
+          }
+        } catch (e) {
+          console.warn(e);
+        }
+      }
+    });
+
+    // Email login
+    document.getElementById('loginForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      errorMsg.style.display = 'none';
+      submitBtn.disabled = true;
+      submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Signing in...';
+
+      const email = document.getElementById('email').value.trim();
+      const password = document.getElementById('password').value;
+
+      try {
+        const cred = await signInWithEmailAndPassword(auth, email, password);
+        // Verify agency profile exists
+        const docSnap = await getDoc(doc(db, 'agencies', cred.user.uid));
+        if (!docSnap.exists()) {
+          await auth.signOut();
+          return showError('This account is not registered as an agency. Please contact support or sign up as an agency.');
+        }
+        window.location.href = 'dashboard.html';
+      } catch (err) {
+        console.error(err);
+        if (err.code === 'auth/invalid-credential' || err.code === 'auth/wrong-password') {
+          showError('Invalid email or password.');
+        } else {
+          showError(err.message);
+        }
+      }
+    });
+
+    // Google login
+    document.getElementById('googleBtn').addEventListener('click', async () => {
+      errorMsg.style.display = 'none';
+      try {
+        const provider = new GoogleAuthProvider();
+        const cred = await signInWithPopup(auth, provider);
+        // Verify agency profile exists
+        const docSnap = await getDoc(doc(db, 'agencies', cred.user.uid));
+        if (!docSnap.exists()) {
+          await auth.signOut();
+          return showError('This Google account is not registered as an agency.');
+        }
+        window.location.href = 'dashboard.html';
+      } catch (err) {
+        console.error(err);
+        showError(err.message);
+      }
+    });
+  </script>
+</body>
+</html>
