@@ -45,9 +45,55 @@
     .header-actions { display: flex; align-items: center; gap: 1.2rem; flex-shrink: 0; }
     .btn-signin { font-weight: 600; font-size: 0.92rem; color: var(--text-main); transition: color 0.2s; white-space: nowrap; }
     .btn-signin:hover { color: var(--accent); }
+
+    /* NEW: dashboard button styles */
+    .btn-dashboard {
+      display: inline-flex; align-items: center; gap: 8px;
+      font-weight: 600; font-size: 0.92rem; color: var(--accent);
+      padding: 8px 16px; border-radius: 40px;
+      background: var(--accent-soft); border: 1px solid transparent;
+      transition: background 0.2s, color 0.2s, border-color 0.2s; white-space: nowrap;
+    }
+    .btn-dashboard:hover { background: var(--accent); color: var(--white); border-color: var(--accent); }
+    .btn-dashboard i { font-size: 0.85rem; }
+
     .btn-primary-dark { background: var(--primary); color: var(--white); padding: 10px 24px; border-radius: 40px; font-weight: 600; font-size: 0.9rem; transition: background 0.2s, transform 0.1s; white-space: nowrap; }
     .btn-primary-dark:hover { background: var(--primary-dark); transform: translateY(-1px); }
     .menu-toggle { display: none; font-size: 1.4rem; color: var(--primary); }
+
+    /* NEW: mobile dropdown menu */
+    .mobile-menu {
+      display: none;
+      position: absolute;
+      top: 100%;
+      left: 0;
+      right: 0;
+      background: var(--white);
+      border-bottom: 1px solid var(--border-color);
+      box-shadow: var(--shadow-md);
+      padding: 14px 0;
+      z-index: 99;
+    }
+    .mobile-menu.open { display: block; }
+    .mobile-menu-inner { display: flex; flex-direction: column; gap: 6px; }
+    .mobile-menu-item {
+      display: flex; align-items: center; gap: 12px;
+      width: 100%;
+      padding: 12px 16px;
+      border-radius: 12px;
+      font-weight: 600;
+      font-size: 0.95rem;
+      color: var(--text-main);
+      text-align: left;
+      transition: background 0.2s, color 0.2s;
+    }
+    .mobile-menu-item:hover { background: var(--accent-soft); color: var(--accent); }
+    .mobile-menu-item i { width: 20px; text-align: center; color: var(--accent); font-size: 0.95rem; }
+    .mobile-menu-item.primary {
+      background: var(--primary); color: var(--white); justify-content: center;
+    }
+    .mobile-menu-item.primary i { color: var(--white); }
+    .mobile-menu-item.primary:hover { background: var(--primary-dark); color: var(--white); }
 
     /* ===== PROFILE HEADER ===== */
     .profile-header-section { background: linear-gradient(180deg, #fafaf9 0%, #ffffff 100%); border-bottom: 1px solid var(--border-color); padding: 60px 0; }
@@ -261,7 +307,8 @@
     @media (max-width: 900px) {
       .header-search-wrapper { display: none; }
       .menu-toggle { display: block; }
-      .header-actions .btn-signin { display: none; }
+      .header-actions .btn-signin,
+      .header-actions .btn-dashboard { display: none; }
       .profile-info-col { flex-direction: column; align-items: center; text-align: center; }
       .profile-text h1 { justify-content: center; }
       .profile-socials { justify-content: center; }
@@ -308,9 +355,29 @@
         </button>
       </div>
       <div class="header-actions">
-        <button class="btn-signin" onclick="window.location.href='portal/client/login.html'">Sign in</button>
+        <button class="btn-signin" id="signInBtn" onclick="window.location.href='portal/client/login.html'">Sign in</button>
+        <a href="portal/client/dashboard.html" class="btn-dashboard" id="dashboardBtn" style="display:none;">
+          <i class="fas fa-th-large"></i> Dashboard
+        </a>
         <button class="btn-primary-dark">Hire The Agency</button>
-        <button class="menu-toggle"><i class="fas fa-bars"></i></button>
+        <button class="menu-toggle" id="menuToggle" aria-label="Toggle menu"><i class="fas fa-bars"></i></button>
+      </div>
+    </div>
+
+    <!-- Mobile dropdown menu -->
+    <div class="mobile-menu" id="mobileMenu">
+      <div class="container">
+        <div class="mobile-menu-inner">
+          <button class="mobile-menu-item" id="mobileSignInBtn" onclick="window.location.href='portal/client/login.html'">
+            <i class="fas fa-sign-in-alt"></i> Sign in
+          </button>
+          <a class="mobile-menu-item" id="mobileDashboardBtn" href="portal/client/dashboard.html" style="display:none;">
+            <i class="fas fa-th-large"></i> Dashboard
+          </a>
+          <button class="mobile-menu-item primary">
+            <i class="fas fa-briefcase"></i> Hire The Agency
+          </button>
+        </div>
       </div>
     </div>
   </header>
@@ -652,7 +719,6 @@
 
       let targetUid = uidParam;
 
-      // If no ID is provided, but a name is, look up the UID by slug
       if (!targetUid && nameParam) {
         try {
           const q = query(collection(db, 'profiles'), where('slug', '==', nameParam), limit(1));
@@ -677,11 +743,9 @@
         profile = pSnap.data();
         profile.uid = targetUid;
         
-        // Handle different possible portfolio field names
         const rawPortfolio = profile.portfolio || profile.portfolios || profile.portfolioItems || [];
         portfolioItems = rawPortfolio.map(normalizePortfolioItem);
 
-        // Fetch gigs + reviews in parallel
         const [gigsSnap, reviewsSnap] = await Promise.all([
           getDocs(query(
             collection(db, 'gigs'),
@@ -728,29 +792,23 @@
     // Master render
     // ==========================================
     function renderAll() {
-      // Handle different name field names
       const name = profile.displayName || profile.fullName || profile.name || 'A Vertted freelancer';
       document.title = `${name} — Vertted`;
 
-      // -------- Profile header --------
       $('freelancerAvatar').src = profile.photoURL || profile.avatar || initialsAvatar(name);
       $('freelancerName').innerHTML = `${escapeHTML(name)} <i class="fas fa-check-circle"></i>`;
       $('freelancerHeadline').textContent = profile.headline || profile.title || '';
 
-      // Online dot
       const online = profile.online !== false;
       $('freelancerOnlineDot').style.display = online ? 'block' : 'none';
 
-      // Rating + review count
       const avg = reviews.length ? reviews.reduce((s, r) => s + (Number(r.rating) || 0), 0) / reviews.length : 0;
       $('freelancerRating').textContent = reviews.length ? avg.toFixed(1) : '—';
       $('freelancerReviewsCount').textContent = reviews.length ? reviews.length : '—';
       $('reviewsHeadingCount').textContent = reviews.length;
 
-      // Location
       $('freelancerLocation').textContent = profile.location || profile.city || '—';
 
-      // Socials (Check both nested object and flat fields)
       const socials = profile.socialLinks || {};
       const socialMap = [
         { key: 'linkedin',  icon: 'fab fa-linkedin-in', flat: 'socialLinkedin' },
@@ -768,7 +826,6 @@
         })
         .join('');
 
-      // Contact card
       const firstName = name.split(' ')[0];
       $('contactCardTitle').textContent = `Work with ${firstName}`;
       $('contactReplyTime').textContent = profile.availability?.status === 'unavailable' || profile.availStatus === 'unavailable'
@@ -779,10 +836,8 @@
       if (Array.isArray(langs)) langs = langs.join(' · ');
       $('contactLanguages').textContent = langs || 'English';
 
-      // Contact button behavior
       $('contactMeBtn').onclick = () => onContactSeller();
 
-      // -------- Bio --------
       const bioText = profile.bio || profile.about || profile.description || '';
       if (bioText) {
         $('bioSection').style.display = '';
@@ -791,22 +846,11 @@
         $('bioSection').style.display = 'none';
       }
 
-      // -------- Intro video --------
       renderIntroVideo();
-
-      // -------- Portfolio --------
       renderPortfolio();
-
-      // -------- Gigs --------
       renderGigs(firstName);
-
-      // -------- Job history --------
       renderJobHistory();
-
-      // -------- Certifications --------
       renderCertifications();
-
-      // -------- Reviews --------
       renderReviews();
     }
 
@@ -850,7 +894,7 @@
     }
 
     // ==========================================
-    // Portfolio (grid + lightbox)
+    // Portfolio
     // ==========================================
     function renderPortfolio() {
       const grid = $('portfolioGrid');
@@ -910,7 +954,6 @@
       $('pfLbTitle').textContent = p.title || p.label || 'Portfolio item';
       $('pfLbKicker').textContent = p.title ? 'Project' : 'Portfolio';
 
-      // Meta grid (only fields that exist)
       const metaRows = [];
       if (p.costRange) metaRows.push({ lbl: 'Cost range', val: p.costRange });
       if (p.timeline) metaRows.push({ lbl: 'Timeline', val: p.timeline });
@@ -923,7 +966,6 @@
           `).join('')
         : '';
 
-      // Description
       if (p.description) {
         $('pfLbDescSection').style.display = '';
         $('pfLbDescription').textContent = p.description;
@@ -931,7 +973,6 @@
         $('pfLbDescSection').style.display = 'none';
       }
 
-      // Testimonial
       if (p.testimonial) {
         $('pfLbTestimonialSection').style.display = '';
         $('pfLbTestimonial').textContent = p.testimonial;
@@ -939,7 +980,6 @@
         $('pfLbTestimonialSection').style.display = 'none';
       }
 
-      // Prev / Next
       $('pfLbPrevBtn').disabled = activePfIdx <= 0;
       $('pfLbNextBtn').disabled = activePfIdx >= portfolioItems.length - 1;
     }
@@ -1066,7 +1106,7 @@
     }
 
     // ==========================================
-    // Header search + chatbot (unchanged)
+    // Header search + chatbot
     // ==========================================
     window.handleHeaderSearch = function() {
       const query = document.getElementById('headerSearchInput').value.trim();
@@ -1157,6 +1197,122 @@
         startConversation();
       }
     });
+  </script>
+
+  <!-- ===== HEADER AUTH TOGGLE + MOBILE MENU (freelancer vs client aware) ===== -->
+  <script type="module">
+    import {
+      initializeApp, getApps, getApp
+    } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-app.js";
+    import {
+      getAuth, onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-auth.js";
+    import {
+      getFirestore, doc, getDoc,
+      collection, query, where, getDocs, limit
+    } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyDsL6tQHjXqTK0NTSDgb6SMS_1_ode2whQ",
+      authDomain: "vertted-28f7f.firebaseapp.com",
+      projectId: "vertted-28f7f",
+      storageBucket: "vertted-28f7f.firebasestorage.app",
+      messagingSenderId: "912377837951",
+      appId: "1:912377837951:web:c5550721e51b2a3a5f824a",
+      measurementId: "G-Q4FQ96Q25T"
+    };
+
+    const app  = getApps().length ? getApp() : initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db   = getFirestore(app);
+
+    // ==========================================
+    // Resolve dashboard: freelancer vs client
+    // ==========================================
+    async function resolveDashboardHref(uid) {
+      try {
+        const pSnap = await getDoc(doc(db, 'profiles', uid));
+        if (pSnap.exists()) {
+          const p = pSnap.data();
+          const role = String(p.role || p.userType || p.accountType || p.type || '').toLowerCase();
+          if (['freelancer','seller','provider','talent'].includes(role)) return 'portal/freelancer/dashboard.html';
+          if (['client','buyer','customer','employer'].includes(role))  return 'portal/client/dashboard.html';
+          if (p.isFreelancer === true || p.isSeller === true) return 'portal/freelancer/dashboard.html';
+          if (p.isClient === true || p.isBuyer === true)       return 'portal/client/dashboard.html';
+        }
+      } catch (e) { /* ignore */ }
+
+      try {
+        const gq = query(collection(db, 'gigs'), where('ownerUid', '==', uid), limit(1));
+        const gs = await getDocs(gq);
+        if (!gs.empty) return 'portal/freelancer/dashboard.html';
+      } catch (e) { /* ignore */ }
+
+      return 'portal/client/dashboard.html';
+    }
+
+    function updateHeaderAuth(user) {
+      const signIn  = document.getElementById('signInBtn');
+      const dash    = document.getElementById('dashboardBtn');
+      const mSignIn = document.getElementById('mobileSignInBtn');
+      const mDash   = document.getElementById('mobileDashboardBtn');
+
+      if (!signIn || !dash) {
+        console.warn('[vertted] header auth buttons missing — signInBtn=' + !!signIn + ', dashboardBtn=' + !!dash);
+        return;
+      }
+
+      if (user) {
+        signIn.style.display = 'none';
+        dash.style.display   = 'inline-flex';
+        resolveDashboardHref(user.uid).then(href => {
+          dash.href = href;
+          if (mDash) mDash.href = href;
+        }).catch(() => {
+          dash.href = 'portal/client/dashboard.html';
+          if (mDash) mDash.href = 'portal/client/dashboard.html';
+        });
+        if (mSignIn) mSignIn.style.display = 'none';
+        if (mDash)   mDash.style.display   = 'flex';
+      } else {
+        signIn.style.display = '';
+        dash.style.display   = 'none';
+        if (mSignIn) mSignIn.style.display = 'flex';
+        if (mDash)   mDash.style.display   = 'none';
+      }
+    }
+
+    onAuthStateChanged(auth, updateHeaderAuth);
+
+    // ==========================================
+    // Mobile menu toggle
+    // ==========================================
+    (function wireMobileMenu() {
+      const toggle = document.getElementById('menuToggle');
+      const menu   = document.getElementById('mobileMenu');
+      if (!toggle || !menu) return;
+
+      toggle.addEventListener('click', (e) => {
+        e.stopPropagation();
+        menu.classList.toggle('open');
+      });
+
+      menu.addEventListener('click', (e) => {
+        if (e.target.closest('a, button')) {
+          setTimeout(() => menu.classList.remove('open'), 50);
+        }
+      });
+
+      document.addEventListener('click', (e) => {
+        if (!menu.classList.contains('open')) return;
+        if (menu.contains(e.target) || toggle.contains(e.target)) return;
+        menu.classList.remove('open');
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') menu.classList.remove('open');
+      });
+    })();
   </script>
 </body>
 </html>
