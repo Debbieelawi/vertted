@@ -43,7 +43,6 @@
     .header-actions { display: flex; align-items: center; gap: 1.2rem; flex-shrink: 0; }
     .btn-signin { font-weight: 600; font-size: 0.92rem; color: var(--text-main); transition: color 0.2s; white-space: nowrap; }
     .btn-signin:hover { color: var(--accent); }
-    /* CHANGE 1: added .btn-dashboard styles */
     .btn-dashboard {
       display: inline-flex; align-items: center; gap: 8px;
       font-weight: 600; font-size: 0.92rem; color: var(--accent);
@@ -221,7 +220,6 @@
       .filters-sidebar { position: relative; top: 0; display: flex; flex-wrap: wrap; gap: 20px; }
       .filter-group { flex: 1 1 200px; margin-bottom: 0; }
     }
-    /* CHANGE 2: hide dashboard too on mobile */
     @media (max-width: 900px) {
       .header-search-wrapper { display: none; }
       .menu-toggle { display: block; }
@@ -259,7 +257,6 @@
           <i class="fas fa-search"></i>
         </button>
       </div>
-      <!-- CHANGE 3: added id="signInBtn" + dashboard anchor -->
       <div class="header-actions">
         <button class="btn-signin" id="signInBtn" onclick="window.location.href='portal/client/login.html'">Sign in</button>
         <a href="portal/client/dashboard.html" class="btn-dashboard" id="dashboardBtn" style="display:none;">
@@ -455,8 +452,6 @@
     </div>
   </footer>
 
-    
-
   <!-- ===== FIREBASE + LOGIC ===== -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-app.js";
@@ -477,48 +472,6 @@
 
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
-
-      <!-- ===== HEADER AUTH TOGGLE (Firebase Auth aware) ===== -->
-  <script type="module">
-    import {
-      initializeApp, getApps, getApp
-    } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-app.js";
-    import {
-      getAuth, onAuthStateChanged
-    } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-auth.js";
-
-    const firebaseConfig = {
-      apiKey: "AIzaSyDsL6tQHjXqTK0NTSDgb6SMS_1_ode2whQ",
-      authDomain: "vertted-28f7f.firebaseapp.com",
-      projectId: "vertted-28f7f",
-      storageBucket: "vertted-28f7f.firebasestorage.app",
-      messagingSenderId: "912377837951",
-      appId: "1:912377837951:web:c5550721e51b2a3a5f824a",
-      measurementId: "G-Q4FQ96Q25T"
-    };
-
-    // Reuse the app the main script already initialized (avoids "app already exists" error)
-    const app  = getApps().length ? getApp() : initializeApp(firebaseConfig);
-    const auth = getAuth(app);
-
-    const signIn = document.getElementById('signInBtn');
-    const dash   = document.getElementById('dashboardBtn');
-
-    if (!signIn || !dash) {
-      console.warn('[vertted] header auth buttons missing — signInBtn=' + !!signIn +
-                   ', dashboardBtn=' + !!dash);
-    } else {
-      onAuthStateChanged(auth, (user) => {
-        if (user) {
-          signIn.style.display = 'none';
-          dash.style.display   = 'inline-flex';
-        } else {
-          signIn.style.display = '';
-          dash.style.display   = 'none';
-        }
-      });
-    }
-  </script>
 
     // ==========================================
     // State
@@ -855,6 +808,48 @@
 
     // Boot
     init();
+  </script>
+
+  <!-- ===== HEADER AUTH TOGGLE (Firebase Auth aware) ===== -->
+  <script type="module">
+    import {
+      initializeApp, getApps, getApp
+    } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-app.js";
+    import {
+      getAuth, onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-auth.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyDsL6tQHjXqTK0NTSDgb6SMS_1_ode2whQ",
+      authDomain: "vertted-28f7f.firebaseapp.com",
+      projectId: "vertted-28f7f",
+      storageBucket: "vertted-28f7f.firebasestorage.app",
+      messagingSenderId: "912377837951",
+      appId: "1:912377837951:web:c5550721e51b2a3a5f824a",
+      measurementId: "G-Q4FQ96Q25T"
+    };
+
+    // Reuse the app the main script already initialized (avoids "app already exists" error)
+    const app  = getApps().length ? getApp() : initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+
+    const signIn = document.getElementById('signInBtn');
+    const dash   = document.getElementById('dashboardBtn');
+
+    if (!signIn || !dash) {
+      console.warn('[vertted] header auth buttons missing — signInBtn=' + !!signIn +
+                   ', dashboardBtn=' + !!dash);
+    } else {
+      onAuthStateChanged(auth, (user) => {
+        if (user) {
+          signIn.style.display = 'none';
+          dash.style.display   = 'inline-flex';
+        } else {
+          signIn.style.display = '';
+          dash.style.display   = 'none';
+        }
+      });
+    }
   </script>
 </body>
 </html>
