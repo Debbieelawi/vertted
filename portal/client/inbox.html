@@ -1064,7 +1064,7 @@
       const t = threads.find(t => t.id === activeThreadId);
       if (!t) return;
       const otherUid = (t.participants || []).find(uid => uid !== currentUser.uid);
-      if (otherUid) window.open(`../../freelancer.html?uid=${otherUid}`, '_blank');
+      if (otherUid) window.open(`../../freelancer.html?id=${otherUid}`, '_blank');
     });
     $('convRefreshBtn').addEventListener('click', () => {
       if (activeThreadId) loadMessages(activeThreadId);
