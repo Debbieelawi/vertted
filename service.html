@@ -455,35 +455,144 @@
     </div>
   </footer>
 
-  <!-- ===== CHANGE 4: SIGN-IN / DASHBOARD TOGGLE ===== -->
+    <!-- ===== SIGN-IN / DASHBOARD TOGGLE ===== -->
   <script>
-    (function () {
-      function getLoggedInUid() {
+  (function () {
+    console.log('[vertted] toggle script loaded');
+
+    // ---- debug helper defined FIRST, so it always exists ----
+    window.__verttedAuthDebug = function () {
+      var out = { detectedUid: null, localStorage: {}, sessionStorage: {},
+                  cookies: document.cookie,
+                  signInBtn: !!document.getElementById('signInBtn'),
+                  dashboardBtn: !!document.getElementById('dashboardBtn') };
+      try { for (var i=0;i<localStorage.length;i++)   { var k=localStorage.key(i);   out.localStorage[k]   = localStorage.getItem(k); } }   catch(e){}
+      try { for (var i=0;i<sessionStorage.length;i++) { var k=sessionStorage.key(i); out.sessionStorage[k] = sessionStorage.getItem(k); } } catch(e){}
+      out.detectedUid = findUid();
+      console.log('%c[vertted auth debug]', 'color:#f26b21;font-weight:bold', out);
+      return out;
+    };
+
+    // ---- uid detection ----
+    function looksLikeUid(v) {
+      return typeof v === 'string' && /^[A-Za-z0-9_-]{15,64}$/.test(v);
+    }
+
+    function findUid() {
+      var stores = [localStorage, sessionStorage];
+
+      var explicitKeys = [
+        'vertted_uid','verttedUid','vertted_user_uid','verttedUserId',
+        'freelancerUid','freelancer_uid','freelancerId','freelancer_id',
+        'clientUid','client_uid','clientId','client_id',
+        'userUid','user_uid','userId','user_id',
+        'uid','currentUid','current_uid','currentUserUid','current_user_uid'
+      ];
+      for (var s = 0; s < stores.length; s++) {
         try {
-          var keys = ['vertted_uid', 'verttedUid', 'freelancerUid', 'uid', 'currentUid', 'userId'];
-          for (var i = 0; i < keys.length; i++) {
-            var v = localStorage.getItem(keys[i]) || sessionStorage.getItem(keys[i]);
-            if (v) return v;
+          for (var i = 0; i < explicitKeys.length; i++) {
+            var v = stores[s].getItem(explicitKeys[i]);
+            if (looksLikeUid(v)) return v;
           }
-          var raw = localStorage.getItem('verttedUser') ||
-                    localStorage.getItem('user') ||
-                    sessionStorage.getItem('verttedUser');
-          if (raw) {
-            var obj = JSON.parse(raw);
-            if (obj && (obj.uid || obj.id)) return obj.uid || obj.id;
-          }
-        } catch (e) { /* storage blocked or bad JSON → treat as logged out */ }
-        return null;
+        } catch (e) {}
       }
 
-      var uid = getLoggedInUid();
+      var objKeys = [
+        'verttedUser','vertted_user','user','currentUser','current_user',
+        'client','freelancer','profile','loggedInUser','logged_in_user'
+      ];
+      for (var s = 0; s < stores.length; s++) {
+        try {
+          for (var i = 0; i < objKeys.length; i++) {
+            var raw = stores[s].getItem(objKeys[i]);
+            if (!raw) continue;
+            try {
+              var o = JSON.parse(raw);
+              if (!o) continue;
+              var cand = o.uid || o.userUid || o.user_id || o.userId ||
+                         o.freelancerUid || o.freelancer_id || o.freelancerId ||
+                         o.clientUid || o.client_id || o.clientId || o.id;
+              if (looksLikeUid(cand)) return cand;
+            } catch (e) {}
+          }
+        } catch (e) {}
+      }
+
+      try {
+        for (var i = 0; i < localStorage.length; i++) {
+          var k = localStorage.key(i);
+          if (k && k.indexOf('firebase:authUser') === 0) {
+            try {
+              var o = JSON.parse(localStorage.getItem(k));
+              if (o && looksLikeUid(o.uid)) return o.uid;
+            } catch (e) {}
+          }
+        }
+      } catch (e) {}
+
+      for (var s = 0; s < stores.length; s++) {
+        try {
+          for (var i = 0; i < stores[s].length; i++) {
+            var k = stores[s].key(i);
+            if (!k) continue;
+            var kl = k.toLowerCase();
+            if (kl.indexOf('uid') < 0 && kl.indexOf('user') < 0 &&
+                kl.indexOf('freelancer') < 0 && kl.indexOf('client') < 0 &&
+                kl.indexOf('auth') < 0) continue;
+            var v = stores[s].getItem(k);
+            if (looksLikeUid(v)) return v;
+          }
+        } catch (e) {}
+      }
+
+      try {
+        var pairs = (document.cookie || '').split(';');
+        for (var i = 0; i < pairs.length; i++) {
+          var p = pairs[i].trim();
+          if (!p) continue;
+          var eq = p.indexOf('=');
+          if (eq < 0) continue;
+          var ck = decodeURIComponent(p.substring(0, eq)).toLowerCase();
+          var cv = decodeURIComponent(p.substring(eq + 1));
+          if ((ck.indexOf('uid') >= 0 || ck.indexOf('user') >= 0 ||
+               ck.indexOf('freelancer') >= 0 || ck.indexOf('client') >= 0) &&
+              looksLikeUid(cv)) return cv;
+        }
+      } catch (e) {}
+
+      return null;
+    }
+
+    function applyState() {
+      var uid = findUid();
       var signIn = document.getElementById('signInBtn');
       var dash   = document.getElementById('dashboardBtn');
-      if (uid && signIn && dash) {
+
+      if (!signIn || !dash) {
+        console.warn('[vertted] header auth buttons missing — signInBtn=' + !!signIn +
+                     ', dashboardBtn=' + !!dash);
+        return;
+      }
+
+      if (uid) {
         signIn.style.display = 'none';
         dash.style.display   = 'inline-flex';
+        console.log('[vertted] logged in → dashboard shown, uid=' + uid);
+      } else {
+        signIn.style.display = '';
+        dash.style.display   = 'none';
+        console.log('[vertted] not logged in → sign-in shown');
       }
-    })();
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', applyState);
+    } else {
+      applyState();
+    }
+    window.addEventListener('storage', applyState);
+    window.addEventListener('pageshow', applyState);
+  })();
   </script>
 
   <!-- ===== FIREBASE + LOGIC ===== -->
