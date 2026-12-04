@@ -107,6 +107,20 @@
     const auth = getAuth(app);
     const db = getFirestore(app);
 
+    const AGENCY_UID = 'QVLi8p5et6bjuwO0hTGbsO5wJaA3';
+
+    // Returns null if this user may enter, otherwise the exact reason
+    async function agencyProblem(user) {
+      if (user.uid !== AGENCY_UID) {
+        return `Wrong account. You signed in with UID ${user.uid}, which is not the agency UID.`;
+      }
+      const docSnap = await getDoc(doc(db, 'agencies', user.uid));
+      if (!docSnap.exists()) {
+        return `Correct account, but no document was found at agencies/${user.uid} in project ${firebaseConfig.projectId}.`;
+      }
+      return null;
+    }
+
     const errorMsg = document.getElementById('errorMsg');
     const submitBtn = document.getElementById('submitBtn');
 
@@ -122,13 +136,13 @@
       if (user) {
         // Verify they actually have an agency profile
         try {
-          const docSnap = await getDoc(doc(db, 'agencies', user.uid));
-          if (docSnap.exists()) {
+          const problem = await agencyProblem(user);
+          if (!problem) {
             window.location.href = 'dashboard.html';
           } else {
             // Logged in, but not an agency. Sign them out.
             await auth.signOut();
-            showError('This account is not registered as an agency.');
+            showError(problem);
           }
         } catch (e) {
           console.warn(e);
@@ -149,10 +163,10 @@
       try {
         const cred = await signInWithEmailAndPassword(auth, email, password);
         // Verify agency profile exists
-        const docSnap = await getDoc(doc(db, 'agencies', cred.user.uid));
-        if (!docSnap.exists()) {
+        const problem = await agencyProblem(cred.user);
+        if (problem) {
           await auth.signOut();
-          return showError('This account is not registered as an agency. Please contact support or sign up as an agency.');
+          return showError(problem);
         }
         window.location.href = 'dashboard.html';
       } catch (err) {
@@ -172,10 +186,10 @@
         const provider = new GoogleAuthProvider();
         const cred = await signInWithPopup(auth, provider);
         // Verify agency profile exists
-        const docSnap = await getDoc(doc(db, 'agencies', cred.user.uid));
-        if (!docSnap.exists()) {
+        const problem = await agencyProblem(cred.user);
+        if (problem) {
           await auth.signOut();
-          return showError('This Google account is not registered as an agency.');
+          return showError(problem);
         }
         window.location.href = 'dashboard.html';
       } catch (err) {
