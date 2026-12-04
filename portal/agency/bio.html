@@ -389,10 +389,9 @@
             <div class="contact-card">
               <h3 id="contactCardTitle">Work with this agency</h3>
               <p id="contactCardBlurb">Send a message to discuss your project requirements and get a custom proposal.</p>
-              <button class="btn-primary-dark"
-  onclick="window.location.href='portal/agency/bio'">
-  Hire The Agency
-</button>
+              <button class="btn-contact-large" id="contactBtn">
+                <i class="fas fa-comment-dots"></i> Contact Agency
+              </button>
               <a class="btn-view-services" id="viewServicesBtn" href="#servicesSection">
                 <i class="fas fa-layer-group"></i> View Services
               </a>
@@ -911,7 +910,7 @@
       if (!currentUser) {
         toast('Sign in to contact the agency', 'error');
         setTimeout(() => {
-          window.location.href = `portal/client/login.html?next=${encodeURIComponent(location.href)}`;
+          window.location.href = `login.html?next=${encodeURIComponent(location.href)}`;
         }, 900);
         return;
       }
@@ -970,7 +969,7 @@
 
         // Redirect to the client inbox with the thread selected.
         // The client inbox path resolves relative to this page's location.
-        window.location.href = `portal/client/inbox.html?thread=${encodeURIComponent(threadId)}`;
+        window.location.href = `inbox.html?thread=${encodeURIComponent(threadId)}`;
       } catch (err) {
         console.error(err);
         toast('Could not open chat — please try again.', 'error');

@@ -292,8 +292,8 @@
         </button>
       </div>
       <div class="header-actions">
-        <button class="btn-signin" id="signInBtn" onclick="window.location.href='portal/client/login.html'">Sign in</button>
-        <a href="portal/client/dashboard.html" class="btn-dashboard" id="dashboardBtn" style="display:none;">
+        <button class="btn-signin" id="signInBtn" onclick="window.location.href='portal/client/login'">Sign in</button>
+        <a href="portal/client/dashboard" class="btn-dashboard" id="dashboardBtn" style="display:none;">
           <i class="fas fa-th-large"></i> Dashboard
         </a>
         <button class="btn-primary-dark">Hire The Agency</button>
@@ -305,10 +305,10 @@
     <div class="mobile-menu" id="mobileMenu">
       <div class="container">
         <div class="mobile-menu-inner">
-          <button class="mobile-menu-item" id="mobileSignInBtn" onclick="window.location.href='portal/client/login.html'">
+          <button class="mobile-menu-item" id="mobileSignInBtn" onclick="window.location.href='portal/client/login'">
             <i class="fas fa-sign-in-alt"></i> Sign in
           </button>
-          <a class="mobile-menu-item" id="mobileDashboardBtn" href="portal/client/dashboard.html" style="display:none;">
+          <a class="mobile-menu-item" id="mobileDashboardBtn" href="portal/client/dashboard" style="display:none;">
             <i class="fas fa-th-large"></i> Dashboard
           </a>
           <button class="mobile-menu-item primary">
@@ -449,7 +449,7 @@
             <div class="vert-footer-col">
               <h4>Explore</h4>
               <ul>
-                <li><a href="service.html">Explore services</a></li>
+                <li><a href="service">Explore services</a></li>
                 <li><a href="#">Find freelancers</a></li>
                 <li><a href="#">Hire the agency</a></li>
                 <li><a href="#">How it works</a></li>
@@ -731,7 +731,7 @@
             <i class="fas fa-search"></i>
             <h3>No gigs found</h3>
             <p>Try adjusting your search terms or filters.</p>
-            <button type="button" onclick="window.location.href='service.html'">Clear All Filters</button>
+            <button type="button" onclick="window.location.href='service'">Clear All Filters</button>
           </div>
         `;
         return;
@@ -799,7 +799,7 @@
 
       grid.querySelectorAll('.gig-card').forEach(card => {
         card.addEventListener('click', () => {
-          window.location.href = `gig.html?id=${card.dataset.gigId}`;
+          window.location.href = `gig?id=${card.dataset.gigId}`;
         });
       });
     }
@@ -810,11 +810,11 @@
     $('sortSelect').addEventListener('change', applyFilters);
 
     window.clearSearch = function() {
-      window.location.href = 'service.html';
+      window.location.href = 'service';
     };
     window.handleHeaderSearch = function() {
       const q = $('headerSearchInput').value.trim();
-      window.location.href = q ? `service.html?q=${encodeURIComponent(q)}` : 'service.html';
+      window.location.href = q ? `service?q=${encodeURIComponent(q)}` : 'service';
     };
     $('headerSearchInput').addEventListener('keypress', (e) => {
       if (e.key === 'Enter') window.handleHeaderSearch();
@@ -861,20 +861,20 @@
         if (pSnap.exists()) {
           const p = pSnap.data();
           const role = String(p.role || p.userType || p.accountType || p.type || '').toLowerCase();
-          if (['freelancer','seller','provider','talent'].includes(role)) return 'portal/freelancer/dashboard.html';
-          if (['client','buyer','customer','employer'].includes(role))  return 'portal/client/dashboard.html';
-          if (p.isFreelancer === true || p.isSeller === true) return 'portal/freelancer/dashboard.html';
-          if (p.isClient === true || p.isBuyer === true)       return 'portal/client/dashboard.html';
+          if (['freelancer','seller','provider','talent'].includes(role)) return 'portal/freelancer/dashboard';
+          if (['client','buyer','customer','employer'].includes(role))  return 'portal/client/dashboard';
+          if (p.isFreelancer === true || p.isSeller === true) return 'portal/freelancer/dashboard';
+          if (p.isClient === true || p.isBuyer === true)       return 'portal/client/dashboard';
         }
       } catch (e) { /* ignore */ }
 
       try {
         const gq = query(collection(db, 'gigs'), where('ownerUid', '==', uid), limit(1));
         const gs = await getDocs(gq);
-        if (!gs.empty) return 'portal/freelancer/dashboard.html';
+        if (!gs.empty) return 'portal/freelancer/dashboard';
       } catch (e) { /* ignore */ }
 
-      return 'portal/client/dashboard.html';
+      return 'portal/client/dashboard';
     }
 
     function updateHeaderAuth(user) {
@@ -895,8 +895,8 @@
           dash.href = href;
           if (mDash) mDash.href = href;
         }).catch(() => {
-          dash.href = 'portal/client/dashboard.html';
-          if (mDash) mDash.href = 'portal/client/dashboard.html';
+          dash.href = 'portal/client/dashboard';
+          if (mDash) mDash.href = 'portal/client/dashboard';
         });
         if (mSignIn) mSignIn.style.display = 'none';
         if (mDash)   mDash.style.display   = 'flex';
