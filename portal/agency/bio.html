@@ -297,8 +297,8 @@
   <!-- ===== HEADER ===== -->
   <header class="site-header">
     <div class="container header-inner">
-      <a href="index.html" class="logo-container">
-        <img src="image/vertted-logo.jpeg" alt="Vertted Logo" class="logo-img" />
+      <a href="../../index.html" class="logo-container">
+        <img src="../../image/vertted-logo.jpeg" alt="Vertted Logo" class="logo-img" />
       </a>
       <div class="header-search-wrapper">
         <input type="text" id="headerSearchInput" placeholder="Search for services..." />
@@ -356,6 +356,7 @@
 
     <!-- PROFILE HEADER -->
     <section class="profile-header-section">
+      
       <div class="container">
         <div class="profile-header-grid">
           <div class="profile-info-col">
@@ -477,7 +478,7 @@
           <div class="vert-footer-grid">
             <div class="vert-footer-brand">
               <a href="index.html" class="vert-footer-logo">
-                <img src="image/vertted-logo.jpeg" alt="Vertted">
+                <img src="../../image/vertted-logo.jpeg" alt="Vertted">
               </a>
               <p class="vert-footer-tagline">
                 A curated freelance marketplace where verified talent and ambitious teams meet. Every profile is vetted. Every review is human-moderated.
@@ -910,7 +911,7 @@
       if (!currentUser) {
         toast('Sign in to contact the agency', 'error');
         setTimeout(() => {
-          window.location.href = `login.html?next=${encodeURIComponent(location.href)}`;
+          window.location.href = `../../portal/client/login.html?next=${encodeURIComponent(location.href)}`;
         }, 900);
         return;
       }
@@ -969,7 +970,7 @@
 
         // Redirect to the client inbox with the thread selected.
         // The client inbox path resolves relative to this page's location.
-        window.location.href = `inbox.html?thread=${encodeURIComponent(threadId)}`;
+        window.location.href = `../../inbox.html?thread=${encodeURIComponent(threadId)}`;
       } catch (err) {
         console.error(err);
         toast('Could not open chat — please try again.', 'error');
