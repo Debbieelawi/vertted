@@ -578,9 +578,11 @@
     const auth = getAuth(app);
     const db = getFirestore(app);
 
+    const AGENCY_UID = 'QVLi8p5et6bjuwO0hTGbsO5wJaA3';
+
     const $ = (id) => document.getElementById(id);
 
-    let agencyUid = null;
+    const agencyUid = AGENCY_UID;
     let agency = null;
     let gigs = [];
     let reviews = [];
@@ -658,13 +660,6 @@
     // Boot
     // ==========================================
     (async function init() {
-      const params = new URLSearchParams(window.location.search);
-      agencyUid = params.get('uid') || params.get('id') || params.get('agency');
-
-      if (!agencyUid) {
-        return showError('No agency specified', 'Open an agency profile from the marketplace or a service page.');
-      }
-
       try {
         // 1. Load agency doc
         const aSnap = await getDoc(doc(db, 'agencies', agencyUid));
@@ -1046,12 +1041,11 @@
     const auth = getAuth(app);
     const db   = getFirestore(app);
 
+    const AGENCY_UID = 'QVLi8p5et6bjuwO0hTGbsO5wJaA3';
+
     async function resolveDashboardHref(uid) {
       // Agency check first
-      try {
-        const aSnap = await getDoc(doc(db, 'agencies', uid));
-        if (aSnap.exists()) return 'portal/agency/dashboard.html';
-      } catch (e) {}
+      if (uid === AGENCY_UID) return 'portal/agency/dashboard.html';
 
       // Role on profile
       try {
