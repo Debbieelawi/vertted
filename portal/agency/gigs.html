@@ -57,7 +57,6 @@
     .btn-top.ghost { background: var(--white); border: 1px solid var(--border-color); color: var(--text-main); }
     .btn-top.ghost:hover { background: #fafaf9; }
 
-    /* Services Grid */
     .services-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 24px; }
     .service-card { background: var(--white); border: 1px solid var(--border-color); border-radius: var(--radius-card); overflow: hidden; box-shadow: var(--shadow-sm); display: flex; flex-direction: column; position: relative; transition: transform 0.2s, box-shadow 0.2s; }
     .service-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-md); }
@@ -82,13 +81,11 @@
     .btn-card.danger { color: var(--red); border-color: #fdeaea; }
     .btn-card.danger:hover { background: #fdeaea; }
 
-    /* Empty state */
     .empty-state { grid-column: 1 / -1; text-align: center; padding: 80px 20px; background: var(--white); border: 1px dashed var(--border-color); border-radius: var(--radius-card); }
     .empty-state i { font-size: 3rem; color: var(--border-color); margin-bottom: 16px; }
     .empty-state h3 { font-size: 1.2rem; color: var(--primary); margin-bottom: 8px; }
     .empty-state p { color: var(--text-muted); font-size: 0.95rem; margin-bottom: 24px; }
 
-    /* Modal */
     .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.5); backdrop-filter: blur(3px); z-index: 2000; display: flex; align-items: center; justify-content: center; padding: 20px; opacity: 0; visibility: hidden; transition: all 0.25s; overflow-y: auto; }
     .modal-backdrop.show { opacity: 1; visibility: visible; }
     .modal-panel { background: var(--white); border-radius: var(--radius-card); width: 100%; max-width: 640px; max-height: 90vh; overflow-y: auto; box-shadow: 0 24px 64px rgba(0,0,0,.18); transform: translateY(-12px); transition: transform 0.3s; margin: auto; }
@@ -180,7 +177,6 @@
     </main>
   </div>
 
-  <!-- ===== GIG MODAL ===== -->
   <div class="modal-backdrop" id="gigModal">
     <div class="modal-panel">
       <div class="modal-header">
@@ -284,7 +280,10 @@
     function initials(name) {
       return (name || 'A').trim().charAt(0).toUpperCase();
     }
+
+    // FIXED: null-safe — this is what was crashing openModal()
     function getStartingPrice(g) {
+      if (!g) return 0;
       if (g.startingPrice && Number(g.startingPrice) > 0) return Number(g.startingPrice);
       const pk = g.packages || {};
       const prices = ['basic','standard','premium']
@@ -292,7 +291,10 @@
         .filter(n => n > 0);
       return prices.length ? Math.min(...prices) : 0;
     }
+
+    // FIXED: null-safe — same issue
     function getDeliveryDays(g) {
+      if (!g) return 0;
       if (g.deliveryDays && Number(g.deliveryDays) > 0) return Number(g.deliveryDays);
       const pk = g.packages || {};
       const days = ['basic','standard','premium']
@@ -312,7 +314,7 @@
     }
 
     // ==========================================
-    // Auth guard — verify agency doc exists
+    // Auth guard
     // ==========================================
     onAuthStateChanged(auth, async (user) => {
       if (!user) { window.location.href = 'login.html'; return; }
@@ -353,7 +355,7 @@
     });
 
     // ==========================================
-    // Load gigs for this agency
+    // Load gigs
     // ==========================================
     function loadGigs() {
       if (unsubGigs) unsubGigs();
@@ -421,7 +423,6 @@
         `;
       }).join('');
 
-      // Wire card buttons
       grid.querySelectorAll('[data-action]').forEach(btn => {
         btn.addEventListener('click', (e) => {
           e.stopPropagation();
@@ -435,7 +436,7 @@
     }
 
     // ==========================================
-    // Modal open / close
+    // Modal
     // ==========================================
     function openModal(gig = null) {
       editingId = gig?.id || null;
@@ -468,7 +469,7 @@
     });
 
     // ==========================================
-    // Save (create or update)
+    // Save
     // ==========================================
     $('saveGigBtn').addEventListener('click', async () => {
       const title = $('gigTitle').value.trim();
@@ -492,9 +493,11 @@
         category,
         description: desc,
         coverUrl,
+        coverType: 'image',
         startingPrice: price,
         deliveryDays: days,
         status,
+        tags: [],
         ownerUid: currentUser.uid,
         ownerType: 'agency',
         updatedAt: serverTimestamp()
@@ -506,7 +509,6 @@
           toast('Service updated');
         } else {
           payload.createdAt = serverTimestamp();
-          // Seed packages for service.html compatibility (uses packages.basic)
           payload.packages = {
             basic: {
               enabled: true,
@@ -542,7 +544,6 @@
       }
     }
 
-    // Cleanup
     window.addEventListener('beforeunload', () => { unsubGigs?.(); });
   </script>
 </body>
