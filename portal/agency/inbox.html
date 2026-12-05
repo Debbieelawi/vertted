@@ -189,6 +189,32 @@
     .convo-info h3 { font-size: 1rem; font-weight: 700; color: var(--primary); }
     .convo-info p { font-size: 0.8rem; color: var(--text-muted); }
 
+    /* Thread action buttons */
+    .thread-actions {
+      display: flex; gap: 8px;
+      flex-shrink: 0;
+    }
+    .thread-action-btn {
+      padding: 8px 14px;
+      border-radius: var(--radius-pill);
+      font-weight: 600;
+      font-size: .82rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all .2s;
+      white-space: nowrap;
+    }
+    .thread-action-btn i { font-size: .85rem; }
+    .thread-action-btn.primary { background: var(--accent); color: #fff; }
+    .thread-action-btn.primary:hover { background: var(--accent-hover); transform: translateY(-1px); }
+    .thread-action-btn.ghost {
+      background: var(--white);
+      border: 1px solid var(--border-color);
+      color: var(--text-main);
+    }
+    .thread-action-btn.ghost:hover { background: #fafaf9; border-color: #c9c6c0; }
+
     .convo-messages {
       flex: 1; overflow-y: auto;
       padding: 24px;
@@ -224,6 +250,89 @@
       padding: 0 4px;
     }
     .msg-time.outgoing-time { align-self: flex-end; }
+
+    /* ===== MESSAGE CARDS (offer / delivery) ===== */
+    .msg-card {
+      max-width: 340px;
+      border-radius: 16px;
+      background: var(--white);
+      border: 1px solid var(--border-color);
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+    }
+    .msg-card.outgoing { align-self: flex-end; }
+    .msg-card.incoming { align-self: flex-start; }
+    .msg-card-header {
+      padding: 10px 14px;
+      background: var(--accent-soft);
+      font-size: .72rem;
+      font-weight: 700;
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      text-transform: uppercase;
+      letter-spacing: .05em;
+    }
+    .msg-card-header.delivery-header {
+      background: #e8f8ee;
+      color: var(--green);
+    }
+    .msg-card-badge {
+      margin-left: auto;
+      padding: 2px 8px;
+      border-radius: 10px;
+      font-size: .62rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .04em;
+    }
+    .msg-card-badge.pending { background: #fff7e6; color: var(--amber); }
+    .msg-card-badge.accepted { background: #e8f8ee; color: var(--green); }
+    .msg-card-badge.declined { background: #fdeaea; color: var(--red); }
+    .msg-card-badge.delivered { background: #e8f8ee; color: var(--green); }
+    .msg-card-body { padding: 12px 14px; }
+    .msg-card-title {
+      font-size: .92rem;
+      font-weight: 700;
+      color: var(--primary);
+      margin-bottom: 8px;
+      line-height: 1.3;
+    }
+    .msg-card-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: .82rem;
+      margin-bottom: 4px;
+    }
+    .msg-card-row span { color: var(--text-muted); }
+    .msg-card-row strong { color: var(--text-main); font-weight: 600; }
+    .msg-card-notes {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border-color);
+      font-size: .82rem;
+      color: var(--text-muted);
+      line-height: 1.55;
+      white-space: pre-wrap;
+    }
+    .msg-card-files {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border-color);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .msg-card-files a {
+      font-size: .78rem;
+      color: var(--accent);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      word-break: break-all;
+    }
+    .msg-card-files a:hover { text-decoration: underline; }
 
     .convo-input {
       background: var(--white);
@@ -266,6 +375,123 @@
       padding: 40px 20px;
     }
 
+    /* ===== MODAL (Offer / Delivery) ===== */
+    .modal-backdrop {
+      position: fixed; inset: 0;
+      background: rgba(0,0,0,0.5);
+      backdrop-filter: blur(3px);
+      z-index: 2000;
+      display: flex; align-items: center; justify-content: center;
+      padding: 20px;
+      opacity: 0; visibility: hidden;
+      transition: all 0.25s;
+      overflow-y: auto;
+    }
+    .modal-backdrop.show { opacity: 1; visibility: visible; }
+    .modal-panel {
+      background: var(--white);
+      border-radius: var(--radius-card);
+      width: 100%;
+      max-width: 540px;
+      max-height: 90vh;
+      overflow-y: auto;
+      box-shadow: 0 24px 64px rgba(0,0,0,.18);
+      transform: translateY(-12px);
+      transition: transform 0.3s;
+      margin: auto;
+    }
+    .modal-backdrop.show .modal-panel { transform: translateY(0); }
+    .modal-header {
+      padding: 20px 24px;
+      border-bottom: 1px solid var(--border-color);
+      display: flex; justify-content: space-between; align-items: center;
+      position: sticky; top: 0; background: var(--white); z-index: 10;
+    }
+    .modal-header h2 { font-size: 1.15rem; font-weight: 700; color: var(--primary); display: flex; align-items: center; gap: 10px; }
+    .modal-header h2 i { color: var(--accent); }
+    .modal-close {
+      width: 32px; height: 32px;
+      border-radius: 10px;
+      background: #f3f2ef;
+      color: var(--text-muted);
+      display: flex; align-items: center; justify-content: center;
+      transition: background .2s;
+    }
+    .modal-close:hover { background: #e5e3df; }
+    .modal-body {
+      padding: 20px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .modal-footer {
+      padding: 16px 24px;
+      border-top: 1px solid var(--border-color);
+      display: flex; justify-content: flex-end; gap: 10px;
+      position: sticky; bottom: 0; background: var(--white); z-index: 10;
+    }
+
+    .form-row { display: flex; flex-direction: column; gap: 6px; }
+    .form-row label { font-size: .85rem; font-weight: 600; color: var(--primary); }
+    .form-row label .req { color: var(--red); margin-left: 2px; }
+    .form-input, .form-textarea, .form-select {
+      width: 100%;
+      padding: 11px 14px;
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      font-family: 'Inter', sans-serif;
+      font-size: .92rem;
+      outline: none;
+      transition: border-color .2s;
+      background: var(--white);
+      color: var(--text-main);
+    }
+    .form-input:focus, .form-textarea:focus, .form-select:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(30,43,79,.08);
+    }
+    .form-textarea { min-height: 84px; resize: vertical; line-height: 1.5; }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .form-hint { font-size: .75rem; color: var(--text-muted); margin-top: 2px; }
+
+    .btn-primary {
+      padding: 11px 22px;
+      border-radius: var(--radius-pill);
+      background: var(--accent);
+      color: #fff;
+      font-weight: 600;
+      font-size: .92rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: background .2s;
+    }
+    .btn-primary:hover:not(:disabled) { background: var(--accent-hover); }
+    .btn-primary:disabled { opacity: .7; cursor: not-allowed; }
+    .btn-secondary {
+      padding: 11px 22px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border-color);
+      background: var(--white);
+      color: var(--text-main);
+      font-weight: 600;
+      font-size: .92rem;
+      transition: background .2s;
+    }
+    .btn-secondary:hover { background: #fafaf9; }
+
+    .modal-empty-msg {
+      padding: 24px 16px;
+      text-align: center;
+      background: #fafaf9;
+      border: 1px dashed var(--border-color);
+      border-radius: 12px;
+      font-size: .88rem;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+    .modal-empty-msg i { color: var(--amber); margin-right: 6px; }
+
     /* Loading */
     .loading-overlay { position: fixed; inset: 0; background: rgba(250,250,249,.9); backdrop-filter: blur(2px); z-index: 5000; display: flex; align-items: center; justify-content: center; flex-direction: column; gap: 14px; color: var(--text-muted); font-size: .95rem; }
     .loading-overlay .spinner { width: 40px; height: 40px; border: 3px solid var(--border-color); border-top-color: var(--accent); border-radius: 50%; animation: spin .8s linear infinite; }
@@ -283,7 +509,7 @@
     .sidebar-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,.4); z-index: 1000; opacity: 0; visibility: hidden; transition: all .2s; }
     .sidebar-backdrop.show { opacity: 1; visibility: visible; }
 
-    @media (max-width: 1000px) {
+    @media (max-width: 1100px) {
       .inbox-layout { grid-template-columns: 320px 1fr; }
     }
     @media (max-width: 900px) {
@@ -293,12 +519,8 @@
       .portal-mobile-toggle { display: flex !important; position: fixed; top: 16px; left: 16px; width: 44px; height: 44px; border-radius: 50%; background: var(--primary); color: #fff; align-items: center; justify-content: center; z-index: 1002; font-size: 1.1rem; box-shadow: var(--shadow-md); }
       .portal-main { padding: 0; }
 
-      /* Mobile: single pane, slide between list and convo */
       .inbox-layout { grid-template-columns: 1fr; height: 100vh; }
-      .threads-pane {
-        border-right: none;
-        grid-column: 1;
-      }
+      .threads-pane { border-right: none; grid-column: 1; }
       .threads-header { padding: 80px 20px 16px; }
       .conversation-pane {
         grid-column: 1;
@@ -310,7 +532,11 @@
       }
       .conversation-pane.active { transform: translateX(0); }
       .back-to-threads { display: flex; }
-      .convo-header { padding: 16px; }
+      .conversation-header { padding: 16px; flex-wrap: wrap; }
+      .thread-actions { width: 100%; margin-top: 8px; }
+      .thread-action-btn { flex: 1; justify-content: center; }
+      .modal-panel { max-width: 100%; }
+      .form-grid { grid-template-columns: 1fr; }
     }
   </style>
 </head>
@@ -358,7 +584,6 @@
     <main class="portal-main">
       <div class="inbox-layout">
 
-        <!-- Threads list -->
         <section class="threads-pane">
           <div class="threads-header">
             <h1>Messages</h1>
@@ -376,7 +601,6 @@
           </div>
         </section>
 
-        <!-- Conversation -->
         <section class="conversation-pane" id="conversationPane">
           <div class="conversation-empty" id="conversationEmpty">
             <i class="fas fa-comments"></i>
@@ -392,6 +616,14 @@
                 <h3 id="convoName">Client</h3>
                 <p id="convoSub">Conversation</p>
               </div>
+              <div class="thread-actions" id="threadActions" style="display:none;">
+                <button class="thread-action-btn ghost" id="sendOfferBtn">
+                  <i class="fas fa-file-contract"></i> Send Offer
+                </button>
+                <button class="thread-action-btn primary" id="sendDeliveryBtn">
+                  <i class="fas fa-paper-plane"></i> Deliver
+                </button>
+              </div>
             </div>
             <div class="convo-messages" id="convoMessages"></div>
             <div class="convo-input">
@@ -405,6 +637,97 @@
     </main>
   </div>
 
+  <!-- ===== OFFER MODAL ===== -->
+  <div class="modal-backdrop" id="offerModal">
+    <div class="modal-panel">
+      <div class="modal-header">
+        <h2><i class="fas fa-file-contract"></i> Send Offer</h2>
+        <button class="modal-close" id="offerModalClose"><i class="fas fa-times"></i></button>
+      </div>
+      <div class="modal-body">
+        <div class="form-row">
+          <label>Service / Project Title <span class="req">*</span></label>
+          <input type="text" class="form-input" id="offerGigTitle" placeholder="e.g. SaaS Website Build" />
+        </div>
+
+        <div class="form-grid">
+          <div class="form-row">
+            <label>Package</label>
+            <select class="form-select" id="offerPackage">
+              <option value="basic">Basic</option>
+              <option value="standard">Standard</option>
+              <option value="premium">Premium</option>
+              <option value="custom">Custom</option>
+            </select>
+          </div>
+          <div class="form-row">
+            <label>Price (USD) <span class="req">*</span></label>
+            <input type="number" class="form-input" id="offerPrice" placeholder="1500" min="1" />
+          </div>
+        </div>
+
+        <div class="form-grid">
+          <div class="form-row">
+            <label>Delivery (Days)</label>
+            <input type="number" class="form-input" id="offerDays" placeholder="14" min="1" />
+          </div>
+          <div class="form-row">
+            <label>Revisions</label>
+            <input type="number" class="form-input" id="offerRevisions" placeholder="2" min="0" />
+          </div>
+        </div>
+
+        <div class="form-row">
+          <label>Scope / What's included <span class="req">*</span></label>
+          <textarea class="form-textarea" id="offerScope" placeholder="Describe what you'll deliver at this price..."></textarea>
+        </div>
+
+        <div class="form-row">
+          <label>Terms &amp; conditions (optional)</label>
+          <textarea class="form-textarea" id="offerTerms" placeholder="Payment schedule, revision policy, etc." style="min-height:64px;"></textarea>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-secondary" id="offerCancelBtn">Cancel</button>
+        <button class="btn-primary" id="sendOfferModalBtn"><i class="fas fa-paper-plane"></i> Send Offer</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== DELIVERY MODAL ===== -->
+  <div class="modal-backdrop" id="deliveryModal">
+    <div class="modal-panel">
+      <div class="modal-header">
+        <h2><i class="fas fa-paper-plane"></i> Deliver Order</h2>
+        <button class="modal-close" id="deliveryModalClose"><i class="fas fa-times"></i></button>
+      </div>
+      <div class="modal-body" id="deliveryModalBody">
+        <div class="form-row">
+          <label>Which order are you delivering? <span class="req">*</span></label>
+          <select class="form-select" id="deliveryOrder">
+            <option value="">Loading active orders…</option>
+          </select>
+          <div class="form-hint">Only active orders with this client appear here.</div>
+        </div>
+
+        <div class="form-row">
+          <label>Delivery Notes <span class="req">*</span></label>
+          <textarea class="form-textarea" id="deliveryNotes" placeholder="Describe what's being delivered, how to access files, next steps..."></textarea>
+        </div>
+
+        <div class="form-row">
+          <label>File Links (one per line, optional)</label>
+          <textarea class="form-textarea" id="deliveryFiles" placeholder="https://drive.google.com/...&#10;https://figma.com/file/..." style="min-height:64px;"></textarea>
+          <div class="form-hint">Paste URLs to deliverables (Google Drive, Dropbox, Figma, etc.). One per line.</div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-secondary" id="deliveryCancelBtn">Cancel</button>
+        <button class="btn-primary" id="sendDeliveryModalBtn"><i class="fas fa-paper-plane"></i> Send Delivery</button>
+      </div>
+    </div>
+  </div>
+
   <div class="toast" id="toast"><i class="fas fa-check-circle"></i><span id="toastMsg"></span></div>
 
   <script type="module">
@@ -412,7 +735,7 @@
     import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-auth.js";
     import {
       getFirestore, collection, query, where, onSnapshot,
-      doc, getDoc, addDoc, updateDoc, orderBy, serverTimestamp, increment
+      doc, getDoc, getDocs, addDoc, updateDoc, orderBy, serverTimestamp, increment
     } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
 
     const firebaseConfig = {
@@ -435,12 +758,15 @@
     let currentUser = null;
     let unsubThreads = null;
     let unsubMessages = null;
-    let unsubAgencyDoc = null;
 
     let allThreads = [];
     let activeThreadId = null;
     let activeThread = null;
     let searchTerm = '';
+
+    // Delivery modal state
+    let deliveryOrders = [];
+    let deliveryModalLoading = false;
 
     // ==========================================
     // Helpers
@@ -481,7 +807,7 @@
     }
 
     // ==========================================
-    // Auth guard — must have agency doc
+    // Auth guard
     // ==========================================
     onAuthStateChanged(auth, async (user) => {
       if (!user) { window.location.href = 'login.html'; return; }
@@ -535,14 +861,11 @@
       unsubThreads = onSnapshot(q, (snap) => {
         allThreads = [];
         snap.forEach(d => allThreads.push({ id: d.id, ...d.data() }));
-
-        // Sort by lastMessageAt desc (fallback to createdAt)
         allThreads.sort((a, b) => {
           const at = a.lastMessageAt?.seconds || a.createdAt?.seconds || 0;
           const bt = b.lastMessageAt?.seconds || b.createdAt?.seconds || 0;
           return bt - at;
         });
-
         renderThreads();
         updateSidebarBadge();
       }, (err) => {
@@ -561,16 +884,12 @@
       const ids = thread.participants || [];
       return ids.find(x => x !== currentUser.uid) || '';
     }
-
     function getThreadName(thread) {
-      // otherName is set when gig.html creates the thread from the client side
       return thread.otherName || thread.clientName || 'Client';
     }
-
     function getThreadAvatar(thread) {
       return thread.otherAvatar || '';
     }
-
     function getUnreadCount(thread) {
       return Number(thread.unreadBy?.[currentUser.uid] || 0);
     }
@@ -626,7 +945,6 @@
         `;
       }).join('');
 
-      // Wire clicks
       list.querySelectorAll('.thread-item').forEach(el => {
         el.addEventListener('click', () => openThread(el.dataset.id));
       });
@@ -645,7 +963,7 @@
     }
 
     // ==========================================
-    // Open a thread
+    // Open thread
     // ==========================================
     async function openThread(threadId) {
       const thread = allThreads.find(t => t.id === threadId);
@@ -654,7 +972,6 @@
       activeThreadId = threadId;
       activeThread = thread;
 
-      // Update header
       $('convoName').textContent = getThreadName(thread);
       $('convoSub').textContent = thread.gigId ? 'via gig inquiry' : 'Conversation';
       const avatar = getThreadAvatar(thread);
@@ -662,17 +979,13 @@
         ? `<img src="${escapeAttr(avatar)}" alt="">`
         : escapeHTML(initials(getThreadName(thread)));
 
-      // Show conversation body, hide empty
       $('conversationEmpty').style.display = 'none';
       $('conversationBody').style.display = 'flex';
-
-      // Mobile slide
+      $('threadActions').style.display = 'flex';
       $('conversationPane').classList.add('active');
 
-      // Re-highlight active
       renderThreads();
 
-      // Mark as read
       if (getUnreadCount(thread) > 0) {
         try {
           await updateDoc(doc(db, 'threads', threadId), {
@@ -683,8 +996,62 @@
         }
       }
 
-      // Load messages
       loadMessages(threadId);
+    }
+
+    // ==========================================
+    // Message rendering (text + offer + delivery)
+    // ==========================================
+    function renderTextMessage(m, own) {
+      return `<div class="msg ${own ? 'outgoing' : 'incoming'}">${escapeHTML(m.text || '')}</div>`;
+    }
+
+    function renderOfferMessage(m, own) {
+      const d = m.offerData || {};
+      const status = d.status || 'pending';
+      const statusLabel = { pending: 'Pending', accepted: 'Accepted', declined: 'Declined' }[status] || 'Pending';
+      const price = Number(d.price || 0);
+      const days = Number(d.deliveryDays || 0);
+      return `
+        <div class="msg-card ${own ? 'outgoing' : 'incoming'}">
+          <div class="msg-card-header">
+            <i class="fas fa-file-contract"></i> Offer
+            <span class="msg-card-badge ${status}">${statusLabel}</span>
+          </div>
+          <div class="msg-card-body">
+            <div class="msg-card-title">${escapeHTML(d.gigTitle || 'Custom offer')}</div>
+            <div class="msg-card-row"><span>Package</span><strong style="text-transform:capitalize;">${escapeHTML(d.package || 'Custom')}</strong></div>
+            <div class="msg-card-row"><span>Price</span><strong>$${price.toLocaleString()}</strong></div>
+            ${days > 0 ? `<div class="msg-card-row"><span>Delivery</span><strong>${days} day${days === 1 ? '' : 's'}</strong></div>` : ''}
+            ${d.revisions ? `<div class="msg-card-row"><span>Revisions</span><strong>${d.revisions}</strong></div>` : ''}
+            ${d.scope ? `<div class="msg-card-notes">${escapeHTML(d.scope)}</div>` : ''}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderDeliveryMessage(m, own) {
+      const d = m.deliveryData || {};
+      const amount = Number(d.amount || 0);
+      const files = Array.isArray(d.files) ? d.files : [];
+      return `
+        <div class="msg-card ${own ? 'outgoing' : 'incoming'}">
+          <div class="msg-card-header delivery-header">
+            <i class="fas fa-paper-plane"></i> Delivery
+            <span class="msg-card-badge delivered">Delivered</span>
+          </div>
+          <div class="msg-card-body">
+            <div class="msg-card-title">${escapeHTML(d.orderTitle || 'Order')}</div>
+            ${amount > 0 ? `<div class="msg-card-row"><span>Amount</span><strong>$${amount.toLocaleString()}</strong></div>` : ''}
+            ${d.notes ? `<div class="msg-card-notes">${escapeHTML(d.notes)}</div>` : ''}
+            ${files.length ? `
+              <div class="msg-card-files">
+                ${files.map(f => `<a href="${escapeAttr(f)}" target="_blank" rel="noopener"><i class="fas fa-external-link-alt"></i> ${escapeHTML(f)}</a>`).join('')}
+              </div>
+            ` : ''}
+          </div>
+        </div>
+      `;
     }
 
     function loadMessages(threadId) {
@@ -704,21 +1071,22 @@
           return;
         }
 
-        // Group consecutive by same sender for cleaner bubbles
         let html = '';
-        let lastSender = null;
         msgs.forEach(m => {
           const own = m.senderUid === currentUser.uid;
           const time = formatTime(m.createdAt);
-          html += `
-            <div class="msg ${own ? 'outgoing' : 'incoming'}">${escapeHTML(m.text || '')}</div>
-            <div class="msg-time ${own ? 'outgoing-time' : ''}">${time}</div>
-          `;
-          lastSender = m.senderUid;
+
+          if (m.type === 'offer' && m.offerData) {
+            html += renderOfferMessage(m, own);
+          } else if (m.type === 'delivery' && m.deliveryData) {
+            html += renderDeliveryMessage(m, own);
+          } else {
+            html += renderTextMessage(m, own);
+          }
+          html += `<div class="msg-time ${own ? 'outgoing-time' : ''}">${time}</div>`;
         });
 
         box.innerHTML = html;
-        // Scroll to bottom
         requestAnimationFrame(() => { box.scrollTop = box.scrollHeight; });
       }, (err) => {
         console.error('Messages listener:', err);
@@ -727,7 +1095,7 @@
     }
 
     // ==========================================
-    // Send message
+    // Send text message
     // ==========================================
     async function sendMessage() {
       const input = $('msgInput');
@@ -741,7 +1109,6 @@
         const now = serverTimestamp();
         const otherUid = getOtherParticipant(activeThread);
 
-        // 1. Add message to subcollection
         await addDoc(collection(db, 'threads', activeThreadId, 'messages'), {
           senderUid: currentUser.uid,
           type: 'text',
@@ -749,7 +1116,6 @@
           createdAt: now
         });
 
-        // 2. Update thread metadata + increment unread for the other party
         const update = {
           lastMessage: text,
           lastMessageAt: now
@@ -777,10 +1143,283 @@
         sendMessage();
       }
     });
-    // Auto-grow textarea
     $('msgInput').addEventListener('input', (e) => {
       e.target.style.height = 'auto';
       e.target.style.height = Math.min(e.target.scrollHeight, 120) + 'px';
+    });
+
+    // ==========================================
+    // OFFER MODAL
+    // ==========================================
+    async function openOfferModal() {
+      if (!activeThread) return;
+
+      // Prefill from gig if thread has one
+      $('offerGigTitle').value = '';
+      $('offerPackage').value = 'basic';
+      $('offerPrice').value = '';
+      $('offerDays').value = '';
+      $('offerRevisions').value = '2';
+      $('offerScope').value = '';
+      $('offerTerms').value = '';
+
+      if (activeThread.gigId) {
+        try {
+          const gSnap = await getDoc(doc(db, 'gigs', activeThread.gigId));
+          if (gSnap.exists()) {
+            const g = gSnap.data();
+            $('offerGigTitle').value = g.title || '';
+            const pk = g.packages || {};
+            if (pk.basic?.price) $('offerPrice').value = pk.basic.price;
+            if (pk.basic?.days) $('offerDays').value = pk.basic.days;
+            if (pk.basic?.title) $('offerScope').value = pk.basic.title;
+          }
+        } catch (e) {
+          console.warn('Gig prefill failed:', e);
+        }
+      }
+
+      $('offerModal').classList.add('show');
+    }
+
+    function closeOfferModal() {
+      $('offerModal').classList.remove('show');
+      const btn = $('sendOfferModalBtn');
+      btn.disabled = false;
+      btn.innerHTML = '<i class="fas fa-paper-plane"></i> Send Offer';
+    }
+
+    $('sendOfferBtn').addEventListener('click', openOfferModal);
+    $('offerModalClose').addEventListener('click', closeOfferModal);
+    $('offerCancelBtn').addEventListener('click', closeOfferModal);
+    $('offerModal').addEventListener('click', (e) => {
+      if (e.target.id === 'offerModal') closeOfferModal();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        if ($('offerModal').classList.contains('show')) closeOfferModal();
+        if ($('deliveryModal').classList.contains('show')) closeDeliveryModal();
+      }
+    });
+
+    $('sendOfferModalBtn').addEventListener('click', async () => {
+      const gigTitle = $('offerGigTitle').value.trim();
+      const pkg = $('offerPackage').value;
+      const price = parseFloat($('offerPrice').value);
+      const days = parseInt($('offerDays').value, 10) || 0;
+      const revisions = parseInt($('offerRevisions').value, 10) || 0;
+      const scope = $('offerScope').value.trim();
+      const terms = $('offerTerms').value.trim();
+
+      if (!gigTitle) return toast('Service title is required.', 'error');
+      if (!price || price <= 0) return toast('Enter a valid price.', 'error');
+      if (!scope) return toast('Scope is required.', 'error');
+
+      const btn = $('sendOfferModalBtn');
+      btn.disabled = true;
+      btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Sending…';
+
+      try {
+        const otherUid = getOtherParticipant(activeThread);
+
+        // 1. Create offers doc
+        const offerRef = await addDoc(collection(db, 'offers'), {
+          threadId: activeThreadId,
+          agencyUid: currentUser.uid,
+          clientUid: otherUid,
+          gigId: activeThread.gigId || null,
+          gigTitle,
+          package: pkg,
+          price,
+          deliveryDays: days,
+          revisions,
+          scope,
+          terms,
+          status: 'pending',
+          createdAt: serverTimestamp()
+        });
+
+        // 2. Send offer message
+        const now = serverTimestamp();
+        await addDoc(collection(db, 'threads', activeThreadId, 'messages'), {
+          senderUid: currentUser.uid,
+          type: 'offer',
+          text: `Sent an offer: ${gigTitle} — $${price.toLocaleString()}`,
+          offerId: offerRef.id,
+          offerData: {
+            gigTitle,
+            package: pkg,
+            price,
+            deliveryDays: days,
+            revisions,
+            scope,
+            terms,
+            status: 'pending'
+          },
+          createdAt: now
+        });
+
+        // 3. Update thread
+        await updateDoc(doc(db, 'threads', activeThreadId), {
+          lastMessage: `Offer: ${gigTitle} — $${price.toLocaleString()}`,
+          lastMessageAt: now,
+          [`unreadBy.${otherUid}`]: increment(1)
+        });
+
+        closeOfferModal();
+        toast('Offer sent');
+      } catch (err) {
+        console.error(err);
+        toast('Could not send offer: ' + err.message, 'error');
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fas fa-paper-plane"></i> Send Offer';
+      }
+    });
+
+    // ==========================================
+    // DELIVERY MODAL
+    // ==========================================
+    async function openDeliveryModal() {
+      if (!activeThread) return;
+
+      $('deliveryNotes').value = '';
+      $('deliveryFiles').value = '';
+      $('deliveryOrder').innerHTML = '<option value="">Loading active orders…</option>';
+      $('sendDeliveryModalBtn').disabled = true;
+      deliveryOrders = [];
+      deliveryModalLoading = true;
+
+      $('deliveryModal').classList.add('show');
+
+      const otherUid = getOtherParticipant(activeThread);
+
+      try {
+        // Query ALL orders for this agency, filter client-side
+        // (avoids needing composite indexes)
+        const q = query(
+          collection(db, 'orders'),
+          where('freelancerUid', '==', currentUser.uid)
+        );
+        const snap = await getDocs(q);
+        const allOrders = [];
+        snap.forEach(d => allOrders.push({ id: d.id, ...d.data() }));
+
+        deliveryOrders = allOrders.filter(o => {
+          const isClient = o.clientUid === otherUid;
+          const isActive = ['active', 'in_progress', 'revision'].includes(String(o.status || '').toLowerCase());
+          return isClient && isActive;
+        });
+
+        if (deliveryOrders.length === 0) {
+          $('deliveryOrder').innerHTML = '<option value="">No active orders</option>';
+          const body = $('deliveryModalBody');
+          if (!body.querySelector('.modal-empty-msg')) {
+            const msg = document.createElement('div');
+            msg.className = 'modal-empty-msg';
+            msg.innerHTML = `<i class="fas fa-info-circle"></i> You don't have any active orders with this client yet. Send an offer first — once the client accepts, the order will appear here.`;
+            body.insertBefore(msg, body.firstChild);
+          }
+          deliveryModalLoading = false;
+          return;
+        }
+
+        // Remove any prior empty message
+        const oldMsg = $('deliveryModalBody').querySelector('.modal-empty-msg');
+        if (oldMsg) oldMsg.remove();
+
+        $('deliveryOrder').innerHTML =
+          '<option value="">— Select an order —</option>' +
+          deliveryOrders.map(o => {
+            const title = o.gigTitle || o.title || 'Order';
+            const amount = Number(o.amount) || 0;
+            return `<option value="${escapeAttr(o.id)}">#${escapeAttr(String(o.id).slice(0, 8).toUpperCase())} · ${escapeHTML(title)} · $${amount.toLocaleString()}</option>`;
+          }).join('');
+
+        $('sendDeliveryModalBtn').disabled = false;
+      } catch (err) {
+        console.error(err);
+        $('deliveryOrder').innerHTML = '<option value="">Could not load orders</option>';
+        toast('Could not load active orders', 'error');
+      } finally {
+        deliveryModalLoading = false;
+      }
+    }
+
+    function closeDeliveryModal() {
+      $('deliveryModal').classList.remove('show');
+      const btn = $('sendDeliveryModalBtn');
+      btn.disabled = false;
+      btn.innerHTML = '<i class="fas fa-paper-plane"></i> Send Delivery';
+      deliveryOrders = [];
+    }
+
+    $('sendDeliveryBtn').addEventListener('click', openDeliveryModal);
+    $('deliveryModalClose').addEventListener('click', closeDeliveryModal);
+    $('deliveryCancelBtn').addEventListener('click', closeDeliveryModal);
+    $('deliveryModal').addEventListener('click', (e) => {
+      if (e.target.id === 'deliveryModal') closeDeliveryModal();
+    });
+
+    $('sendDeliveryModalBtn').addEventListener('click', async () => {
+      const orderId = $('deliveryOrder').value;
+      const notes = $('deliveryNotes').value.trim();
+      const filesRaw = $('deliveryFiles').value.trim();
+
+      if (!orderId) return toast('Select an order to deliver.', 'error');
+      if (!notes) return toast('Delivery notes are required.', 'error');
+
+      const files = filesRaw.split('\n').map(f => f.trim()).filter(Boolean);
+      const order = deliveryOrders.find(o => o.id === orderId);
+      if (!order) return toast('Order not found.', 'error');
+
+      const btn = $('sendDeliveryModalBtn');
+      btn.disabled = true;
+      btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Sending…';
+
+      try {
+        const otherUid = getOtherParticipant(activeThread);
+        const now = serverTimestamp();
+
+        // 1. Update order status
+        await updateDoc(doc(db, 'orders', orderId), {
+          status: 'delivered',
+          deliveredAt: now,
+          deliveryNotes: notes,
+          deliveryFiles: files,
+          updatedAt: now
+        });
+
+        // 2. Send delivery message
+        await addDoc(collection(db, 'threads', activeThreadId, 'messages'), {
+          senderUid: currentUser.uid,
+          type: 'delivery',
+          text: `Delivered: ${order.gigTitle || order.title || 'Order'}`,
+          orderId,
+          deliveryData: {
+            orderTitle: order.gigTitle || order.title || 'Order',
+            notes,
+            files,
+            amount: Number(order.amount) || 0,
+            status: 'delivered'
+          },
+          createdAt: now
+        });
+
+        // 3. Update thread
+        await updateDoc(doc(db, 'threads', activeThreadId), {
+          lastMessage: `Delivered: ${order.gigTitle || order.title || 'Order'}`,
+          lastMessageAt: now,
+          [`unreadBy.${otherUid}`]: increment(1)
+        });
+
+        closeDeliveryModal();
+        toast('Delivery sent');
+      } catch (err) {
+        console.error(err);
+        toast('Could not send delivery: ' + err.message, 'error');
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fas fa-paper-plane"></i> Send Delivery';
+      }
     });
 
     // ==========================================
@@ -788,6 +1427,7 @@
     // ==========================================
     $('backToThreadsBtn').addEventListener('click', () => {
       $('conversationPane').classList.remove('active');
+      $('threadActions').style.display = 'none';
       activeThreadId = null;
       activeThread = null;
       if (unsubMessages) { unsubMessages(); unsubMessages = null; }
@@ -806,7 +1446,6 @@
     // Deep link: ?thread=<id>
     // ==========================================
     window.addEventListener('load', () => {
-      // Wait a beat for auth + first snapshot to land, then open the thread if URL says so
       const params = new URLSearchParams(window.location.search);
       const tid = params.get('thread');
       if (!tid) return;
@@ -827,7 +1466,6 @@
     window.addEventListener('beforeunload', () => {
       unsubThreads?.();
       unsubMessages?.();
-      unsubAgencyDoc?.();
     });
   </script>
 </body>
