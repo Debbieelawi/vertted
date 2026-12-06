@@ -1025,6 +1025,11 @@
 
     // ==========================================
     // Threads
+    //
+    // IMPORTANT: the thread document was created by the CLIENT, so
+    // data.otherName === the AGENCY's name. We must NEVER use it as the
+    // client-side fallback — we resolve the client's real name from their
+    // profile doc, or fall back to "Client".
     // ==========================================
     function loadThreads() {
       if (unsubThreads) unsubThreads();
@@ -1037,18 +1042,49 @@
           const data = d.data();
           const otherUid = (data.participants || []).find(uid => uid !== currentUser.uid);
 
-          let otherName = data.otherName || 'Client';
-          if (otherUid) {
+          let otherName = null;
+
+          if (otherUid && otherUid !== currentUser.uid) {
+            // 1. Try profiles/{otherUid}
             try {
               const pSnap = await getDoc(doc(db, 'profiles', otherUid));
               if (pSnap.exists()) {
                 const p = pSnap.data();
-                otherName = p.displayName || p.fullName || p.name || otherName;
+                otherName = p.displayName || p.fullName || p.name ||
+                            (p.email ? String(p.email).split('@')[0] : null);
               }
-            } catch (e) {}
+            } catch (e) {
+              console.warn('profiles lookup failed for', otherUid, e);
+            }
+
+            // 2. Fall back to clients/{otherUid}
+            if (!otherName) {
+              try {
+                const cSnap = await getDoc(doc(db, 'clients', otherUid));
+                if (cSnap.exists()) {
+                  const c = cSnap.data();
+                  otherName = c.displayName || c.fullName || c.name || c.clientName ||
+                              (c.email ? String(c.email).split('@')[0] : null);
+                }
+              } catch (e) {
+                console.warn('clients lookup failed for', otherUid, e);
+              }
+            }
+          }
+
+          // 3. Thread-level fallback (set after an offer is accepted).
+          if (!otherName && data.clientName) {
+            otherName = data.clientName;
+          }
+
+          // 4. Never use data.otherName — from the client's perspective,
+          //    that field is US (the agency). Use a generic last resort.
+          if (!otherName) {
+            otherName = 'Client';
           }
 
           totalUnread += (data.unreadBy?.[currentUser.uid] || 0);
+
           return { id: d.id, ...data, otherUid, otherName };
         });
 
