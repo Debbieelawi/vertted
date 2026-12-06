@@ -401,7 +401,8 @@
 
     <div class="rv-topbar">
       <a href="../../index.html" aria-label="Vertted home">
-        <img src="image/vertted-logo.jpeg" alt="Vertted" onerror="this.src='../image/vertted-logo.jpeg'" />
+        <!-- FIXED LOGO PATH -->
+        <img src="../../image/vertted-logo.jpeg" alt="Vertted" onerror="this.src='../../image/vertted-logo.jpeg'" />
       </a>
       <span class="rv-trust">
         <i class="fas fa-shield-halved"></i> Trusted reviews · admin‑moderated
@@ -423,7 +424,7 @@
         <h2>This link isn't valid</h2>
         <p>The review link you clicked may have been removed or expired. If you'd like to leave a review, ask the freelancer to share a fresh link.</p>
         <div class="rv-state-actions">
-          <a href="../index.html" class="primary"><i class="fas fa-house"></i> Go to Vertted</a>
+          <a href="../../index.html" class="primary"><i class="fas fa-house"></i> Go to Vertted</a>
         </div>
       </div>
 
@@ -443,7 +444,8 @@
           </div>
         </div>
 
-        <form class="rv-body" id="rvForm" novalidate>
+        <!-- ADDED onsubmit="return false;" to prevent any accidental page reload -->
+        <form class="rv-body" id="rvForm" novalidate onsubmit="return false;">
 
           <!-- Rating -->
           <div>
@@ -504,7 +506,8 @@
           </div>
 
           <div class="rv-submit-row">
-            <button type="submit" class="rv-submit" id="rvSubmitBtn">
+            <!-- CHANGED to type="button" to prevent form submission reload -->
+            <button type="button" class="rv-submit" id="rvSubmitBtn">
               <i class="fas fa-paper-plane"></i> Submit review
             </button>
           </div>
@@ -517,7 +520,7 @@
         <h2>Thank you! 🎉</h2>
         <p>Your review has been submitted for moderation. It usually goes live within a few hours.</p>
         <div class="rv-state-actions">
-          <a href="../index.html" class="primary"><i class="fas fa-house"></i> Go to Vertted</a>
+          <a href="../../index.html" class="primary"><i class="fas fa-house"></i> Go to Vertted</a>
           <button type="button" class="ghost" id="rvLeaveAnother"><i class="fas fa-rotate-right"></i> Leave another</button>
         </div>
       </div>
@@ -525,7 +528,7 @@
     </div>
 
     <div class="rv-footnote">
-      <a href="../index.html">Vertted</a>
+      <a href="../../index.html">Vertted</a>
       <span class="dot"></span>
       <span>Every review is human-moderated</span>
       <span class="dot"></span>
@@ -564,8 +567,8 @@
     // ==========================================
     // State
     // ==========================================
-    let linkDoc = null;      // { id, ...reviewLink data }
-    let freelancer = null;   // { uid, displayName, headline, photoURL }
+    let linkDoc = null;      
+    let freelancer = null;   
     let currentAuthUid = null;
 
     const STARS_LABELS = {
@@ -577,7 +580,7 @@
     };
 
     let selectedRating = 0;
-    let selectedTags = [];   // array of strings
+    let selectedTags = [];   
 
     // ==========================================
     // Toast
@@ -606,7 +609,6 @@
 
     // ==========================================
     // Track whether the current user is signed in
-    // (used to attach clientUid when possible)
     // ==========================================
     onAuthStateChanged(auth, (user) => {
       currentAuthUid = user?.uid || null;
@@ -654,7 +656,6 @@
           lastOpenedAt: serverTimestamp()
         });
       } catch (e) {
-        // Non-critical — the form still works
         console.warn('Could not bump open count', e);
       }
     }
@@ -706,7 +707,6 @@
     // Render form
     // ==========================================
     async function renderForm() {
-      // Header
       $('rvFreelancerAvatar').src = freelancer.photoURL || initialsAvatar(freelancer.displayName);
       $('rvFreelancerName').textContent = freelancer.displayName;
       $('rvFreelancerHeadline').textContent = freelancer.headline || '';
@@ -716,11 +716,9 @@
         $('rvGigTitle').textContent = linkDoc.gigTitle;
       }
 
-      // Pre-fill tags from link
       const linkTags = linkDoc.tags || [];
       selectedTags = [...linkTags];
 
-      // Render tag chips
       renderTags();
 
       showForm();
@@ -812,9 +810,8 @@
     // ==========================================
     // Submit
     // ==========================================
-    $('rvForm').addEventListener('submit', async (e) => {
-      e.preventDefault();
-
+    // CHANGED: Attached to button click instead of form submit
+    $('rvSubmitBtn').addEventListener('click', async () => {
       const text = $('rvText').value.trim();
       const clientName = $('rvClientName').value.trim() || 'Anonymous';
       const clientEmail = $('rvClientEmail').value.trim();
@@ -827,7 +824,6 @@
       btn.innerHTML = `<span class="rv-spinner"></span><span>Submitting…</span>`;
 
       try {
-        // 1. Create the review doc
         await addDoc(collection(db, 'reviews'), {
           freelancerUid: linkDoc.freelancerUid,
           clientUid: currentAuthUid || null,
@@ -845,7 +841,6 @@
           createdAt: serverTimestamp()
         });
 
-        // 2. Bump link.uses + lastUsedAt
         try {
           await updateDoc(doc(db, 'reviewLinks', linkDoc.id), {
             uses: increment(1),
