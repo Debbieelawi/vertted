@@ -2476,6 +2476,17 @@
       `).join('');
 
       try {
+        // Wait for Firebase module to load
+        let attempts = 0;
+        while ((!window.__vertFirebase || !window.__vertEnrichGigs) && attempts < 50) {
+          await new Promise(r => setTimeout(r, 100));
+          attempts++;
+        }
+
+        if (!window.__vertFirebase || !window.__vertEnrichGigs) {
+          throw new Error("Firebase failed to load in time.");
+        }
+
         const { db, helpers } = window.__vertFirebase;
         const { collection, query, where, getDocs, limit } = helpers;
         
@@ -2541,11 +2552,11 @@
             }).join('');
             
             grid.classList.remove('rotating');
-          }, 400); // matches CSS transition
+          }, 400);
         }
         
         renderRandom();
-        setInterval(renderRandom, 6000); // rotate every 6 seconds
+        setInterval(renderRandom, 6000);
         
       } catch (err) {
         console.error('Error loading freelancers:', err);
