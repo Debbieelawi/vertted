@@ -293,6 +293,32 @@
     }
     .msg-row.mine .msg-time { justify-content: flex-end; }
 
+    /* Image message */
+    .msg-image-wrap {
+      padding: 0;
+      overflow: hidden;
+      background: transparent !important;
+      border: none !important;
+    }
+    .msg-image-wrap img {
+      max-width: 100%;
+      border-radius: 16px;
+      display: block;
+      box-shadow: var(--shadow-sm);
+      cursor: zoom-in;
+    }
+    .msg-image-wrap .msg-time {
+      background: rgba(0,0,0,0.5);
+      color: #fff;
+      padding: 2px 8px;
+      border-radius: 10px;
+      display: inline-flex;
+      margin-top: -20px;
+      margin-left: 8px;
+      position: relative;
+      z-index: 2;
+    }
+
     /* Offer card */
     .msg-bubble.offer-card,
     .msg-bubble.delivery-card {
@@ -475,6 +501,19 @@
       background: transparent;
       padding: 6px 0;
     }
+    
+    /* Image attach button */
+    .attach-btn {
+      width: 40px; height: 40px; border-radius: 50%;
+      background: #f3f2ef; color: var(--text-muted);
+      display: flex; align-items: center; justify-content: center;
+      transition: background .2s, color .2s;
+      flex-shrink: 0; font-size: 1.1rem;
+    }
+    .attach-btn:hover { background: #e5e3df; color: var(--primary); }
+    .attach-btn.uploading { animation: pulse 1.5s infinite; color: var(--accent); }
+    @keyframes pulse { 0% { opacity: 1; } 50% { opacity: .5; } 100% { opacity: 1; } }
+
     .send-btn {
       width: 40px; height: 40px;
       border-radius: 50%;
@@ -808,6 +847,10 @@
                 </button>
               </div>
               <div class="composer-row">
+                <!-- Added image input & button -->
+                <input type="file" id="imageInput" accept="image/*" style="display:none;" />
+                <button class="attach-btn" id="attachBtn" title="Send an image"><i class="fas fa-image"></i></button>
+
                 <div class="composer-input-wrap">
                   <textarea id="composerInput" rows="1" placeholder="Type your message…"></textarea>
                 </div>
@@ -923,6 +966,13 @@
     const db = getFirestore(app);
     const storage = getStorage(app);
 
+    // ==========================================
+    // ⚠️ CLOUDINARY CONFIGURATION ⚠️
+    // ==========================================
+    const CLOUDINARY_CLOUD_NAME = 'zignbidz';
+    const CLOUDINARY_UPLOAD_PRESET = 'Verrted';
+    // ==========================================
+
     const AGENCY_UID = 'vuLmjHIQevXdvqnxgP42oBwkJ8c2';
 
     let currentUser = null;
@@ -1025,11 +1075,6 @@
 
     // ==========================================
     // Threads
-    //
-    // IMPORTANT: the thread document was created by the CLIENT, so
-    // data.otherName === the AGENCY's name. We must NEVER use it as the
-    // client-side fallback — we resolve the client's real name from their
-    // profile doc, or fall back to "Client".
     // ==========================================
     function loadThreads() {
       if (unsubThreads) unsubThreads();
@@ -1045,7 +1090,6 @@
           let otherName = null;
 
           if (otherUid && otherUid !== currentUser.uid) {
-            // 1. Try profiles/{otherUid}
             try {
               const pSnap = await getDoc(doc(db, 'profiles', otherUid));
               if (pSnap.exists()) {
@@ -1053,11 +1097,8 @@
                 otherName = p.displayName || p.fullName || p.name ||
                             (p.email ? String(p.email).split('@')[0] : null);
               }
-            } catch (e) {
-              console.warn('profiles lookup failed for', otherUid, e);
-            }
+            } catch (e) {}
 
-            // 2. Fall back to clients/{otherUid}
             if (!otherName) {
               try {
                 const cSnap = await getDoc(doc(db, 'clients', otherUid));
@@ -1066,19 +1107,14 @@
                   otherName = c.displayName || c.fullName || c.name || c.clientName ||
                               (c.email ? String(c.email).split('@')[0] : null);
                 }
-              } catch (e) {
-                console.warn('clients lookup failed for', otherUid, e);
-              }
+              } catch (e) {}
             }
           }
 
-          // 3. Thread-level fallback (set after an offer is accepted).
           if (!otherName && data.clientName) {
             otherName = data.clientName;
           }
 
-          // 4. Never use data.otherName — from the client's perspective,
-          //    that field is US (the agency). Use a generic last resort.
           if (!otherName) {
             otherName = 'Client';
           }
@@ -1226,6 +1262,19 @@
 
       const avatarInitial = mine ? initialOf(currentUser.displayName) : initialOf(thread.otherName);
       const messageText = m.text || m.message || '';
+
+      // ✅ FIX: Render Image Messages
+      if (m.type === 'image' && m.imageUrl) {
+        return `
+          <div class="msg-row ${sideClass}">
+            <div class="msg-avatar">${escapeHTML(avatarInitial)}</div>
+            <div class="msg-bubble msg-image-wrap">
+              <img src="${m.imageUrl}" alt="Shared image" onclick="window.open('${m.imageUrl}', '_blank')" />
+              <div class="msg-time">${formatTime(m.createdAt || m.sentAt)}</div>
+            </div>
+          </div>
+        `;
+      }
 
       if (m.type === 'text' || (!m.type && messageText)) {
         return `
@@ -1495,6 +1544,69 @@
         toast('Could not send message', 'error');
       } finally {
         sendBtn.disabled = !composer.value.trim();
+      }
+    });
+
+    // ==========================================
+    // Image Upload (Cloudinary)
+    // ==========================================
+    const attachBtn = $('attachBtn');
+    const imageInput = $('imageInput');
+
+    attachBtn.addEventListener('click', () => {
+      if (!activeThreadId) return toast('Select a conversation first', 'error');
+      imageInput.click();
+    });
+
+    imageInput.addEventListener('change', async (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      
+      if (!file.type.startsWith('image/')) {
+        return toast('Please select an image file.', 'error');
+      }
+      if (file.size > 5 * 1024 * 1024) {
+        return toast('Image must be under 5MB.', 'error');
+      }
+
+      imageInput.value = '';
+
+      attachBtn.disabled = true;
+      attachBtn.classList.add('uploading');
+      attachBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
+
+      try {
+        const formData = new FormData();
+        formData.append('file', file);
+        formData.append('upload_preset', CLOUDINARY_UPLOAD_PRESET);
+
+        const res = await fetch(`https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/image/upload`, {
+          method: 'POST',
+          body: formData
+        });
+        
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error?.message || 'Upload failed');
+
+        const imageUrl = data.secure_url;
+
+        await addDoc(collection(db, 'threads', activeThreadId, 'messages'), {
+          senderUid: currentUser.uid,
+          type: 'image',
+          imageUrl,
+          createdAt: serverTimestamp()
+        });
+
+        await touchThread('📷 Photo');
+        toast('Image sent', 'success');
+
+      } catch (err) {
+        console.error('Cloudinary upload failed:', err);
+        toast(err.message || 'Could not upload image', 'error');
+      } finally {
+        attachBtn.disabled = false;
+        attachBtn.classList.remove('uploading');
+        attachBtn.innerHTML = '<i class="fas fa-image"></i>';
       }
     });
 
