@@ -622,7 +622,7 @@
       empty.style.display = 'none';
 
       tbody.innerHTML = reviewLinks.map(link => {
-        const url = `${window.location.origin}/review.html?l=${link.slug}`;
+        const url = `${window.location.origin}/vertted/review.html?l=${link.slug}`;
         return `
           <tr>
             <td class="link-title">${escapeHTML(link.gigTitle || 'General Review')}</td>
