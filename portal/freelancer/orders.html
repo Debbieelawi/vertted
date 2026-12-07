@@ -563,12 +563,16 @@
       .orders-layout { grid-template-columns: 1fr; }
       .detail-panel { position: static; max-height: none; }
     }
+    
+    /* ===== ADDED MOBILE RESPONSIVENESS ===== */
     @media (max-width: 900px) {
-      .portal-shell { grid-template-columns: 1fr; }
+      body { overflow-x: hidden; }
+      .portal-shell { grid-template-columns: 1fr; width: 100%; overflow-x: hidden; }
       .portal-sidebar {
         position: fixed; left: 0; top: 0; width: 260px;
         transform: translateX(-100%);
         transition: transform .3s; z-index: 1001;
+        height: 100vh;
       }
       .portal-sidebar.open { transform: translateX(0); }
       .portal-mobile-toggle {
@@ -580,9 +584,40 @@
         z-index: 1002; font-size: 1.1rem;
         box-shadow: var(--shadow-md);
       }
-      .portal-main { padding: 80px 16px 40px; }
+      .portal-main { padding: 80px 16px 40px; width: 100%; min-width: 0; max-width: 100vw; }
+      
+      /* Make topbar stack */
+      .portal-topbar { flex-direction: column; align-items: flex-start; gap: 12px; }
+      
+      /* Fix layout overflow */
+      .orders-layout { grid-template-columns: 1fr; width: 100%; min-width: 0; }
+      .detail-panel { width: 100%; min-width: 0; }
+      
+      /* Make status tabs scrollable */
+      .status-tabs { overflow-x: auto; -webkit-overflow-scrolling: touch; width: 100%; }
+      .status-tab { padding: 10px 14px; font-size: 0.82rem; }
+      
+      /* Make link row stack */
       .link-row { grid-template-columns: 1fr; }
+      
+      /* Make order row more compact */
+      .order-row { padding: 14px; gap: 12px; }
+      .order-icon { width: 40px; height: 40px; font-size: 1rem; }
     }
+    
+    @media (max-width: 600px) {
+      .order-row { flex-wrap: wrap; }
+      .order-right { width: 100%; flex-direction: row; justify-content: space-between; align-items: center; padding-top: 8px; border-top: 1px dashed var(--border-color); margin-top: 4px; }
+      .order-sub { font-size: 0.75rem; }
+      
+      .detail-amounts { grid-template-columns: 1fr; }
+      .detail-footer { flex-direction: column; }
+      .detail-footer .btn-primary, .detail-footer .btn-secondary, .detail-footer .btn-danger { width: 100%; flex: none; }
+      
+      .modal-panel { max-width: 100%; border-radius: 16px; }
+      .modal-header, .modal-body, .modal-footer { padding: 16px; }
+    }
+    
     .portal-mobile-toggle { display: none; }
     .sidebar-backdrop {
       position: fixed; inset: 0; background: rgba(0,0,0,.4);
@@ -730,9 +765,6 @@
     let activeOrderId = null;
     let unsubOrders = null;
 
-    // Link-based delivery files. Each entry: { name, url, size, path }
-    // size and path stay empty for link-based deliveries — the buyer page
-    // gracefully hides the size when it's 0.
     let deliveryLinks = [];
 
     const $ = (id) => document.getElementById(id);
@@ -1102,7 +1134,7 @@
     }
 
     // ==========================================
-    // Cancel order — order write first, thread write best-effort
+    // Cancel order
     // ==========================================
     async function cancelOrder(order) {
       if (!confirm(`Cancel order "${order.title}"? The client will be notified.`)) return;
@@ -1139,7 +1171,7 @@
     }
 
     // ==========================================
-    // Delivery modal — link-based, no Storage
+    // Delivery modal
     // ==========================================
     function openDeliveryModal() {
       deliveryLinks = [];
@@ -1161,7 +1193,6 @@
       if (e.target.id === 'deliveryModal') closeDeliveryModal();
     });
 
-    // Add link
     function addLinkFromInputs() {
       const url = $('linkUrl').value.trim();
       const name = $('linkName').value.trim();
@@ -1224,8 +1255,6 @@
 
       const revision = order.revisionCount || 0;
 
-      // sentAt must be a Date inside the array — serverTimestamp() is not
-      // valid inside array elements. Only top-level fields can use it.
       const newDelivery = {
         note,
         files: deliveryLinks.map(l => ({
@@ -1241,7 +1270,6 @@
 
       let updatedDeliveryIndex = (order.deliveries || []).length;
 
-      // ---- 1) CRITICAL: write the order first ----
       try {
         await updateDoc(doc(db, 'orders', order.id), {
           deliveries: [...(order.deliveries || []), newDelivery],
@@ -1256,7 +1284,6 @@
         return;
       }
 
-      // ---- 2) Best-effort: mirror into the thread ----
       try {
         if (order.threadId) {
           const msgRef = await addDoc(collection(db, 'threads', order.threadId, 'messages'), {
