@@ -456,10 +456,9 @@
                 <button class="composer-action" id="sendDeliveryBtn" style="display:none;"><i class="fas fa-box-open"></i> Send delivery</button>
               </div>
               <div class="composer-row">
-                <!-- ADDED: Image attach button and hidden file input -->
                 <input type="file" id="imageInput" accept="image/*" style="display:none;" />
                 <button class="attach-btn" id="attachBtn" title="Send an image"><i class="fas fa-image"></i></button>
-                
+
                 <div class="composer-input-wrap">
                   <textarea id="composerInput" rows="1" placeholder="Type your message…"></textarea>
                 </div>
@@ -496,6 +495,11 @@
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
     const db = getFirestore(app);
+    
+    // Admin / Vertted Support account
+    const ADMIN_UID = '3ZGMMJxdFEcJYM6Pyw2GPZGs46O2';
+    const ADMIN_NAME = 'Vertted Support';
+    const ADMIN_AVATAR = '../../image/vertted-logo.jpeg';
 
     // ==========================================
     // ⚠️ CLOUDINARY CONFIGURATION ⚠️
@@ -643,19 +647,33 @@
         const promises = snap.docs.map(async (d) => {
           const data = d.data();
           const otherUid = (data.participants || []).find(uid => uid !== currentUser.uid);
-          
-          let otherName = data.otherName || data.clientName || data.freelancerName;
-          let otherAvatar = data.otherAvatar || data.clientAvatar || data.freelancerAvatar;
 
-          if (!otherName || otherName === 'Freelancer' || otherName === 'Client') {
-            try {
-              const pSnap = await getDoc(doc(db, 'profiles', otherUid));
-              if (pSnap.exists()) {
-                const pData = pSnap.data();
-                otherName = pData.displayName || pData.fullName || 'User';
-                otherAvatar = pData.photoURL;
+          let otherName;
+          let otherAvatar;
+
+          // ─── Vertted Support / Admin ───────────────────────────────
+          // If the counterpart is the admin account, use the branded
+          // support identity. Never fall back to their profile.
+          if (otherUid === ADMIN_UID) {
+            otherName = ADMIN_NAME;
+            otherAvatar = ADMIN_AVATAR;
+          } else {
+            // ─── Regular user ────────────────────────────────────────
+            otherName = data.otherName || data.clientName || data.freelancerName;
+            otherAvatar = data.otherAvatar || data.clientAvatar || data.freelancerAvatar;
+
+            if (!otherName || otherName === 'Freelancer' || otherName === 'Client') {
+              try {
+                const pSnap = await getDoc(doc(db, 'profiles', otherUid));
+                if (pSnap.exists()) {
+                  const pData = pSnap.data();
+                  otherName = pData.displayName || pData.fullName || 'User';
+                  otherAvatar = pData.photoURL;
+                }
+              } catch (e) {
+                console.error("Could not fetch profile for", otherUid, e);
               }
-            } catch (e) { console.error("Could not fetch profile for", otherUid, e); }
+            }
           }
 
           otherName = otherName || 'Freelancer';
