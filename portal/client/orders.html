@@ -270,10 +270,10 @@
         <a href="../../index.html"><img src="../../image/vertted-logo.png" alt="Vertted" /></a>
       </div>
       <ul class="portal-nav">
-        <li><a href="dashboard.html"><i class="fas fa-th-large"></i> Dashboard</a></li>
-        <li><a href="inbox.html"><i class="fas fa-comment-dots"></i> Inbox</a></li>
-        <li><a href="orders.html" class="active"><i class="fas fa-shopping-bag"></i> Orders <span class="badge" id="navOrderBadge" style="display:none">0</span></a></li>
-        <li><a href="reviews.html"><i class="fas fa-star"></i> My reviews</a></li>
+        <li><a href="dashboard"><i class="fas fa-th-large"></i> Dashboard</a></li>
+        <li><a href="inbox"><i class="fas fa-comment-dots"></i> Inbox</a></li>
+        <li><a href="orders" class="active"><i class="fas fa-shopping-bag"></i> Orders <span class="badge" id="navOrderBadge" style="display:none">0</span></a></li>
+        <li><a href="reviews"><i class="fas fa-star"></i> My reviews</a></li>
       </ul>
       <div class="portal-user">
         <img src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'><circle cx='20' cy='20' r='20' fill='%23e5e3df'/></svg>" id="portalUserAvatar" alt="User" />
@@ -402,7 +402,7 @@
     // Auth
     // ==========================================
     onAuthStateChanged(auth, async (user) => {
-      if (!user) { window.location.href = 'login.html'; return; }
+      if (!user) { window.location.href = 'login'; return; }
       currentUser = user;
       $('portalUserName').textContent = user.displayName || 'Client';
       $('portalUserAvatar').src = user.photoURL || initialsAvatar(user.displayName);
@@ -424,7 +424,7 @@
     $('signOutBtn').addEventListener('click', async () => {
       try {
         await signOut(auth);
-        window.location.href = 'login.html';
+        window.location.href = 'login';
       } catch (e) {
         console.error('sign-out failed', e);
         toast('Sign-out failed: ' + e.message, 'error');
@@ -584,7 +584,7 @@
         const openLink = $('openThreadLink');
         if (openLink) {
           openLink.addEventListener('click', () => {
-            window.location.href = `inbox.html?thread=${order.threadId}`;
+            window.location.href = `inbox?thread=${order.threadId}`;
           });
         }
       }
@@ -691,18 +691,18 @@
           btn('Request revision', 'fa-undo', 'btn-secondary', () => requestRevision(order));
         }
         btn('Open chat', 'fa-comment-dots', 'btn-secondary', () => {
-          if (order.threadId) window.location.href = `inbox.html?thread=${order.threadId}`;
+          if (order.threadId) window.location.href = `inbox?thread=${order.threadId}`;
         });
       } else if (['active', 'in_progress', 'revision'].includes(order.status)) {
         btn('Waiting for delivery', 'fa-hourglass-half', 'btn-secondary', null, true);
         btn('Open chat', 'fa-comment-dots', 'btn-secondary', () => {
-          if (order.threadId) window.location.href = `inbox.html?thread=${order.threadId}`;
+          if (order.threadId) window.location.href = `inbox?thread=${order.threadId}`;
         });
         btn('Cancel order', 'fa-ban', 'btn-danger', () => cancelOrder(order));
       } else if (order.status === 'completed') {
         btn('Write a review', 'fa-star', 'btn-primary', () => writeReview(order));
         btn('Open chat', 'fa-comment-dots', 'btn-secondary', () => {
-          if (order.threadId) window.location.href = `inbox.html?thread=${order.threadId}`;
+          if (order.threadId) window.location.href = `inbox?thread=${order.threadId}`;
         });
       }
 
@@ -850,7 +850,7 @@
         freelancerUid: order.freelancerUid,
         gigTitle: order.title || ''
       });
-      window.location.href = `../../portal/freelancers/review.html?${params.toString()}`;
+      window.location.href = `../../portal/freelancers/review?${params.toString()}`;
     }
 
     window.addEventListener('beforeunload', () => { unsubOrders?.(); });

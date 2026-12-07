@@ -224,10 +224,10 @@
         <a href="../../index.html"><img src="../../image/vertted-logo.png" alt="Vertted" /></a>
       </div>
       <ul class="portal-nav">
-        <li><a href="dashboard.html"><i class="fas fa-th-large"></i> Dashboard</a></li>
-        <li><a href="inbox.html"><i class="fas fa-comment-dots"></i> Inbox</a></li>
-        <li><a href="orders.html"><i class="fas fa-shopping-bag"></i> Orders</a></li>
-        <li><a href="reviews.html" class="active"><i class="fas fa-star"></i> My reviews</a></li>
+        <li><a href="dashboard"><i class="fas fa-th-large"></i> Dashboard</a></li>
+        <li><a href="inbox"><i class="fas fa-comment-dots"></i> Inbox</a></li>
+        <li><a href="orders"><i class="fas fa-shopping-bag"></i> Orders</a></li>
+        <li><a href="reviews" class="active"><i class="fas fa-star"></i> My reviews</a></li>
       </ul>
       <div class="portal-user">
         <img src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'><circle cx='20' cy='20' r='20' fill='%23e5e3df'/></svg>" id="portalUserAvatar" alt="User" />
@@ -336,7 +336,7 @@
     // Auth
     // ==========================================
     onAuthStateChanged(auth, async (user) => {
-      if (!user) { window.location.href = 'login.html'; return; }
+      if (!user) { window.location.href = 'login'; return; }
       currentUser = user;
       $('portalUserName').textContent = user.displayName || 'Client';
       $('portalUserAvatar').src = user.photoURL || initialsAvatar(user.displayName);
@@ -347,7 +347,7 @@
 
     $('signOutBtn').addEventListener('click', async () => {
       await signOut(auth);
-      window.location.href = 'login.html';
+      window.location.href = 'login';
     });
 
     $('mobileNavToggle').addEventListener('click', () => {
@@ -503,7 +503,7 @@
         freelancerUid: freelancerUid,
         gigTitle: gigTitle
       });
-      window.open(`../../review.html?${params.toString()}`, '_blank');
+      window.open(`../../review?${params.toString()}`, '_blank');
     };
   </script>
 </body>

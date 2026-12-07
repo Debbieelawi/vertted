@@ -355,8 +355,8 @@
         </button>
       </div>
       <div class="header-actions">
-        <button class="btn-signin" id="signInBtn" onclick="window.location.href='portal/client/login.html'">Sign in</button>
-        <a href="portal/client/dashboard.html" class="btn-dashboard" id="dashboardBtn" style="display:none;">
+        <button class="btn-signin" id="signInBtn" onclick="window.location.href='portal/client/login'">Sign in</button>
+        <a href="portal/client/dashboard" class="btn-dashboard" id="dashboardBtn" style="display:none;">
           <i class="fas fa-th-large"></i> Dashboard
         </a>
         <button class="btn-primary-dark">Hire The Agency</button>
@@ -368,10 +368,10 @@
     <div class="mobile-menu" id="mobileMenu">
       <div class="container">
         <div class="mobile-menu-inner">
-          <button class="mobile-menu-item" id="mobileSignInBtn" onclick="window.location.href='portal/client/login.html'">
+          <button class="mobile-menu-item" id="mobileSignInBtn" onclick="window.location.href='portal/client/login'">
             <i class="fas fa-sign-in-alt"></i> Sign in
           </button>
-          <a class="mobile-menu-item" id="mobileDashboardBtn" href="portal/client/dashboard.html" style="display:none;">
+          <a class="mobile-menu-item" id="mobileDashboardBtn" href="portal/client/dashboard" style="display:none;">
             <i class="fas fa-th-large"></i> Dashboard
           </a>
           <button class="mobile-menu-item primary">
@@ -524,7 +524,7 @@
             <div class="vert-footer-col">
               <h4>Explore</h4>
               <ul>
-                <li><a href="service.html">Explore services</a></li>
+                <li><a href="service">Explore services</a></li>
                 <li><a href="#">Find freelancers</a></li>
                 <li><a href="#">Hire the agency</a></li>
                 <li><a href="#">How it works</a></li>
@@ -1015,7 +1015,7 @@
         const price = getStartingPrice(g);
         const cover = g.coverUrl || '';
         return `
-          <div class="gig-card-horizontal" onclick="window.location.href='gig.html?id=${g.id}'">
+          <div class="gig-card-horizontal" onclick="window.location.href='gig?id=${g.id}'">
             ${cover
               ? `<img src="${escapeAttr(cover)}" alt="${escapeAttr(g.title || '')}" />`
               : `<div style="width:200px;height:140px;display:flex;align-items:center;justify-content:center;color:var(--text-muted);background:#f3f2ef;flex-shrink:0;"><i class="fas fa-image" style="font-size:1.8rem"></i></div>`}
@@ -1102,7 +1102,7 @@
     // Contact — Redirects to Inbox
     // ==========================================
     function onContactSeller() {
-      window.location.href = `portal/client/inbox.html?to=${profile.uid}`;
+      window.location.href = `portal/client/inbox?to=${profile.uid}`;
     }
 
     // ==========================================
@@ -1111,8 +1111,8 @@
     window.handleHeaderSearch = function() {
       const query = document.getElementById('headerSearchInput').value.trim();
       window.location.href = query
-        ? `service.html?q=${encodeURIComponent(query)}`
-        : `service.html`;
+        ? `service?q=${encodeURIComponent(query)}`
+        : `service`;
     };
     document.getElementById('headerSearchInput').addEventListener('keypress', (e) => {
       if (e.key === 'Enter') window.handleHeaderSearch();
@@ -1235,20 +1235,20 @@
         if (pSnap.exists()) {
           const p = pSnap.data();
           const role = String(p.role || p.userType || p.accountType || p.type || '').toLowerCase();
-          if (['freelancer','seller','provider','talent'].includes(role)) return 'portal/freelancer/dashboard.html';
-          if (['client','buyer','customer','employer'].includes(role))  return 'portal/client/dashboard.html';
-          if (p.isFreelancer === true || p.isSeller === true) return 'portal/freelancer/dashboard.html';
-          if (p.isClient === true || p.isBuyer === true)       return 'portal/client/dashboard.html';
+          if (['freelancer','seller','provider','talent'].includes(role)) return 'portal/freelancer/dashboard';
+          if (['client','buyer','customer','employer'].includes(role))  return 'portal/client/dashboard';
+          if (p.isFreelancer === true || p.isSeller === true) return 'portal/freelancer/dashboard';
+          if (p.isClient === true || p.isBuyer === true)       return 'portal/client/dashboard';
         }
       } catch (e) { /* ignore */ }
 
       try {
         const gq = query(collection(db, 'gigs'), where('ownerUid', '==', uid), limit(1));
         const gs = await getDocs(gq);
-        if (!gs.empty) return 'portal/freelancer/dashboard.html';
+        if (!gs.empty) return 'portal/freelancer/dashboard';
       } catch (e) { /* ignore */ }
 
-      return 'portal/client/dashboard.html';
+      return 'portal/client/dashboard';
     }
 
     function updateHeaderAuth(user) {
@@ -1269,8 +1269,8 @@
           dash.href = href;
           if (mDash) mDash.href = href;
         }).catch(() => {
-          dash.href = 'portal/client/dashboard.html';
-          if (mDash) mDash.href = 'portal/client/dashboard.html';
+          dash.href = 'portal/client/dashboard';
+          if (mDash) mDash.href = 'portal/client/dashboard';
         });
         if (mSignIn) mSignIn.style.display = 'none';
         if (mDash)   mDash.style.display   = 'flex';

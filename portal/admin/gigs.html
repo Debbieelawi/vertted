@@ -117,18 +117,18 @@
         <div class="admin-badge"><i class="fas fa-shield-halved" style="margin-right:4px"></i> Admin</div>
       </div>
       <ul class="portal-nav">
-        <li><a href="dashboard.html"><i class="fas fa-th-large"></i> Dashboard</a></li>
+        <li><a href="dashboard"><i class="fas fa-th-large"></i> Dashboard</a></li>
         <li class="nav-section">People</li>
-        <li><a href="users.html"><i class="fas fa-users"></i> All users</a></li>
-        <li><a href="freelancers.html"><i class="fas fa-user-tie"></i> Freelancers</a></li>
-        <li><a href="clients.html"><i class="fas fa-user"></i> Clients</a></li>
+        <li><a href="users"><i class="fas fa-users"></i> All users</a></li>
+        <li><a href="freelancers"><i class="fas fa-user-tie"></i> Freelancers</a></li>
+        <li><a href="clients"><i class="fas fa-user"></i> Clients</a></li>
         <li class="nav-section">Marketplace</li>
-        <li><a href="gigs.html" class="active"><i class="fas fa-layer-group"></i> Gigs</a></li>
-        <li><a href="orders.html"><i class="fas fa-shopping-bag"></i> Orders</a></li>
-        <li><a href="reviews.html"><i class="fas fa-star"></i> Reviews</a></li>
+        <li><a href="gigs" class="active"><i class="fas fa-layer-group"></i> Gigs</a></li>
+        <li><a href="orders"><i class="fas fa-shopping-bag"></i> Orders</a></li>
+        <li><a href="reviews"><i class="fas fa-star"></i> Reviews</a></li>
         <li class="nav-section">System</li>
-        <li><a href="messages.html" class="active"><i class="fas fa-comment-dots"></i> Messages</a></li>
-        <li><a href="settings.html"><i class="fas fa-cog"></i> Settings</a></li>
+        <li><a href="messages" class="active"><i class="fas fa-comment-dots"></i> Messages</a></li>
+        <li><a href="settings"><i class="fas fa-cog"></i> Settings</a></li>
       </ul>
       <div class="portal-user">
         <img src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'><circle cx='20' cy='20' r='20' fill='%23e5e3df'/></svg>" id="portalUserAvatar" alt="Admin" />
@@ -147,7 +147,7 @@
           <p>Everything listed on Vertted — live, paused, and drafts.</p>
         </div>
         <div class="actions">
-          <a href="dashboard.html" class="btn-top ghost"><i class="fas fa-heart-pulse"></i> Health snapshot</a>
+          <a href="dashboard" class="btn-top ghost"><i class="fas fa-heart-pulse"></i> Health snapshot</a>
         </div>
       </div>
 
@@ -205,11 +205,11 @@
     let unsubGigs;
 
     onAuthStateChanged(auth, async (user) => {
-      if (!user) { window.location.href = 'login.html'; return; }
+      if (!user) { window.location.href = 'login'; return; }
       try {
         const snap = await getDoc(doc(db, 'admins', user.uid));
-        if (!snap.exists()) { await signOut(auth); window.location.href = 'login.html'; return; }
-      } catch { await signOut(auth); window.location.href = 'login.html'; return; }
+        if (!snap.exists()) { await signOut(auth); window.location.href = 'login'; return; }
+      } catch { await signOut(auth); window.location.href = 'login'; return; }
 
       $('portalUserName').textContent = user.displayName || 'Admin';
       $('portalUserAvatar').src = user.photoURL || initialsAvatar(user.displayName);
@@ -225,7 +225,7 @@
       $('loadingOverlay').classList.add('hidden');
     });
 
-    $('signOutBtn').addEventListener('click', async () => { await signOut(auth); window.location.href = 'login.html'; });
+    $('signOutBtn').addEventListener('click', async () => { await signOut(auth); window.location.href = 'login'; });
     $('mobileNavToggle').addEventListener('click', () => { $('portalSidebar').classList.toggle('open'); $('sidebarBackdrop').classList.toggle('show'); });
     $('sidebarBackdrop').addEventListener('click', () => { $('portalSidebar').classList.remove('open'); $('sidebarBackdrop').classList.remove('show'); });
 

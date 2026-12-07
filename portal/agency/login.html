@@ -80,7 +80,7 @@
     </button>
 
     <div class="login-footer">
-      Don't have an agency account? <a href="../../index.html">Contact support</a>
+      Don't have an agency account? <a href="../../index">Contact support</a>
     </div>
   </div>
 
@@ -138,7 +138,7 @@
         try {
           const problem = await agencyProblem(user);
           if (!problem) {
-            window.location.href = 'dashboard.html';
+            window.location.href = 'dashboard';
           } else {
             // Logged in, but not an agency. Sign them out.
             await auth.signOut();
@@ -168,7 +168,7 @@
           await auth.signOut();
           return showError(problem);
         }
-        window.location.href = 'dashboard.html';
+        window.location.href = 'dashboard';
       } catch (err) {
         console.error(err);
         if (err.code === 'auth/invalid-credential' || err.code === 'auth/wrong-password') {
@@ -191,7 +191,7 @@
           await auth.signOut();
           return showError(problem);
         }
-        window.location.href = 'dashboard.html';
+        window.location.href = 'dashboard';
       } catch (err) {
         console.error(err);
         showError(err.message);

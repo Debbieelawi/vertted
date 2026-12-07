@@ -1114,6 +1114,33 @@
       .freelancers-header { flex-direction: column; align-items: flex-start; gap: 16px; }
       .header-search-wrapper { display: none; }
     }
+    
+       @media (max-width: 900px) {
+      /* ... your existing mobile rules ... */
+      
+      /* ===== FIX: HEADER WRAPPING ON MOBILE ===== */
+      .header-inner {
+        flex-wrap: wrap;           /* allow the row to break into two lines */
+        gap: 12px;
+      }
+      
+      .header-actions {
+        gap: 10px;                 /* slightly smaller gap to fit better */
+        flex-wrap: wrap;           /* allow buttons to wrap if still too wide */
+      }
+      
+      /* Make the Dashboard + Hire buttons sit nicely on a second row */
+      .header-actions .btn-dashboard,
+      .header-actions .btn-primary-dark {
+        padding: 8px 14px;         /* smaller padding on mobile */
+        font-size: 0.82rem;        /* slightly smaller font */
+      }
+      
+      /* Make the Logo smaller on mobile to give buttons room */
+      .logo-img {
+        height: 44px;
+      }
+    }
 
     @media (max-width: 600px) {
       .container { padding: 0 20px; }
@@ -1842,9 +1869,9 @@
         <div class="container vert-footer-bottom-inner">
           <div class="vert-footer-copy">© <span id="footerYear">2025</span> Vertted. All rights reserved.</div>
           <ul class="vert-footer-legal">
-            <li><a href="privacy.html">Privacy</a></li>
-            <li><a href="terms.html">Terms</a></li>
-            <li><a href="cookies.html">Cookies</a></li>
+            <li><a href="privacy">Privacy</a></li>
+            <li><a href="terms">Terms</a></li>
+            <li><a href="cookies">Cookies</a></li>
           </ul>
         </div>
       </div>
@@ -2006,7 +2033,7 @@
             });
 
             if (existingThreadId) {
-                window.location.href = `portal/client/inbox.html?thread=${existingThreadId}`;
+                window.location.href = `portal/client/inbox?thread=${existingThreadId}`;
             } else {
                 const intro = "Hi Vertted Support, I need help with my project.";
                 const newRef = await addDoc(collection(db, 'threads'), {
@@ -2024,7 +2051,7 @@
                     text: intro,
                     createdAt: serverTimestamp()
                 });
-                window.location.href = `portal/client/inbox.html?thread=${newRef.id}`;
+                window.location.href = `portal/client/inbox?thread=${newRef.id}`;
             }
         } catch (err) {
             console.error('Support error:', err);
@@ -2150,7 +2177,7 @@
                   <div class="freelancer-tags">
                     ${tags.map(t => `<span>${t}</span>`).join('')}
                   </div>
-                  <button class="btn-contact" onclick="window.location.href='freelancer.html?uid=${s.uid}'">View Profile</button>
+                  <button class="btn-contact" onclick="window.location.href='freelancer?uid=${s.uid}'">View Profile</button>
                 </div>
               `;
             }).join('');
@@ -2347,7 +2374,7 @@
             </div>
           `;
           card.addEventListener('click', () => {
-            window.location.href = 'gig.html?id=' + encodeURIComponent(g.id);
+            window.location.href = 'gig?id=' + encodeURIComponent(g.id);
           });
           list.appendChild(card);
         });
