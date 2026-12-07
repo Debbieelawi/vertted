@@ -106,7 +106,7 @@
 
     .menu-toggle { display: none; font-size: 1.4rem; color: var(--primary); }
 
-    /* ===== MOBILE MENU (new) ===== */
+    /* ===== MOBILE MENU ===== */
     .mobile-menu {
       display: none;
       position: absolute;
@@ -922,7 +922,7 @@
     .vert-footer-body { padding: 50px 0 60px; }
     .vert-footer-grid { display: grid; grid-template-columns: 1.6fr 1fr 1fr 1.4fr; gap: 50px; }
     .vert-footer-brand .vert-footer-logo { display: inline-block; margin-bottom: 20px; }
-    .vert-footer-brand .vert-footer-logo img { height: 42px; width: auto; filter: brightness(0) invert(1); opacity: 0.95; }
+    .vert-footer-brand .vert-footer-logo img { height: 42px; width: 80px; filter: }
     .vert-footer-tagline {
       font-size: 0.9rem; line-height: 1.75; color: rgba(255, 255, 255, 0.6);
       margin-bottom: 24px; max-width: 320px;
@@ -1262,7 +1262,7 @@
             <i class="fas fa-th-large"></i> Dashboard
           </a>
           <button class="mobile-menu-item primary"
-  onclick="window.location.href='vertted/portal/agency/bio'">
+  onclick="window.location.href='portal/agency/bio'">
   <i class="fas fa-briefcase"></i> Hire The Agency
 </button>
         </div>
@@ -1287,7 +1287,7 @@
           <i class="fas fa-search"></i>
           <div class="search-input-container">
             <span class="typewriter-text" id="typewriter"></span>
-            <input type="text" id="mainSearch" placeholder=>
+            <input type="text" id="mainSearch" placeholder=" ">
           </div>
           <button type="button" onclick="redirectToService('mainSearch')">Search</button>
         </div>
@@ -1729,7 +1729,7 @@
         <i class="fas fa-search"></i>
         <div class="search-input-container">
           <span class="typewriter-text" id="typewriterBottom"></span>
-          <input type="text" id="bottomSearch" placeholder>
+          <input type="text" id="bottomSearch" placeholder=" ">
         </div>
         <button type="button" onclick="redirectToService('bottomSearch')">Explore Services</button>
       </div>
@@ -1747,9 +1747,10 @@
               <h3>Let’s build your <em>next great thing.</em></h3>
             </div>
             <div class="vert-footer-cta-actions">
-              <a href="portal/client/inbox" class="vert-footer-btn vert-footer-btn-solid">
+              <!-- UPDATED: Contact support now triggers the messaging function -->
+              <button onclick="contactSupport()" class="vert-footer-btn vert-footer-btn-solid">
                 <i class="fas fa-headset"></i> Contact support
-              </a>
+              </button>
               <a href="#" class="vert-footer-btn vert-footer-btn-ghost" onclick="document.getElementById('floatingChatBtn')?.click(); return false;">
                 <i class="fas fa-comment-dots"></i> Chat with AI
               </a>
@@ -1767,7 +1768,7 @@
           <div class="vert-footer-grid">
             <div class="vert-footer-brand">
               <a href="#" class="vert-footer-logo">
-                <img src="image/vertted-logo.jpeg" alt="Vertted">
+                <img src="image/logo.jpg" alt="Vertted">
               </a>
               <p class="vert-footer-tagline">
                 A curated freelance marketplace where verified talent and ambitious teams meet. Every profile is vetted. Every review is human-moderated.
@@ -1841,9 +1842,9 @@
         <div class="container vert-footer-bottom-inner">
           <div class="vert-footer-copy">© <span id="footerYear">2025</span> Vertted. All rights reserved.</div>
           <ul class="vert-footer-legal">
-            <li><a href="#">Privacy</a></li>
-            <li><a href="#">Terms</a></li>
-            <li><a href="#">Cookies</a></li>
+            <li><a href="privacy.html">Privacy</a></li>
+            <li><a href="terms.html">Terms</a></li>
+            <li><a href="cookies.html">Cookies</a></li>
           </ul>
         </div>
       </div>
@@ -1894,7 +1895,7 @@
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-app.js";
     import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-auth.js";
     import {
-      getFirestore, doc, getDoc,
+      getFirestore, doc, getDoc, addDoc, serverTimestamp,
       collection, query, where, getDocs, limit
     } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
 
@@ -1911,6 +1912,9 @@
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
     const db = getFirestore(app);
+
+    // ⚠️ REPLACE THIS WITH THE ACTUAL ADMIN UID FROM YOUR FIREBASE AUTHENTICATION CONSOLE ⚠️
+    const ADMIN_UID = '3ZGMMJxdFEcJYM6Pyw2GPZGs46O2'; 
 
     // Expose minimal API for the non-module script (chatbot)
     window.__vertFirebase = {
@@ -1973,9 +1977,202 @@
         if (mDash) mDash.style.display = 'none';
       }
     });
+
+    // ===== CONTACT SUPPORT LOGIC =====
+    window.contactSupport = async function() {
+        const user = auth.currentUser;
+        if (!user) {
+            window.location.href = 'portal/client/login';
+            return;
+        }
+        
+        const btn = event?.target?.closest('button');
+        const originalHtml = btn ? btn.innerHTML : '';
+        if (btn) {
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Connecting…';
+        }
+
+        try {
+            // Check existing thread with admin
+            const threadsQ = query(collection(db, 'threads'), where('participants', 'array-contains', user.uid));
+            const threadsSnap = await getDocs(threadsQ);
+            let existingThreadId = null;
+            threadsSnap.forEach(d => {
+                const data = d.data();
+                if (Array.isArray(data.participants) && data.participants.includes(ADMIN_UID) && data.participants.length === 2) {
+                    existingThreadId = d.id;
+                }
+            });
+
+            if (existingThreadId) {
+                window.location.href = `portal/client/inbox.html?thread=${existingThreadId}`;
+            } else {
+                const intro = "Hi Vertted Support, I need help with my project.";
+                const newRef = await addDoc(collection(db, 'threads'), {
+                    participants: [user.uid, ADMIN_UID],
+                    otherName: 'Vertted Support',
+                    otherAvatar: '',
+                    lastMessage: intro,
+                    lastMessageAt: serverTimestamp(),
+                    unreadBy: { [ADMIN_UID]: 1 },
+                    createdAt: serverTimestamp()
+                });
+                await addDoc(collection(db, 'threads', newRef.id, 'messages'), {
+                    senderUid: user.uid,
+                    type: 'text',
+                    text: intro,
+                    createdAt: serverTimestamp()
+                });
+                window.location.href = `portal/client/inbox.html?thread=${newRef.id}`;
+            }
+        } catch (err) {
+            console.error('Support error:', err);
+            alert('Could not connect to support. Please try again.');
+            if (btn) {
+                btn.disabled = false;
+                btn.innerHTML = originalHtml;
+            }
+        }
+    };
+
+    // ===== FETCH FREELANCERS (Moved inside module script to avoid race conditions) =====
+    async function initFreelancers() {
+      const grid = document.getElementById('freelancersGrid');
+      if (!grid) return;
+      
+      grid.innerHTML = Array.from({ length: 3 }).map(() => `
+        <div class="freelancer-card skeleton">
+          <div class="freelancer-card-header">
+            <div class="freelancer-avatar-wrap">
+              <div class="skeleton-line h-20"></div>
+            </div>
+            <div class="freelancer-info" style="flex:1;">
+              <div class="skeleton-line w-60"></div>
+              <div class="skeleton-line w-40"></div>
+            </div>
+          </div>
+          <div class="skeleton-line w-40"></div>
+          <div class="skeleton-line w-80"></div>
+          <div class="skeleton-line w-60"></div>
+        </div>
+      `).join('');
+
+      try {
+        const q = query(collection(db, 'gigs'), where('status', '==', 'live'), limit(30));
+        const snap = await getDocs(q);
+        const gigs = [];
+        snap.forEach(d => gigs.push({ id: d.id, ...d.data() }));
+        
+        const sellers = [];
+        const seen = new Set();
+        
+        for (const g of gigs) {
+          if (!g.ownerUid || seen.has(g.ownerUid)) continue;
+          seen.add(g.ownerUid);
+          
+          try {
+            const pSnap = await getDoc(doc(db, 'profiles', g.ownerUid));
+            if (pSnap.exists()) {
+              sellers.push({ ...pSnap.data(), uid: g.ownerUid, gigCategory: g.category });
+            } else {
+              sellers.push({ uid: g.ownerUid, displayName: 'Freelancer', gigCategory: g.category });
+            }
+          } catch(e) {}
+        }
+        
+        if (sellers.length === 0) {
+          grid.innerHTML = '<div style="grid-column: 1/-1; text-align:center; color:var(--text-muted);">No freelancers available yet.</div>';
+          return;
+        }
+
+        // Fetch actual reviews
+        const reviewCache = {};
+        const uids = sellers.map(s => s.uid);
+        const chunkSize = 10;
+        
+        for (let i = 0; i < uids.length; i += chunkSize) {
+            const chunk = uids.slice(i, i + chunkSize);
+            try {
+                const rq = query(
+                    collection(db, 'reviews'),
+                    where('freelancerUid', 'in', chunk),
+                    where('status', '==', 'approved')
+                );
+                const rSnap = await getDocs(rq);
+                rSnap.forEach(d => {
+                    const r = d.data();
+                    if (!reviewCache[r.freelancerUid]) reviewCache[r.freelancerUid] = { sum: 0, count: 0 };
+                    reviewCache[r.freelancerUid].sum += (Number(r.rating) || 0);
+                    reviewCache[r.freelancerUid].count++;
+                });
+            } catch(e) {
+                console.warn('Review fetch chunk failed', e);
+            }
+        }
+        
+        function renderRandom() {
+          grid.classList.add('rotating');
+          setTimeout(() => {
+            const shuffled = [...sellers].sort(() => 0.5 - Math.random());
+            const selected = shuffled.slice(0, 3);
+            
+            grid.innerHTML = selected.map(s => {
+              const name = s.displayName || s.fullName || 'Freelancer';
+              const headline = s.headline || s.title || 'Specialist';
+              const avatar = s.photoURL || s.avatar || `data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'><rect width='40' height='40' fill='%23f26b21'/><text x='50%' y='55%' font-family='Inter,sans-serif' font-size='18' fill='white' text-anchor='middle' dominant-baseline='middle'>${name.charAt(0).toUpperCase()}</text></svg>`;
+              
+              const revData = reviewCache[s.uid] || { sum: 0, count: 0 };
+              const avgRating = revData.count > 0 ? (revData.sum / revData.count).toFixed(1) : null;
+              const reviewCount = revData.count;
+
+              const ratingHTML = avgRating 
+                ? `<i class="fas fa-star star"></i> ${avgRating} <span>(${reviewCount} review${reviewCount === 1 ? '' : 's'})</span>`
+                : `<span class="no-reviews" style="color: var(--text-muted); font-style: italic; font-size: 0.85rem;">No reviews yet</span>`;
+
+              const tags = s.skills ? s.skills.slice(0,3) : (s.gigCategory ? [s.gigCategory] : ['Verified Talent']);
+              
+              return `
+                <div class="freelancer-card">
+                  <div class="freelancer-card-header">
+                    <div class="freelancer-avatar-wrap">
+                      <img class="freelancer-avatar" src="${avatar}" alt="${name}" />
+                      <span class="online-indicator"></span>
+                    </div>
+                    <div class="freelancer-info">
+                      <h3>${name} <i class="fas fa-check-circle verified-badge"></i></h3>
+                      <p>${headline}</p>
+                    </div>
+                  </div>
+                  <div class="freelancer-rating">
+                    ${ratingHTML}
+                  </div>
+                  <div class="freelancer-tags">
+                    ${tags.map(t => `<span>${t}</span>`).join('')}
+                  </div>
+                  <button class="btn-contact" onclick="window.location.href='freelancer.html?uid=${s.uid}'">View Profile</button>
+                </div>
+              `;
+            }).join('');
+            
+            grid.classList.remove('rotating');
+          }, 400);
+        }
+        
+        renderRandom();
+        setInterval(renderRandom, 6000);
+        
+      } catch (err) {
+        console.error('Error loading freelancers:', err);
+        grid.innerHTML = '<div style="grid-column: 1/-1; text-align:center; color:var(--text-muted);">Could not load freelancers.</div>';
+      }
+    }
+
+    // Start loading freelancers immediately after module loads
+    initFreelancers();
   </script>
 
-  <!-- ===== SCRIPTS (regular, unchanged except noted) ===== -->
+  <!-- ===== SCRIPTS ===== -->
   <script>
     // Helper used by all search buttons
     function redirectToService(inputId) {
@@ -1985,7 +2182,7 @@
     }
     window.redirectToService = redirectToService;
 
-    // Enter key for search (now includes headerSearchInput)
+    // Enter key for search (includes headerSearchInput)
     document.addEventListener('keypress', function(e) {
       if (e.key === 'Enter') {
         if (e.target.id === 'mainSearch') redirectToService('mainSearch');
@@ -2022,7 +2219,7 @@
       });
     })();
 
-    // ===== Chatbot (multi-step flow) =====
+    // ===== Chatbot =====
     (function () {
       const panel    = document.getElementById('chatbotPanel');
       const overlay  = document.getElementById('chatbotOverlay');
@@ -2150,7 +2347,7 @@
             </div>
           `;
           card.addEventListener('click', () => {
-            window.location.href = 'gig?id=' + encodeURIComponent(g.id);
+            window.location.href = 'gig.html?id=' + encodeURIComponent(g.id);
           });
           list.appendChild(card);
         });

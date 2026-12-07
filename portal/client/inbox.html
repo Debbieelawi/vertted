@@ -157,6 +157,21 @@
     .msg-time { font-size: .68rem; opacity: .65; margin-top: 4px; display: flex; align-items: center; gap: 4px; }
     .msg-row.mine .msg-time { justify-content: flex-end; }
 
+    /* Image message */
+    .msg-image-wrap {
+      padding: 0;
+      overflow: hidden;
+      background: transparent !important;
+      border: none !important;
+    }
+    .msg-image-wrap img {
+      max-width: 100%;
+      border-radius: 16px;
+      display: block;
+      box-shadow: var(--shadow-sm);
+      cursor: zoom-in;
+    }
+
     /* Offer card */
     .msg-bubble.offer-card,
     .msg-bubble.delivery-card { background: var(--white); border: 1px solid var(--border-color); padding: 0; overflow: hidden; max-width: 380px; }
@@ -218,6 +233,19 @@
       font-family: 'Inter', sans-serif; font-size: .92rem; line-height: 1.4;
       background: transparent; padding: 6px 0;
     }
+    
+    /* Image attach button */
+    .attach-btn {
+      width: 40px; height: 40px; border-radius: 50%;
+      background: #f3f2ef; color: var(--text-muted);
+      display: flex; align-items: center; justify-content: center;
+      transition: background .2s, color .2s;
+      flex-shrink: 0; font-size: 1.1rem;
+    }
+    .attach-btn:hover { background: #e5e3df; color: var(--primary); }
+    .attach-btn.uploading { animation: pulse 1.5s infinite; color: var(--accent); }
+    @keyframes pulse { 0% { opacity: 1; } 50% { opacity: .5; } 100% { opacity: 1; } }
+
     .send-btn {
       width: 40px; height: 40px; border-radius: 50%;
       background: var(--accent); color: #fff;
@@ -356,7 +384,6 @@
   <div class="portal-shell">
     <aside class="portal-sidebar" id="portalSidebar">
       <div class="portal-brand">
-        <!-- FIXED IMAGE PATH -->
         <a href="../../index.html"><img src="../../image/vertted-logo.jpeg" alt="Vertted" /></a>
       </div>
       <ul class="portal-nav">
@@ -429,6 +456,9 @@
                 <button class="composer-action" id="sendDeliveryBtn" style="display:none;"><i class="fas fa-box-open"></i> Send delivery</button>
               </div>
               <div class="composer-row">
+                <input type="file" id="imageInput" accept="image/*" style="display:none;" />
+                <button class="attach-btn" id="attachBtn" title="Send an image"><i class="fas fa-image"></i></button>
+
                 <div class="composer-input-wrap">
                   <textarea id="composerInput" rows="1" placeholder="Type your message…"></textarea>
                 </div>
@@ -465,6 +495,19 @@
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
     const db = getFirestore(app);
+    
+    // Admin / Vertted Support account
+    const ADMIN_UID = '3ZGMMJxdFEcJYM6Pyw2GPZGs46O2';
+    const ADMIN_NAME = 'Vertted Support';
+    const ADMIN_AVATAR = '../../image/vertted-logo.jpeg';
+
+    // ==========================================
+    // ⚠️ CLOUDINARY CONFIGURATION ⚠️
+    // Replace these with your actual Cloudinary details
+    // ==========================================
+    const CLOUDINARY_CLOUD_NAME = 'zignbidz';
+    const CLOUDINARY_UPLOAD_PRESET = 'Verrted';
+    // ==========================================
 
     let currentUser = null;
     let threads = [];
@@ -493,6 +536,27 @@
     function escapeHTML(s) {
       return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
     }
+    
+    // FIX 1: Add linkifyText function
+    function linkifyText(text) {
+      const linkRegex = /\[([^\]]+)\]\(((?:https?:\/\/|www\.)[^\s)]+)\)|((?:https?:\/\/|www\.)[^\s<]+)/gi;
+      return String(text ?? '').replace(linkRegex, (match, label, markdownUrl, plainUrl) => {
+        let url = markdownUrl || plainUrl;
+        let trailing = '';
+        
+        // Strip trailing punctuation from the URL
+        while (/[.,!?;:)]+$/.test(url)) {
+          trailing = url.slice(-1) + trailing;
+          url = url.slice(0, -1);
+        }
+        
+        const href = url.startsWith('www.') ? `https://${url}` : url;
+        const displayText = label || url;
+        
+        return `<a href='${escapeHTML(href)}' target='_blank' rel='noopener noreferrer' style='color:inherit;text-decoration:underline;word-break:break-word;'>${escapeHTML(displayText)}</a>${trailing}`;
+      });
+    }
+
     function formatTime(ts) {
       if (!ts) return '';
       const d = ts.toDate ? ts.toDate() : new Date(ts);
@@ -528,18 +592,15 @@
 
       loadThreads();
 
-      // Deep-link handling
       const urlParams = new URLSearchParams(window.location.search);
       const wanted = urlParams.get('thread');
-      const action = urlParams.get('action');   // 'accept' | 'decline'
+      const action = urlParams.get('action');
       if (wanted) {
         const tryOpen = setInterval(() => {
           if (threads.find(t => t.id === wanted)) {
             clearInterval(tryOpen);
             selectThread(wanted).then(() => {
-              if (action) {
-                setTimeout(() => triggerDeepLinkAction(action), 800);
-              }
+              if (action) setTimeout(() => triggerDeepLinkAction(action), 800);
             });
           }
         }, 200);
@@ -570,7 +631,7 @@
     });
 
     // ==========================================
-    // Load threads (FIXED NAME/AVATAR LOGIC)
+    // Load threads
     // ==========================================
     function loadThreads() {
       if (unsubThreads) unsubThreads();
@@ -583,27 +644,38 @@
         let tempThreads = [];
         let totalUnread = 0;
         
-        // Use Promise.all to fetch missing profiles if names are missing
         const promises = snap.docs.map(async (d) => {
           const data = d.data();
           const otherUid = (data.participants || []).find(uid => uid !== currentUser.uid);
-          
-          let otherName = data.otherName || data.clientName || data.freelancerName;
-          let otherAvatar = data.otherAvatar || data.clientAvatar || data.freelancerAvatar;
 
-          // If the thread document didn't save the names correctly, fetch from profile
-          if (!otherName || otherName === 'Freelancer' || otherName === 'Client') {
-            try {
-              const pSnap = await getDoc(doc(db, 'profiles', otherUid));
-              if (pSnap.exists()) {
-                const pData = pSnap.data();
-                otherName = pData.displayName || pData.fullName || 'User';
-                otherAvatar = pData.photoURL;
+          let otherName;
+          let otherAvatar;
+
+          // ─── Vertted Support / Admin ───────────────────────────────
+          // If the counterpart is the admin account, use the branded
+          // support identity. Never fall back to their profile.
+          if (otherUid === ADMIN_UID) {
+            otherName = ADMIN_NAME;
+            otherAvatar = ADMIN_AVATAR;
+          } else {
+            // ─── Regular user ────────────────────────────────────────
+            otherName = data.otherName || data.clientName || data.freelancerName;
+            otherAvatar = data.otherAvatar || data.clientAvatar || data.freelancerAvatar;
+
+            if (!otherName || otherName === 'Freelancer' || otherName === 'Client') {
+              try {
+                const pSnap = await getDoc(doc(db, 'profiles', otherUid));
+                if (pSnap.exists()) {
+                  const pData = pSnap.data();
+                  otherName = pData.displayName || pData.fullName || 'User';
+                  otherAvatar = pData.photoURL;
+                }
+              } catch (e) {
+                console.error("Could not fetch profile for", otherUid, e);
               }
-            } catch (e) { console.error("Could not fetch profile for", otherUid, e); }
+            }
           }
 
-          // Fallback if still missing
           otherName = otherName || 'Freelancer';
           totalUnread += (data.unreadBy?.[currentUser.uid] || 0);
 
@@ -681,7 +753,7 @@
     // Select thread
     // ==========================================
     async function selectThread(threadId) {
-      if (!threadId) return; // Guard against null
+      if (!threadId) return;
       if (activeThreadId === threadId) return;
       activeThreadId = threadId;
 
@@ -716,7 +788,7 @@
     // Messages
     // ==========================================
     function loadMessages(threadId) {
-      if (!threadId) return; // Guard against null
+      if (!threadId) return;
       if (unsubMessages) unsubMessages();
       const msgsRef = collection(db, 'threads', threadId, 'messages');
       const q = query(msgsRef, orderBy('createdAt', 'asc'), limit(300));
@@ -755,11 +827,10 @@
       wrap.scrollTop = wrap.scrollHeight;
     }
 
-        function renderMessage(m, thread) {
+    function renderMessage(m, thread) {
       const mine = m.senderUid === currentUser.uid;
       const sideClass = mine ? 'mine' : 'theirs';
 
-      // If it's explicitly a system message, show it as a system message
       if (m.type === 'system') {
         return `<div class="system-msg">${escapeHTML(m.text || m.message || '')}</div>`;
       }
@@ -768,16 +839,27 @@
         ? (currentUser.photoURL || initialsAvatar(currentUser.displayName))
         : (thread.otherAvatar || initialsAvatar(thread.otherName));
 
-      // ✅ THE FIX: If it has text (or is a standard text msg), render the bubble.
-      // We check m.text AND m.message so it works no matter which field name is used.
       const messageText = m.text || m.message || '';
-      
+
+      // FIX 2: Check for image type
+      if (m.type === 'image' && m.imageUrl) {
+        return `
+          <div class="msg-row ${sideClass}">
+            <img class="msg-avatar" src="${avatarUrl}" alt="" />
+            <div class="msg-bubble msg-image-wrap">
+              <img src="${m.imageUrl}" alt="Shared image" onclick="window.open('${m.imageUrl}', '_blank')" />
+              <div class="msg-time">${formatTime(m.createdAt || m.sentAt)}</div>
+            </div>
+          </div>
+        `;
+      }
+
       if (m.type === 'text' || (!m.type && messageText)) {
         return `
           <div class="msg-row ${sideClass}">
             <img class="msg-avatar" src="${avatarUrl}" alt="" />
             <div class="msg-bubble">
-              ${escapeHTML(messageText).replace(/\n/g, '<br>')}
+              ${linkifyText(messageText).replace(/\n/g, '<br>')}
               <div class="msg-time">${formatTime(m.createdAt || m.sentAt)}</div>
             </div>
           </div>
@@ -787,7 +869,7 @@
       if (m.type === 'offer') return renderOfferCard(m, mine, avatarUrl);
       if (m.type === 'delivery') return renderDeliveryCard(m, mine, avatarUrl);
       
-      return ''; // Ignore unknown types
+      return '';
     }
 
     function renderOfferCard(m, mine, avatarUrl) {
@@ -899,7 +981,7 @@
     }
 
     async function handleOfferAction(msgId, action, btn) {
-      if (!activeThreadId) return; // Guard
+      if (!activeThreadId) return;
       btn.disabled = true;
       try {
         const ref = doc(db, 'threads', activeThreadId, 'messages', msgId);
@@ -966,7 +1048,7 @@
     }
 
     async function handleDeliveryAction(msgId, action, btn) {
-      if (!activeThreadId) return; // Guard
+      if (!activeThreadId) return;
       btn.disabled = true;
       try {
         const ref = doc(db, 'threads', activeThreadId, 'messages', msgId);
@@ -1037,6 +1119,72 @@
         toast('Could not send message', 'error');
       } finally {
         sendBtn.disabled = !composer.value.trim();
+      }
+    });
+
+    // ==========================================
+    // Image Upload (Cloudinary)
+    // ==========================================
+    const attachBtn = $('attachBtn');
+    const imageInput = $('imageInput');
+
+    attachBtn.addEventListener('click', () => {
+      if (!activeThreadId) return toast('Select a conversation first', 'error');
+      imageInput.click();
+    });
+
+    imageInput.addEventListener('change', async (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      
+      if (!file.type.startsWith('image/')) {
+        return toast('Please select an image file.', 'error');
+      }
+      if (file.size > 5 * 1024 * 1024) {
+        return toast('Image must be under 5MB.', 'error');
+      }
+
+      // Reset input so the same file can be selected again
+      imageInput.value = '';
+
+      attachBtn.disabled = true;
+      attachBtn.classList.add('uploading');
+      attachBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
+
+      try {
+        // 1. Upload to Cloudinary
+        const formData = new FormData();
+        formData.append('file', file);
+        formData.append('upload_preset', CLOUDINARY_UPLOAD_PRESET);
+
+        const res = await fetch(`https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/image/upload`, {
+          method: 'POST',
+          body: formData
+        });
+        
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error?.message || 'Upload failed');
+
+        const imageUrl = data.secure_url;
+
+        // 2. Send message to Firestore
+        await addDoc(collection(db, 'threads', activeThreadId, 'messages'), {
+          senderUid: currentUser.uid,
+          type: 'image',
+          imageUrl,
+          createdAt: serverTimestamp()
+        });
+
+        await touchThread('📷 Photo');
+        toast('Image sent', 'success');
+
+      } catch (err) {
+        console.error('Cloudinary upload failed:', err);
+        toast(err.message || 'Could not upload image', 'error');
+      } finally {
+        attachBtn.disabled = false;
+        attachBtn.classList.remove('uploading');
+        attachBtn.innerHTML = '<i class="fas fa-image"></i>';
       }
     });
 

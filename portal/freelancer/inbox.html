@@ -289,6 +289,32 @@
     }
     .msg-row.mine .msg-time { justify-content: flex-end; }
 
+    /* Image message */
+    .msg-image-wrap {
+      padding: 0;
+      overflow: hidden;
+      background: transparent !important;
+      border: none !important;
+    }
+    .msg-image-wrap img {
+      max-width: 100%;
+      border-radius: 16px;
+      display: block;
+      box-shadow: var(--shadow-sm);
+      cursor: zoom-in;
+    }
+    .msg-image-wrap .msg-time {
+      background: rgba(0,0,0,0.5);
+      color: #fff;
+      padding: 2px 8px;
+      border-radius: 10px;
+      display: inline-flex;
+      margin-top: -20px;
+      margin-left: 8px;
+      position: relative;
+      z-index: 2;
+    }
+
     /* Offer card */
     .msg-bubble.offer-card,
     .msg-bubble.delivery-card {
@@ -471,6 +497,19 @@
       background: transparent;
       padding: 6px 0;
     }
+    
+    /* Image attach button */
+    .attach-btn {
+      width: 40px; height: 40px; border-radius: 50%;
+      background: #f3f2ef; color: var(--text-muted);
+      display: flex; align-items: center; justify-content: center;
+      transition: background .2s, color .2s;
+      flex-shrink: 0; font-size: 1.1rem;
+    }
+    .attach-btn:hover { background: #e5e3df; color: var(--primary); }
+    .attach-btn.uploading { animation: pulse 1.5s infinite; color: var(--accent); }
+    @keyframes pulse { 0% { opacity: 1; } 50% { opacity: .5; } 100% { opacity: 1; } }
+
     .send-btn {
       width: 40px; height: 40px;
       border-radius: 50%;
@@ -689,9 +728,6 @@
       }
       .portal-main { padding: 80px 12px 12px; height: 100vh; }
       .inbox-grid { grid-template-columns: 1fr; }
-      /* Mobile default = conversation LIST visible, chat hidden.
-         When a conversation is opened, JS adds .chat-open to .inbox-grid
-         which swaps them. No initial classes needed on the panes. */
       .conversation-pane { display: none; }
       .inbox-grid.chat-open .threads-pane { display: none; }
       .inbox-grid.chat-open .conversation-pane { display: flex; }
@@ -750,7 +786,6 @@
 
       <div class="inbox-grid">
 
-        <!-- Threads list -->
         <aside class="threads-pane" id="threadsPane">
           <div class="threads-search">
             <div class="threads-search-wrap">
@@ -766,7 +801,6 @@
           </ul>
         </aside>
 
-        <!-- Conversation -->
         <section class="conversation-pane" id="conversationPane">
           <div class="conversation-placeholder" id="conversationPlaceholder">
             <i class="fas fa-comment-dots"></i>
@@ -806,6 +840,10 @@
                 </button>
               </div>
               <div class="composer-row">
+                <!-- Added image input & button -->
+                <input type="file" id="imageInput" accept="image/*" style="display:none;" />
+                <button class="attach-btn" id="attachBtn" title="Send an image"><i class="fas fa-image"></i></button>
+                
                 <div class="composer-input-wrap">
                   <textarea id="composerInput" rows="1" placeholder="Type your message…"></textarea>
                 </div>
@@ -922,6 +960,13 @@
     const auth = getAuth(app);
     const db = getFirestore(app);
     const storage = getStorage(app);
+
+    // ==========================================
+    // ⚠️ CLOUDINARY CONFIGURATION ⚠️
+    // ==========================================
+    const CLOUDINARY_CLOUD_NAME = 'YOUR_CLOUD_NAME';
+    const CLOUDINARY_UPLOAD_PRESET = 'YOUR_UNSIGNED_UPLOAD_PRESET';
+    // ==========================================
 
     // ==========================================
     // State
@@ -1042,12 +1087,7 @@
     });
 
     // ==========================================
-    // Load threads — resolve the counterpart name from their PROFILE.
-    //
-    // Avatars are intentionally NOT used. The thread list and message
-    // rows render initials only, so we never touch photoURL/avatarUrl.
-    // The thread doc is shared by both sides, so cached names are
-    // side-ambiguous; we always look up profiles/{otherUid}.displayName.
+    // Load threads
     // ==========================================
     function loadThreads() {
       if (unsubThreads) unsubThreads();
@@ -1063,7 +1103,6 @@
           const data = d.data();
           const otherUid = (data.participants || []).find(uid => uid !== currentUser.uid);
 
-          // Resolve the counterpart NAME from their profile.
           let otherName = null;
 
           if (otherUid) {
@@ -1078,11 +1117,9 @@
             }
           }
 
-          // Last-resort fallback (only if the profile lookup failed).
-          // Prefer a side-specific cached name over a viewer-relative one.
           if (!otherName) {
             otherName =
-              data.clientName ||   // for the freelancer, the counterpart is the client
+              data.clientName ||   
               data.otherName ||
               'Client';
           }
@@ -1162,11 +1199,10 @@
     // Select thread
     // ==========================================
     async function selectThread(threadId) {
-      if (!threadId) return; // Guard
+      if (!threadId) return;
       if (activeThreadId === threadId) return;
       activeThreadId = threadId;
 
-      // Mobile: switch from the list view to the chat view
       if (window.innerWidth <= 900) {
         document.querySelector('.inbox-grid').classList.add('chat-open');
       }
@@ -1197,7 +1233,7 @@
     // Load messages
     // ==========================================
     function loadMessages(threadId) {
-      if (!threadId) return; // Guard
+      if (!threadId) return;
       if (unsubMessages) unsubMessages();
       const msgsRef = collection(db, 'threads', threadId, 'messages');
       const q = query(msgsRef, orderBy('createdAt', 'asc'), limit(300));
@@ -1236,7 +1272,6 @@
       wrap.scrollTop = wrap.scrollHeight;
     }
 
-    // ✅ FIXED: Render text messages even if the 'type' field is missing
     function renderMessage(m, thread) {
       const mine = m.senderUid === currentUser.uid;
       const sideClass = mine ? 'mine' : 'theirs';
@@ -1245,14 +1280,25 @@
         return `<div class="system-msg">${escapeHTML(m.text || m.message || '')}</div>`;
       }
 
-      // Initials only — no profile images.
       const avatarInitial = mine
         ? initialOf(currentUser.displayName)
         : initialOf(thread.otherName);
 
       const messageText = m.text || m.message || '';
 
-      // If it's a text message (or has text but no specific type), render it
+      // ✅ FIX: Render Image Messages
+      if (m.type === 'image' && m.imageUrl) {
+        return `
+          <div class="msg-row ${sideClass}">
+            <div class="msg-avatar">${escapeHTML(avatarInitial)}</div>
+            <div class="msg-bubble msg-image-wrap">
+              <img src="${m.imageUrl}" alt="Shared image" onclick="window.open('${m.imageUrl}', '_blank')" />
+              <div class="msg-time">${formatTime(m.createdAt || m.sentAt)}</div>
+            </div>
+          </div>
+        `;
+      }
+
       if (m.type === 'text' || (!m.type && messageText)) {
         return `
           <div class="msg-row ${sideClass}">
@@ -1265,8 +1311,6 @@
         `;
       }
 
-
-      
       if (m.type === 'offer') return renderOfferCard(m, mine, avatarInitial);
       if (m.type === 'delivery') return renderDeliveryCard(m, mine, avatarInitial);
       return '';
@@ -1381,7 +1425,7 @@
     }
 
     async function handleOfferAction(msgId, action, btn) {
-      if (!activeThreadId) return; // Guard
+      if (!activeThreadId) return;
       btn.disabled = true;
       try {
         const ref = doc(db, 'threads', activeThreadId, 'messages', msgId);
@@ -1396,17 +1440,13 @@
           ...(action === 'accept' ? { 'offer.acceptedAt': serverTimestamp() } : {})
         });
 
-        // Update thread snapshot so the dashboard reflects the new status
         const threadUpdate = { lastOfferStatus: newStatus };
 
-        // On accept, ALSO create the order. The offer sender is the freelancer;
-        // the acceptor is the client. Work out both sides explicitly.
         if (action === 'accept') {
           const thread = threads.find(t => t.id === activeThreadId);
           const freelancerUid = data.senderUid === currentUser.uid ? currentUser.uid : data.senderUid;
           const clientUid = data.senderUid === currentUser.uid ? thread.otherUid : data.senderUid;
 
-          // Side-specific cached names — NEVER a viewer-relative "otherName".
           const freelancerName = (freelancerUid === currentUser.uid)
             ? (currentUser.displayName || (currentUser.email || '').split('@')[0] || 'Freelancer')
             : (thread?.otherName || 'Freelancer');
@@ -1435,7 +1475,6 @@
 
           threadUpdate.lastOrderId = orderRef.id;
 
-          // Notify in the thread
           await addDoc(collection(db, 'threads', activeThreadId, 'messages'), {
             senderUid: currentUser.uid,
             type: 'system',
@@ -1457,7 +1496,7 @@
     }
 
     async function handleDeliveryAction(msgId, action, btn) {
-      if (!activeThreadId) return; // Guard
+      if (!activeThreadId) return;
       btn.disabled = true;
       try {
         const ref = doc(db, 'threads', activeThreadId, 'messages', msgId);
@@ -1528,6 +1567,69 @@
         toast('Could not send message', 'error');
       } finally {
         sendBtn.disabled = !composer.value.trim();
+      }
+    });
+
+    // ==========================================
+    // Image Upload (Cloudinary)
+    // ==========================================
+    const attachBtn = $('attachBtn');
+    const imageInput = $('imageInput');
+
+    attachBtn.addEventListener('click', () => {
+      if (!activeThreadId) return toast('Select a conversation first', 'error');
+      imageInput.click();
+    });
+
+    imageInput.addEventListener('change', async (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      
+      if (!file.type.startsWith('image/')) {
+        return toast('Please select an image file.', 'error');
+      }
+      if (file.size > 5 * 1024 * 1024) {
+        return toast('Image must be under 5MB.', 'error');
+      }
+
+      imageInput.value = '';
+
+      attachBtn.disabled = true;
+      attachBtn.classList.add('uploading');
+      attachBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
+
+      try {
+        const formData = new FormData();
+        formData.append('file', file);
+        formData.append('upload_preset', CLOUDINARY_UPLOAD_PRESET);
+
+        const res = await fetch(`https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/image/upload`, {
+          method: 'POST',
+          body: formData
+        });
+        
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error?.message || 'Upload failed');
+
+        const imageUrl = data.secure_url;
+
+        await addDoc(collection(db, 'threads', activeThreadId, 'messages'), {
+          senderUid: currentUser.uid,
+          type: 'image',
+          imageUrl,
+          createdAt: serverTimestamp()
+        });
+
+        await touchThread('📷 Photo');
+        toast('Image sent', 'success');
+
+      } catch (err) {
+        console.error('Cloudinary upload failed:', err);
+        toast(err.message || 'Could not upload image', 'error');
+      } finally {
+        attachBtn.disabled = false;
+        attachBtn.classList.remove('uploading');
+        attachBtn.innerHTML = '<i class="fas fa-image"></i>';
       }
     });
 
@@ -1604,8 +1706,6 @@
           createdAt: serverTimestamp()
         });
 
-        // Snapshot the offer on the thread AND write side-specific cached
-        // names so neither side ever has to rely on a viewer-relative "otherName".
         await updateDoc(doc(db, 'threads', activeThreadId), {
           lastMessage: `Offer: ${title} — $${amount}`,
           lastMessageAt: serverTimestamp(),
@@ -1634,7 +1734,7 @@
     // ==========================================
     // Delivery modal
     // ==========================================
-    let deliveryFiles = [];   // [{file, name, size}]
+    let deliveryFiles = [];
 
     $('sendDeliveryBtn').addEventListener('click', () => {
       if (!activeThreadId) return toast('Select a conversation first', 'error');
@@ -1708,7 +1808,6 @@
       btn.innerHTML = `<span class="spinner" style="display:inline-block;width:14px;height:14px;border:2px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite;margin-right:6px"></span>Sending…`;
 
       try {
-        // Upload files first
         const uploaded = [];
         if (deliveryFiles.length > 0) {
           $('uploadProgress').classList.add('show');
@@ -1736,7 +1835,6 @@
           $('uploadProgress').classList.remove('show');
         }
 
-        // Post delivery message
         await addDoc(collection(db, 'threads', activeThreadId, 'messages'), {
           senderUid: currentUser.uid,
           type: 'delivery',
@@ -1766,7 +1864,6 @@
     // Misc UI
     // ==========================================
     $('convBackBtn').addEventListener('click', () => {
-      // Mobile: go back from the chat view to the list view
       document.querySelector('.inbox-grid').classList.remove('chat-open');
       activeThreadId = null;
     });

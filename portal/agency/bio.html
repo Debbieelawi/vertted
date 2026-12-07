@@ -14,7 +14,7 @@
   <style>
     /* ===== RESET & BASE ===== */
     * { margin: 0; padding: 0; box-sizing: border-box; }
-    body { font-family: 'Inter', sans-serif; background-color: #fafaf9; color: #1a1a24; line-height: 1.5; overflow-x: hidden; }
+    body { font-family: 'Inter', sans-serif; background-color: #fafaf9; color: #1a1a24; line-height: 1.5; overflow-x: hidden; scroll-behavior: smooth; }
     a { text-decoration: none; color: inherit; }
     button { font-family: 'Inter', sans-serif; cursor: pointer; border: none; background: none; }
     .container { max-width: 1280px; margin: 0 auto; padding: 0 24px; }
@@ -297,8 +297,8 @@
   <!-- ===== HEADER ===== -->
   <header class="site-header">
     <div class="container header-inner">
-      <a href="index.html" class="logo-container">
-        <img src="image/vertted-logo.jpeg" alt="Vertted Logo" class="logo-img" />
+      <a href="../../index.html" class="logo-container">
+        <img src="../../image/vertted-logo.jpeg" alt="Vertted Logo" class="logo-img" />
       </a>
       <div class="header-search-wrapper">
         <input type="text" id="headerSearchInput" placeholder="Search for services..." />
@@ -307,11 +307,16 @@
         </button>
       </div>
       <div class="header-actions">
+<<<<<<< HEAD
         <button class="btn-signin" id="signInBtn" onclick="window.location.href='portal/client/login.html'">Sign in</button>
         <a href="../portal/client/dashboard.html" class="btn-dashboard" id="dashboardBtn" style="display:none;">
+=======
+        <button class="btn-signin" id="signInBtn" onclick="window.location.href='../../portal/client/login.html'">Sign in</button>
+        <a href="../../portal/client/dashboard.html" class="btn-dashboard" id="dashboardBtn" style="display:none;">
+>>>>>>> c7c686db5e1efee5126b4f66348ad52b5179e9af
           <i class="fas fa-th-large"></i> Dashboard
         </a>
-        <button class="btn-primary-dark">Hire The Agency</button>
+        <button class="btn-primary-dark" onclick="document.getElementById('contactBtn').click()">Hire The Agency</button>
         <button class="menu-toggle" id="menuToggle" aria-label="Toggle menu"><i class="fas fa-bars"></i></button>
       </div>
     </div>
@@ -319,13 +324,17 @@
     <div class="mobile-menu" id="mobileMenu">
       <div class="container">
         <div class="mobile-menu-inner">
-          <button class="mobile-menu-item" id="mobileSignInBtn" onclick="window.location.href='portal/client/login.html'">
+          <button class="mobile-menu-item" id="mobileSignInBtn" onclick="window.location.href='../../portal/client/login.html'">
             <i class="fas fa-sign-in-alt"></i> Sign in
           </button>
+<<<<<<< HEAD
           <a class="mobile-menu-item" id="mobileDashboardBtn" href="../portal/client/dashboard.html" style="display:none;">
+=======
+          <a class="mobile-menu-item" id="mobileDashboardBtn" href="../../portal/client/dashboard.html" style="display:none;">
+>>>>>>> c7c686db5e1efee5126b4f66348ad52b5179e9af
             <i class="fas fa-th-large"></i> Dashboard
           </a>
-          <button class="mobile-menu-item primary">
+          <button class="mobile-menu-item primary" onclick="document.getElementById('contactBtn').click()">
             <i class="fas fa-briefcase"></i> Hire The Agency
           </button>
         </div>
@@ -356,6 +365,7 @@
 
     <!-- PROFILE HEADER -->
     <section class="profile-header-section">
+      
       <div class="container">
         <div class="profile-header-grid">
           <div class="profile-info-col">
@@ -477,7 +487,7 @@
           <div class="vert-footer-grid">
             <div class="vert-footer-brand">
               <a href="index.html" class="vert-footer-logo">
-                <img src="image/vertted-logo.jpeg" alt="Vertted">
+                <img src="../../image/vertted-logo.jpeg" alt="Vertted">
               </a>
               <p class="vert-footer-tagline">
                 A curated freelance marketplace where verified talent and ambitious teams meet. Every profile is vetted. Every review is human-moderated.
@@ -499,7 +509,7 @@
             <div class="vert-footer-col">
               <h4>Explore</h4>
               <ul>
-                <li><a href="service.html">Explore services</a></li>
+                <li><a href="service">Explore services</a></li>
                 <li><a href="#">Find freelancers</a></li>
                 <li><a href="#">Hire the agency</a></li>
                 <li><a href="#">How it works</a></li>
@@ -578,11 +588,10 @@
     const auth = getAuth(app);
     const db = getFirestore(app);
 
-    const AGENCY_UID = 'QVLi8p5et6bjuwO0hTGbsO5wJaA3';
+    const AGENCY_UID = 'vuLmjHIQevXdvqnxgP42oBwkJ8c2';
 
     const $ = (id) => document.getElementById(id);
 
-    const agencyUid = AGENCY_UID;
     let agency = null;
     let gigs = [];
     let reviews = [];
@@ -661,25 +670,23 @@
     // ==========================================
     (async function init() {
       try {
-        // 1. Load agency doc
-        const aSnap = await getDoc(doc(db, 'agencies', agencyUid));
+        const aSnap = await getDoc(doc(db, 'agencies', AGENCY_UID));
         if (!aSnap.exists()) {
           return showError('Agency not found', 'The link may be wrong, or the agency removed their profile.');
         }
         agency = aSnap.data();
-        agency.uid = agencyUid;
+        agency.uid = AGENCY_UID;
 
-        // 2. Load gigs + reviews in parallel
         const [gSnap, rSnap] = await Promise.all([
           getDocs(query(
             collection(db, 'gigs'),
-            where('ownerUid', '==', agencyUid),
+            where('ownerUid', '==', AGENCY_UID),
             where('status', '==', 'live'),
             limit(20)
           )),
           getDocs(query(
             collection(db, 'reviews'),
-            where('freelancerUid', '==', agencyUid),
+            where('freelancerUid', '==', AGENCY_UID),
             where('status', '==', 'approved'),
             limit(50)
           ))
@@ -717,7 +724,14 @@
       const socials = [
         { url: agency.website, icon: 'fas fa-globe', label: 'Website' },
         { url: agency.linkedin, icon: 'fab fa-linkedin-in', label: 'LinkedIn' },
-        { url: agency.twitter, icon: 'fab fa-twitter', label: 'Twitter' }
+        { url: agency.twitter, icon: 'fab fa-twitter', label: 'Twitter' },
+        { url: agency.instagram, icon: 'fab fa-instagram', label: 'Instagram' },
+        { url: agency.facebook, icon: 'fab fa-facebook-f', label: 'Facebook' },
+        { url: agency.dribbble, icon: 'fab fa-dribbble', label: 'Dribbble' },
+        { url: agency.behance, icon: 'fab fa-behance', label: 'Behance' },
+        { url: agency.github, icon: 'fab fa-github', label: 'GitHub' },
+        { url: agency.youtube, icon: 'fab fa-youtube', label: 'YouTube' },
+        { url: agency.tiktok, icon: 'fab fa-tiktok', label: 'TikTok' }
       ].filter(s => s.url);
 
       $('agencySocials').innerHTML = socials.map(s => `
@@ -738,12 +752,10 @@
       const firstName = name.split(' ')[0];
       $('contactCardTitle').textContent = `Work with ${firstName}`;
 
-      // Contact email meta
       if (agency.contactEmail) {
         $('contactEmailMeta').innerHTML = `<i class="fas fa-envelope"></i> ${escapeHTML(agency.contactEmail)}`;
       }
 
-      // Contact button
       $('contactBtn').addEventListener('click', onContactAgency);
 
       // Bio
@@ -755,13 +767,8 @@
         $('aboutSection').style.display = 'none';
       }
 
-      // Details
       renderDetails();
-
-      // Services
       renderServices();
-
-      // Reviews
       renderReviews();
     }
 
@@ -795,11 +802,11 @@
           val: `<a href="${escapeAttr(agency.website)}" target="_blank" rel="noopener">${escapeHTML(agency.website.replace(/^https?:\/\//, ''))}</a>`
         });
       }
-      if (agency.linkedin) {
-        items.push({
-          lbl: 'LinkedIn',
-          val: `<a href="${escapeAttr(agency.linkedin)}" target="_blank" rel="noopener">View profile</a>`
-        });
+      if (agency.languages) {
+        items.push({ lbl: 'Languages', val: escapeHTML(agency.languages) });
+      }
+      if (agency.availability) {
+        items.push({ lbl: 'Availability', val: escapeHTML(agency.availability) });
       }
 
       if (items.length === 0) {
@@ -910,12 +917,12 @@
       if (!currentUser) {
         toast('Sign in to contact the agency', 'error');
         setTimeout(() => {
-          window.location.href = `login.html?next=${encodeURIComponent(location.href)}`;
+          window.location.href = `../../portal/client/login.html?next=${encodeURIComponent(location.href)}`;
         }, 900);
         return;
       }
 
-      if (currentUser.uid === agencyUid) {
+      if (currentUser.uid === AGENCY_UID) {
         toast("This is your own agency profile.", 'error');
         return;
       }
@@ -927,7 +934,6 @@
       btn.innerHTML = `<i class="fas fa-spinner fa-spin"></i> Opening chat…`;
 
       try {
-        // Look for an existing thread with this agency
         const q1 = query(
           collection(db, 'threads'),
           where('participants', 'array-contains', currentUser.uid)
@@ -937,7 +943,7 @@
         snap.forEach(d => {
           const data = d.data();
           if (Array.isArray(data.participants)
-              && data.participants.includes(agencyUid)
+              && data.participants.includes(AGENCY_UID)
               && data.participants.length === 2) {
             existingId = d.id;
           }
@@ -949,12 +955,12 @@
         } else {
           const intro = `Hi ${agency.agencyName || 'there'}, I'd like to discuss a project with your agency.`;
           const newRef = await addDoc(collection(db, 'threads'), {
-            participants: [currentUser.uid, agencyUid],
+            participants: [currentUser.uid, AGENCY_UID],
             otherName: agency.agencyName || 'Agency',
             otherAvatar: agency.logoUrl || '',
             lastMessage: intro,
             lastMessageAt: serverTimestamp(),
-            unreadBy: { [agencyUid]: 1 },
+            unreadBy: { [AGENCY_UID]: 1 },
             createdAt: serverTimestamp()
           });
           threadId = newRef.id;
@@ -968,8 +974,7 @@
         }
 
         // Redirect to the client inbox with the thread selected.
-        // The client inbox path resolves relative to this page's location.
-        window.location.href = `inbox.html?thread=${encodeURIComponent(threadId)}`;
+        window.location.href = `../../portal/client/inbox.html?thread=${encodeURIComponent(threadId)}`;
       } catch (err) {
         console.error(err);
         toast('Could not open chat — please try again.', 'error');
@@ -1014,7 +1019,7 @@
     })();
   </script>
 
-  <!-- ===== HEADER AUTH TOGGLE (freelancer vs client aware) ===== -->
+  <!-- ===== HEADER AUTH TOGGLE ===== -->
   <script type="module">
     import {
       initializeApp, getApps, getApp
@@ -1041,33 +1046,30 @@
     const auth = getAuth(app);
     const db   = getFirestore(app);
 
-    const AGENCY_UID = 'QVLi8p5et6bjuwO0hTGbsO5wJaA3';
+    const AGENCY_UID = 'vuLmjHIQevXdvqnxgP42oBwkJ8c2';
 
     async function resolveDashboardHref(uid) {
-      // Agency check first
       if (uid === AGENCY_UID) return 'portal/agency/dashboard.html';
 
-      // Role on profile
       try {
         const pSnap = await getDoc(doc(db, 'profiles', uid));
         if (pSnap.exists()) {
           const p = pSnap.data();
           const role = String(p.role || p.userType || p.accountType || p.type || '').toLowerCase();
-          if (['freelancer','seller','provider','talent'].includes(role)) return 'portal/freelancer/dashboard.html';
-          if (['client','buyer','customer','employer'].includes(role))  return 'portal/client/dashboard.html';
-          if (p.isFreelancer === true || p.isSeller === true) return 'portal/freelancer/dashboard.html';
-          if (p.isClient === true || p.isBuyer === true)       return 'portal/client/dashboard.html';
+          if (['freelancer','seller','provider','talent'].includes(role)) return '../../portal/freelancer/dashboard.html';
+          if (['client','buyer','customer','employer'].includes(role))  return '../../portal/client/dashboard.html';
+          if (p.isFreelancer === true || p.isSeller === true) return '../../portal/freelancer/dashboard.html';
+          if (p.isClient === true || p.isBuyer === true)       return '../../portal/client/dashboard.html';
         }
       } catch (e) {}
 
-      // Gig ownership fallback
       try {
         const gq = query(collection(db, 'gigs'), where('ownerUid', '==', uid), limit(1));
         const gs = await getDocs(gq);
         if (!gs.empty) return 'portal/freelancer/dashboard.html';
       } catch (e) {}
 
-      return 'portal/client/dashboard.html';
+      return '../../portal/client/dashboard.html';
     }
 
     function updateHeaderAuth(user) {
@@ -1084,8 +1086,8 @@
           dash.href = href;
           if (mDash) mDash.href = href;
         }).catch(() => {
-          dash.href = 'portal/client/dashboard.html';
-          if (mDash) mDash.href = 'portal/client/dashboard.html';
+          dash.href = '../../portal/client/dashboard.html';
+          if (mDash) mDash.href = '../../portal/client/dashboard.html';
         });
         if (mSignIn) mSignIn.style.display = 'none';
         if (mDash)   mDash.style.display   = 'flex';
