@@ -369,6 +369,26 @@
 
     let mode = 'signin';
 
+    // ==========================================
+    // REDIRECT HELPER
+    // ==========================================
+    function getRedirectTarget(fallback = 'dashboard') {
+      // 1) Check URL query string:  login.html?next=/index.html
+      const urlParams = new URLSearchParams(window.location.search);
+      const nextParam = urlParams.get('next');
+      if (nextParam) return decodeURIComponent(nextParam);
+
+      // 2) Check sessionStorage (set by protected links before redirect)
+      const saved = sessionStorage.getItem('vert_redirect_after_login');
+      if (saved) {
+        sessionStorage.removeItem('vert_redirect_after_login');
+        return saved;
+      }
+
+      // 3) Fallback (default dashboard)
+      return fallback;
+    }
+
     function setMode(next) {
       mode = next;
       document.body.classList.toggle('signup-mode', mode === 'signup');
@@ -508,6 +528,10 @@
           await ensureClientDoc(auth.currentUser);
           toast('Signed in successfully', 'success');
         }
+
+        // ✅ Redirect to intended destination
+        window.location.href = getRedirectTarget('dashboard');
+
       } catch (err) {
         console.error(err);
         showBanner(friendlyError(err));
@@ -522,6 +546,10 @@
         const cred = await signInWithPopup(auth, provider);
         await ensureClientDoc(cred.user);
         toast('Signed in with Google', 'success');
+
+        // ✅ Redirect to intended destination
+        window.location.href = getRedirectTarget('dashboard');
+
       } catch (err) {
         console.error(err);
         if (err.code !== 'auth/popup-closed-by-user') showBanner(friendlyError(err));
@@ -552,7 +580,11 @@
     });
 
     onAuthStateChanged(auth, (user) => {
-      if (user) setTimeout(() => { window.location.href = 'dashboard'; }, 400);
+      if (user) {
+        setTimeout(() => {
+          window.location.href = getRedirectTarget('dashboard');
+        }, 400);
+      }
     });
 
     setMode('signin');
