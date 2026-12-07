@@ -308,11 +308,11 @@
       </div>
       <div class="header-actions">
 <<<<<<< HEAD
-        <button class="btn-signin" id="signInBtn" onclick="window.location.href='portal/client/login.html'">Sign in</button>
-        <a href="../portal/client/dashboard.html" class="btn-dashboard" id="dashboardBtn" style="display:none;">
+        <button class="btn-signin" id="signInBtn" onclick="window.location.href='portal/client/login'">Sign in</button>
+        <a href="../portal/client/dashboard" class="btn-dashboard" id="dashboardBtn" style="display:none;">
 =======
-        <button class="btn-signin" id="signInBtn" onclick="window.location.href='../../portal/client/login.html'">Sign in</button>
-        <a href="../../portal/client/dashboard.html" class="btn-dashboard" id="dashboardBtn" style="display:none;">
+        <button class="btn-signin" id="signInBtn" onclick="window.location.href='../../portal/client/login'">Sign in</button>
+        <a href="../../portal/client/dashboard" class="btn-dashboard" id="dashboardBtn" style="display:none;">
 >>>>>>> c7c686db5e1efee5126b4f66348ad52b5179e9af
           <i class="fas fa-th-large"></i> Dashboard
         </a>
@@ -324,13 +324,13 @@
     <div class="mobile-menu" id="mobileMenu">
       <div class="container">
         <div class="mobile-menu-inner">
-          <button class="mobile-menu-item" id="mobileSignInBtn" onclick="window.location.href='../../portal/client/login.html'">
+          <button class="mobile-menu-item" id="mobileSignInBtn" onclick="window.location.href='../../portal/client/login'">
             <i class="fas fa-sign-in-alt"></i> Sign in
           </button>
 <<<<<<< HEAD
-          <a class="mobile-menu-item" id="mobileDashboardBtn" href="../portal/client/dashboard.html" style="display:none;">
+          <a class="mobile-menu-item" id="mobileDashboardBtn" href="../portal/client/dashboard" style="display:none;">
 =======
-          <a class="mobile-menu-item" id="mobileDashboardBtn" href="../../portal/client/dashboard.html" style="display:none;">
+          <a class="mobile-menu-item" id="mobileDashboardBtn" href="../../portal/client/dashboard" style="display:none;">
 >>>>>>> c7c686db5e1efee5126b4f66348ad52b5179e9af
             <i class="fas fa-th-large"></i> Dashboard
           </a>
@@ -355,7 +355,7 @@
     <h2 id="stateErrorTitle">Agency not found</h2>
     <p id="stateErrorMessage">The link may be wrong, or the agency has removed their profile.</p>
     <div class="page-state-actions">
-      <a href="service.html" class="primary"><i class="fas fa-magnifying-glass"></i> Browse services</a>
+      <a href="service" class="primary"><i class="fas fa-magnifying-glass"></i> Browse services</a>
       <a href="index.html" class="ghost"><i class="fas fa-house"></i> Go home</a>
     </div>
   </div>
@@ -857,7 +857,7 @@
 
       grid.querySelectorAll('.service-card-public').forEach(card => {
         card.addEventListener('click', () => {
-          window.location.href = `gig.html?id=${encodeURIComponent(card.dataset.id)}`;
+          window.location.href = `gig?id=${encodeURIComponent(card.dataset.id)}`;
         });
       });
     }
@@ -917,7 +917,7 @@
       if (!currentUser) {
         toast('Sign in to contact the agency', 'error');
         setTimeout(() => {
-          window.location.href = `../../portal/client/login.html?next=${encodeURIComponent(location.href)}`;
+          window.location.href = `../../portal/client/login?next=${encodeURIComponent(location.href)}`;
         }, 900);
         return;
       }
@@ -974,7 +974,7 @@
         }
 
         // Redirect to the client inbox with the thread selected.
-        window.location.href = `../../portal/client/inbox.html?thread=${encodeURIComponent(threadId)}`;
+        window.location.href = `../../portal/client/inbox?thread=${encodeURIComponent(threadId)}`;
       } catch (err) {
         console.error(err);
         toast('Could not open chat — please try again.', 'error');
@@ -989,7 +989,7 @@
     // ==========================================
     window.handleHeaderSearch = function() {
       const q = $('headerSearchInput').value.trim();
-      window.location.href = q ? `service.html?q=${encodeURIComponent(q)}` : 'service.html';
+      window.location.href = q ? `service?q=${encodeURIComponent(q)}` : 'service';
     };
     $('headerSearchInput').addEventListener('keypress', (e) => {
       if (e.key === 'Enter') window.handleHeaderSearch();
@@ -1049,27 +1049,27 @@
     const AGENCY_UID = 'vuLmjHIQevXdvqnxgP42oBwkJ8c2';
 
     async function resolveDashboardHref(uid) {
-      if (uid === AGENCY_UID) return 'portal/agency/dashboard.html';
+      if (uid === AGENCY_UID) return 'portal/agency/dashboard';
 
       try {
         const pSnap = await getDoc(doc(db, 'profiles', uid));
         if (pSnap.exists()) {
           const p = pSnap.data();
           const role = String(p.role || p.userType || p.accountType || p.type || '').toLowerCase();
-          if (['freelancer','seller','provider','talent'].includes(role)) return '../../portal/freelancer/dashboard.html';
-          if (['client','buyer','customer','employer'].includes(role))  return '../../portal/client/dashboard.html';
-          if (p.isFreelancer === true || p.isSeller === true) return '../../portal/freelancer/dashboard.html';
-          if (p.isClient === true || p.isBuyer === true)       return '../../portal/client/dashboard.html';
+          if (['freelancer','seller','provider','talent'].includes(role)) return '../../portal/freelancer/dashboard';
+          if (['client','buyer','customer','employer'].includes(role))  return '../../portal/client/dashboard';
+          if (p.isFreelancer === true || p.isSeller === true) return '../../portal/freelancer/dashboard';
+          if (p.isClient === true || p.isBuyer === true)       return '../../portal/client/dashboard';
         }
       } catch (e) {}
 
       try {
         const gq = query(collection(db, 'gigs'), where('ownerUid', '==', uid), limit(1));
         const gs = await getDocs(gq);
-        if (!gs.empty) return 'portal/freelancer/dashboard.html';
+        if (!gs.empty) return 'portal/freelancer/dashboard';
       } catch (e) {}
 
-      return '../../portal/client/dashboard.html';
+      return '../../portal/client/dashboard';
     }
 
     function updateHeaderAuth(user) {
@@ -1086,8 +1086,8 @@
           dash.href = href;
           if (mDash) mDash.href = href;
         }).catch(() => {
-          dash.href = '../../portal/client/dashboard.html';
-          if (mDash) mDash.href = '../../portal/client/dashboard.html';
+          dash.href = '../../portal/client/dashboard';
+          if (mDash) mDash.href = '../../portal/client/dashboard';
         });
         if (mSignIn) mSignIn.style.display = 'none';
         if (mDash)   mDash.style.display   = 'flex';

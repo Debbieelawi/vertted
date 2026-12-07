@@ -145,18 +145,18 @@
         <div class="admin-badge"><i class="fas fa-shield-halved" style="margin-right:4px"></i> Admin</div>
       </div>
       <ul class="portal-nav">
-        <li><a href="dashboard.html"><i class="fas fa-th-large"></i> Dashboard</a></li>
+        <li><a href="dashboard"><i class="fas fa-th-large"></i> Dashboard</a></li>
         <li class="nav-section">People</li>
-        <li><a href="users.html"><i class="fas fa-users"></i> All users</a></li>
-        <li><a href="freelancers.html"><i class="fas fa-user-tie"></i> Freelancers</a></li>
-        <li><a href="clients.html"><i class="fas fa-user"></i> Clients</a></li>
+        <li><a href="users"><i class="fas fa-users"></i> All users</a></li>
+        <li><a href="freelancers"><i class="fas fa-user-tie"></i> Freelancers</a></li>
+        <li><a href="clients"><i class="fas fa-user"></i> Clients</a></li>
         <li class="nav-section">Marketplace</li>
-        <li><a href="gigs.html"><i class="fas fa-layer-group"></i> Gigs</a></li>
-        <li><a href="orders.html"><i class="fas fa-shopping-bag"></i> Orders</a></li>
-        <li><a href="reviews.html"><i class="fas fa-star"></i> Reviews</a></li>
+        <li><a href="gigs"><i class="fas fa-layer-group"></i> Gigs</a></li>
+        <li><a href="orders"><i class="fas fa-shopping-bag"></i> Orders</a></li>
+        <li><a href="reviews"><i class="fas fa-star"></i> Reviews</a></li>
         <li class="nav-section">System</li>
-        <li><a href="messages.html" class="active"><i class="fas fa-comment-dots"></i> Messages</a></li>
-        <li><a href="settings.html"><i class="fas fa-cog"></i> Settings</a></li>
+        <li><a href="messages" class="active"><i class="fas fa-comment-dots"></i> Messages</a></li>
+        <li><a href="settings"><i class="fas fa-cog"></i> Settings</a></li>
       </ul>
       <div class="portal-user">
         <img src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'><circle cx='20' cy='20' r='20' fill='%23e5e3df'/></svg>" id="portalUserAvatar" alt="Admin" />
@@ -174,7 +174,7 @@
       <div class="sidebar-threads">
         <div class="sidebar-header">
           <h2>Messages</h2>
-          <a href="users.html" class="btn-top ghost" style="padding: 6px 12px; font-size: 0.8rem;">New</a>
+          <a href="users" class="btn-top ghost" style="padding: 6px 12px; font-size: 0.8rem;">New</a>
         </div>
         <div class="thread-list" id="threadList">
           <div class="empty-state" style="padding: 40px;">
@@ -282,11 +282,11 @@
 
     // Auth guard
     onAuthStateChanged(auth, async (user) => {
-      if (!user) { window.location.href = 'login.html'; return; }
+      if (!user) { window.location.href = 'login'; return; }
       try {
         const snap = await getDoc(doc(db, 'admins', user.uid));
-        if (!snap.exists()) { await signOut(auth); window.location.href = 'login.html'; return; }
-      } catch { await signOut(auth); window.location.href = 'login.html'; return; }
+        if (!snap.exists()) { await signOut(auth); window.location.href = 'login'; return; }
+      } catch { await signOut(auth); window.location.href = 'login'; return; }
 
       currentUser = user;
       $('portalUserName').textContent = user.displayName || 'Admin';
@@ -294,7 +294,7 @@
 
       loadThreads();
 
-      // If we arrived via "Message" button from users.html
+      // If we arrived via "Message" button from users
       if (targetUid) {
         // Wait for threads to load, then open/create
         setTimeout(() => handleNewMessage(targetUid, targetName), 1000);
@@ -303,7 +303,7 @@
       $('loadingOverlay').classList.add('hidden');
     });
 
-    $('signOutBtn').addEventListener('click', async () => { await signOut(auth); window.location.href = 'login.html'; });
+    $('signOutBtn').addEventListener('click', async () => { await signOut(auth); window.location.href = 'login'; });
 
     // ==========================================
     // Load Threads

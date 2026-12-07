@@ -563,10 +563,10 @@
         <a href="../../index.html"><img src="../../image/vertted-logo.jpeg" alt="Vertted" /></a>
       </div>
       <ul class="portal-nav">
-        <li><a href="dashboard.html" class="active"><i class="fas fa-th-large"></i> Dashboard</a></li>
-        <li><a href="inbox.html"><i class="fas fa-comment-dots"></i> Inbox <span class="badge" id="navMsgBadge" style="display:none;">0</span></a></li>
-        <li><a href="orders.html"><i class="fas fa-shopping-bag"></i> Orders <span class="badge" id="navOrderBadge" style="display:none;">0</span></a></li>
-        <li><a href="reviews.html"><i class="fas fa-star"></i> My reviews</a></li>
+        <li><a href="dashboard" class="active"><i class="fas fa-th-large"></i> Dashboard</a></li>
+        <li><a href="inbox"><i class="fas fa-comment-dots"></i> Inbox <span class="badge" id="navMsgBadge" style="display:none;">0</span></a></li>
+        <li><a href="orders"><i class="fas fa-shopping-bag"></i> Orders <span class="badge" id="navOrderBadge" style="display:none;">0</span></a></li>
+        <li><a href="reviews"><i class="fas fa-star"></i> My reviews</a></li>
       </ul>
       <div class="portal-user">
         <img src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'><circle cx='20' cy='20' r='20' fill='%23e5e3df'/></svg>" id="portalUserAvatar" alt="User" />
@@ -633,7 +633,7 @@
           <div class="panel">
             <div class="panel-header">
               <h2><i class="fas fa-tag" style="color:var(--accent)"></i> Offers awaiting your response <span class="count" id="offersCount">0</span></h2>
-              <a href="inbox.html">Open inbox →</a>
+              <a href="inbox">Open inbox →</a>
             </div>
             <div id="offersList"></div>
           </div>
@@ -642,7 +642,7 @@
           <div class="panel">
             <div class="panel-header">
               <h2><i class="fas fa-comment-dots" style="color:var(--accent)"></i> Active conversations</h2>
-              <a href="inbox.html">Open inbox →</a>
+              <a href="inbox">Open inbox →</a>
             </div>
             <div id="conversationsList"></div>
           </div>
@@ -651,7 +651,7 @@
           <div class="panel">
             <div class="panel-header">
               <h2><i class="fas fa-shopping-bag" style="color:var(--accent)"></i> Active orders</h2>
-              <a href="orders.html">All orders →</a>
+              <a href="orders">All orders →</a>
             </div>
             <div id="ordersList"></div>
           </div>
@@ -669,7 +669,7 @@
           <div class="panel">
             <div class="panel-header">
               <h2><i class="fas fa-star" style="color:var(--accent)"></i> Reviews you've written</h2>
-              <a href="reviews.html">All reviews →</a>
+              <a href="reviews">All reviews →</a>
             </div>
             <div id="reviewsList"></div>
           </div>
@@ -832,7 +832,7 @@
     // ==========================================
     onAuthStateChanged(auth, async (user) => {
       if (!user) {
-        window.location.href = 'login.html';
+        window.location.href = 'login';
         return;
       }
       currentUser = user;
@@ -868,7 +868,7 @@
 
     $('signOutBtn').addEventListener('click', async () => {
       await signOut(auth);
-      window.location.href = 'login.html';
+      window.location.href = 'login';
     });
     $('mobileNavToggle').addEventListener('click', () => {
       $('portalSidebar').classList.toggle('open');
@@ -1015,7 +1015,7 @@
       // An offer is "pending to me" when the last message of the thread is an offer
       // with status 'pending' and I'm NOT the sender.
       // The dashboard doesn't load messages for every thread (expensive), so we
-      // rely on the lastMessage/lastMessageType snapshot persisted by inbox.html.
+      // rely on the lastMessage/lastMessageType snapshot persisted by inbox.
       return threads.filter(t =>
         t.lastMessageType === 'offer' &&
         t.lastOfferStatus === 'pending' &&
@@ -1073,12 +1073,12 @@
 
     async function handleOfferAction(threadId, action) {
       if (action === 'view') {
-        window.location.href = `inbox.html?thread=${threadId}`;
+        window.location.href = `inbox?thread=${threadId}`;
         return;
       }
       // For accept/decline we navigate to the inbox where the full flow lives
       // (because accepting creates an order, needs the messageId, etc).
-      window.location.href = `inbox.html?thread=${threadId}&action=${action}`;
+      window.location.href = `inbox?thread=${threadId}&action=${action}`;
     }
 
     // ==========================================
@@ -1093,7 +1093,7 @@
       wrap.innerHTML = threads.slice(0, 6).map(t => {
         const unread = t.unreadBy?.[currentUser.uid] || 0;
         return `
-          <div class="conv-item" onclick="window.location.href='inbox.html?thread=${t.id}'">
+          <div class="conv-item" onclick="window.location.href='inbox?thread=${t.id}'">
             <img class="offer-avatar" src="${t.otherAvatar || initialsAvatar(t.otherName)}" alt="${escapeHTML(t.otherName || '')}" />
             <div class="conv-body">
               <div class="conv-head">
@@ -1129,7 +1129,7 @@
           </div>
           <div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px">
             <span class="order-pill ${o.status === 'in_progress' ? 'active' : o.status}">${STATUS_LABEL[o.status] || o.status}</span>
-            <button class="offer-btn view" onclick="window.location.href='orders.html?order=${o.id}'">View</button>
+            <button class="offer-btn view" onclick="window.location.href='orders?order=${o.id}'">View</button>
           </div>
         </div>
       `).join('');

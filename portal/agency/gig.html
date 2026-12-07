@@ -351,8 +351,8 @@
         </button>
       </div>
       <div class="header-actions">
-        <button class="btn-signin" id="signInBtn" onclick="window.location.href='portal/client/login.html'">Sign in</button>
-        <a href="portal/client/dashboard.html" class="btn-dashboard" id="dashboardBtn" style="display:none;">
+        <button class="btn-signin" id="signInBtn" onclick="window.location.href='portal/client/login'">Sign in</button>
+        <a href="portal/client/dashboard" class="btn-dashboard" id="dashboardBtn" style="display:none;">
           <i class="fas fa-th-large"></i> Dashboard
         </a>
         <button class="btn-primary-dark">Hire The Agency</button>
@@ -363,10 +363,10 @@
     <div class="mobile-menu" id="mobileMenu">
       <div class="container">
         <div class="mobile-menu-inner">
-          <button class="mobile-menu-item" id="mobileSignInBtn" onclick="window.location.href='portal/client/login.html'">
+          <button class="mobile-menu-item" id="mobileSignInBtn" onclick="window.location.href='portal/client/login'">
             <i class="fas fa-sign-in-alt"></i> Sign in
           </button>
-          <a class="mobile-menu-item" id="mobileDashboardBtn" href="portal/client/dashboard.html" style="display:none;">
+          <a class="mobile-menu-item" id="mobileDashboardBtn" href="portal/client/dashboard" style="display:none;">
             <i class="fas fa-th-large"></i> Dashboard
           </a>
           <button class="mobile-menu-item primary">
@@ -392,7 +392,7 @@
         <h2 id="stateErrorTitle">Gig not found</h2>
         <p id="stateErrorMessage">The link may be wrong, or the gig was removed. Explore other services on Vertted.</p>
         <div class="gig-state-actions">
-          <a href="service.html" class="primary"><i class="fas fa-magnifying-glass"></i> Browse services</a>
+          <a href="service" class="primary"><i class="fas fa-magnifying-glass"></i> Browse services</a>
           <a href="index.html" class="ghost"><i class="fas fa-house"></i> Go home</a>
         </div>
       </div>
@@ -402,16 +402,16 @@
         <h2>This gig isn't available</h2>
         <p>The seller may have paused or removed this gig. Explore other services in the same category.</p>
         <div class="gig-state-actions">
-          <a href="service.html" class="primary"><i class="fas fa-magnifying-glass"></i> Browse services</a>
+          <a href="service" class="primary"><i class="fas fa-magnifying-glass"></i> Browse services</a>
         </div>
       </div>
 
       <div id="gigPageContent" style="display:none;">
 
         <div class="breadcrumbs" id="breadcrumbs">
-          <a href="service.html">Explore Services</a>
+          <a href="service">Explore Services</a>
           <i class="fas fa-chevron-right" style="font-size: 0.7rem;"></i>
-          <a href="service.html" id="breadcrumbCategory">Category</a>
+          <a href="service" id="breadcrumbCategory">Category</a>
           <i class="fas fa-chevron-right" style="font-size: 0.7rem;"></i>
           <span id="breadcrumbTitle">Gig Title</span>
         </div>
@@ -574,7 +574,7 @@
             <div class="vert-footer-col">
               <h4>Explore</h4>
               <ul>
-                <li><a href="service.html">Explore services</a></li>
+                <li><a href="service">Explore services</a></li>
                 <li><a href="#">Find freelancers</a></li>
                 <li><a href="#">Hire the agency</a></li>
                 <li><a href="#">How it works</a></li>
@@ -873,7 +873,7 @@
       document.title = `${gigData.title || 'Gig'} — Vertted`;
 
       $('breadcrumbCategory').textContent = gigData.category || 'Category';
-      $('breadcrumbCategory').href = `service.html?q=${encodeURIComponent(gigData.category || '')}`;
+      $('breadcrumbCategory').href = `service?q=${encodeURIComponent(gigData.category || '')}`;
       $('breadcrumbTitle').textContent = gigData.title || 'Gig';
       $('gigTitle').textContent = gigData.title || 'Untitled gig';
 
@@ -910,10 +910,10 @@
 
       // "View Full Profile" routes based on owner type
       if (ownerType === 'agency') {
-        $('viewProfileBtn').href = `bio.html?uid=${encodeURIComponent(gigData.ownerUid)}`;
+        $('viewProfileBtn').href = `bio?uid=${encodeURIComponent(gigData.ownerUid)}`;
         $('viewProfileBtn').innerHTML = '<i class="fas fa-building"></i> View Agency Profile';
       } else {
-        $('viewProfileBtn').href = `freelancer.html?uid=${encodeURIComponent(gigData.ownerUid)}`;
+        $('viewProfileBtn').href = `freelancer?uid=${encodeURIComponent(gigData.ownerUid)}`;
         $('viewProfileBtn').innerHTML = '<i class="fas fa-user"></i> View Full Profile';
       }
     }
@@ -1102,7 +1102,7 @@
       if (!currentUser) {
         toast('Sign in to contact the seller.', 'error');
         setTimeout(() => {
-          window.location.href = `portal/client/login.html?next=${encodeURIComponent(location.href)}`;
+          window.location.href = `portal/client/login?next=${encodeURIComponent(location.href)}`;
         }, 900);
         return;
       }
@@ -1167,7 +1167,7 @@
           });
         }
 
-        window.location.href = `portal/client/inbox.html?thread=${threadId}`;
+        window.location.href = `portal/client/inbox?thread=${threadId}`;
       } catch (err) {
         console.error(err);
         toast('Could not open chat — please try again.', 'error');
@@ -1181,7 +1181,7 @@
     // ==========================================
     window.handleHeaderSearch = function() {
       const q = $('headerSearchInput').value.trim();
-      window.location.href = q ? `service.html?q=${encodeURIComponent(q)}` : 'service.html';
+      window.location.href = q ? `service?q=${encodeURIComponent(q)}` : 'service';
     };
     $('headerSearchInput').addEventListener('keypress', (e) => {
       if (e.key === 'Enter') window.handleHeaderSearch();
@@ -1301,25 +1301,25 @@
     async function resolveDashboardHref(uid) {
       try {
         const aSnap = await getDoc(doc(db, 'agencies', uid));
-        if (aSnap.exists()) return 'portal/agency/dashboard.html';
+        if (aSnap.exists()) return 'portal/agency/dashboard';
       } catch (e) {}
       try {
         const pSnap = await getDoc(doc(db, 'profiles', uid));
         if (pSnap.exists()) {
           const p = pSnap.data();
           const role = String(p.role || p.userType || p.accountType || p.type || '').toLowerCase();
-          if (['freelancer','seller','provider','talent'].includes(role)) return 'portal/freelancer/dashboard.html';
-          if (['client','buyer','customer','employer'].includes(role))  return 'portal/client/dashboard.html';
-          if (p.isFreelancer === true || p.isSeller === true) return 'portal/freelancer/dashboard.html';
-          if (p.isClient === true || p.isBuyer === true)       return 'portal/client/dashboard.html';
+          if (['freelancer','seller','provider','talent'].includes(role)) return 'portal/freelancer/dashboard';
+          if (['client','buyer','customer','employer'].includes(role))  return 'portal/client/dashboard';
+          if (p.isFreelancer === true || p.isSeller === true) return 'portal/freelancer/dashboard';
+          if (p.isClient === true || p.isBuyer === true)       return 'portal/client/dashboard';
         }
       } catch (e) {}
       try {
         const gq = query(collection(db, 'gigs'), where('ownerUid', '==', uid), limit(1));
         const gs = await getDocs(gq);
-        if (!gs.empty) return 'portal/freelancer/dashboard.html';
+        if (!gs.empty) return 'portal/freelancer/dashboard';
       } catch (e) {}
-      return 'portal/client/dashboard.html';
+      return 'portal/client/dashboard';
     }
 
     function updateHeaderAuth(user) {
@@ -1337,8 +1337,8 @@
           dash.href = href;
           if (mDash) mDash.href = href;
         }).catch(() => {
-          dash.href = 'portal/client/dashboard.html';
-          if (mDash) mDash.href = 'portal/client/dashboard.html';
+          dash.href = 'portal/client/dashboard';
+          if (mDash) mDash.href = 'portal/client/dashboard';
         });
         if (mSignIn) mSignIn.style.display = 'none';
         if (mDash)   mDash.style.display   = 'flex';

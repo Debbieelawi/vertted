@@ -787,12 +787,12 @@
         <a href="../../index.html"><img src="../../image/vertted-logo.jpeg" alt="Vertted" /></a>
       </div>
       <ul class="portal-nav">
-        <li><a href="dashboard.html"><i class="fas fa-th-large"></i> Dashboard</a></li>
-        <li><a href="profile.html"><i class="fas fa-user"></i> Profile</a></li>
-        <li><a href="gigs.html"><i class="fas fa-layer-group"></i> Gigs</a></li>
-        <li><a href="inbox.html" class="active"><i class="fas fa-comment-dots"></i> Inbox <span class="badge" id="navMsgBadge" style="display:none">0</span></a></li>
-        <li><a href="orders.html"><i class="fas fa-shopping-bag"></i> Orders</a></li>
-        <li><a href="reviews.html"><i class="fas fa-star"></i> Reviews</a></li>
+        <li><a href="dashboard"><i class="fas fa-th-large"></i> Dashboard</a></li>
+        <li><a href="profile"><i class="fas fa-user"></i> Profile</a></li>
+        <li><a href="gigs"><i class="fas fa-layer-group"></i> Gigs</a></li>
+        <li><a href="inbox" class="active"><i class="fas fa-comment-dots"></i> Inbox <span class="badge" id="navMsgBadge" style="display:none">0</span></a></li>
+        <li><a href="orders"><i class="fas fa-shopping-bag"></i> Orders</a></li>
+        <li><a href="reviews"><i class="fas fa-star"></i> Reviews</a></li>
       </ul>
       <div class="portal-user">
         <div class="portal-user-avatar" id="portalUserAvatar">U</div>
@@ -1077,7 +1077,7 @@
     // ==========================================
     onAuthStateChanged(auth, async (user) => {
       if (!user) {
-        window.location.href = 'login.html';
+        window.location.href = 'login';
         return;
       }
       currentUser = user;
@@ -1103,7 +1103,7 @@
 
     $('signOutBtn').addEventListener('click', async () => {
       await signOut(auth);
-      window.location.href = 'login.html';
+      window.location.href = 'login';
     });
     $('mobileNavToggle').addEventListener('click', () => {
       $('portalSidebar').classList.toggle('open');
@@ -1898,7 +1898,7 @@
     $('convProfileBtn').addEventListener('click', () => {
       const t = threads.find(t => t.id === activeThreadId);
       if (!t) return;
-      if (t.otherUid) window.open(`../../freelancer.html?id=${t.otherUid}`, '_blank');
+      if (t.otherUid) window.open(`../../freelancer?id=${t.otherUid}`, '_blank');
     });
     $('convRefreshBtn').addEventListener('click', () => {
       if (activeThreadId) loadMessages(activeThreadId);
