@@ -270,13 +270,15 @@
       .stats-grid { grid-template-columns: repeat(2, 1fr); }
     }
     
-    /* ===== ADDED MOBILE RESPONSIVENESS ===== */
+        /* ===== ADDED MOBILE RESPONSIVENESS ===== */
     @media (max-width: 900px) {
-      .portal-shell { grid-template-columns: 1fr; }
+      body { overflow-x: hidden; }
+      .portal-shell { grid-template-columns: 1fr; width: 100%; overflow-x: hidden; }
       .portal-sidebar {
         position: fixed; left: 0; top: 0;
         width: 260px; transform: translateX(-100%);
         transition: transform .3s; z-index: 1001;
+        height: 100vh;
       }
       .portal-sidebar.open { transform: translateX(0); }
       .portal-mobile-toggle {
@@ -288,14 +290,19 @@
         z-index: 1002; font-size: 1.1rem;
         box-shadow: var(--shadow-md);
       }
-      .portal-main { padding: 80px 20px 40px; }
+      .portal-main { padding: 80px 20px 40px; width: 100%; min-width: 0; max-width: 100vw; }
       
       /* Make topbar stack */
-      .portal-topbar { flex-direction: column; align-items: flex-start; }
+      .portal-topbar { flex-direction: column; align-items: flex-start; gap: 12px; }
+      .btn-cta { width: 100%; justify-content: center; }
       
-      /* Make table horizontal scrollable if needed */
-      .panel { padding: 16px; }
-      .perf-table { display: block; overflow-x: auto; white-space: nowrap; }
+      /* CRITICAL FIX: Force grid items to not overflow */
+      .content-grid, .stats-grid { width: 100%; min-width: 0; }
+      .panel { padding: 16px; min-width: 0; width: 100%; overflow: hidden; }
+      
+      /* Make table scroll horizontally inside its container */
+      .perf-table-wrap { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+      .perf-table { min-width: 500px; } /* force table to be wider than phone, but container will scroll */
       
       /* Adjust activity list for small screens */
       .activity-item { align-items: flex-start; }
@@ -310,19 +317,9 @@
       /* Stack profile strength ring */
       .strength-wrap { flex-direction: column; align-items: flex-start; gap: 14px; }
       
-      /* Make gig card table columns smaller */
-      .perf-table th, .perf-table td { padding: 10px 6px; font-size: .8rem; }
-      
-      /* Allow activity badges to wrap */
+      /* Allow activity badges to wrap properly */
       .activity-item > div:last-child { flex-direction: row !important; align-items: center !important; gap: 6px !important; }
     }
-    
-    .portal-mobile-toggle { display: none; }
-    .sidebar-backdrop {
-      position: fixed; inset: 0; background: rgba(0,0,0,.4);
-      z-index: 1000; opacity: 0; visibility: hidden; transition: all .2s;
-    }
-    .sidebar-backdrop.show { opacity: 1; visibility: visible; }
   </style>
 </head>
 <body>
