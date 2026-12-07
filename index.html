@@ -1114,6 +1114,33 @@
       .freelancers-header { flex-direction: column; align-items: flex-start; gap: 16px; }
       .header-search-wrapper { display: none; }
     }
+    
+       @media (max-width: 900px) {
+      /* ... your existing mobile rules ... */
+      
+      /* ===== FIX: HEADER WRAPPING ON MOBILE ===== */
+      .header-inner {
+        flex-wrap: wrap;           /* allow the row to break into two lines */
+        gap: 12px;
+      }
+      
+      .header-actions {
+        gap: 10px;                 /* slightly smaller gap to fit better */
+        flex-wrap: wrap;           /* allow buttons to wrap if still too wide */
+      }
+      
+      /* Make the Dashboard + Hire buttons sit nicely on a second row */
+      .header-actions .btn-dashboard,
+      .header-actions .btn-primary-dark {
+        padding: 8px 14px;         /* smaller padding on mobile */
+        font-size: 0.82rem;        /* slightly smaller font */
+      }
+      
+      /* Make the Logo smaller on mobile to give buttons room */
+      .logo-img {
+        height: 44px;
+      }
+    }
 
     @media (max-width: 600px) {
       .container { padding: 0 20px; }
