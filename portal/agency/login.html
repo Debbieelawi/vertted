@@ -91,7 +91,10 @@
       GoogleAuthProvider, signInWithPopup,
       onAuthStateChanged
     } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-auth.js";
-    import { getFirestore, doc, getDoc } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
+    import {
+      getFirestore, doc, getDoc,
+      collection, query, where, getDocs, limit
+    } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyDsL6tQHjXqTK0NTSDgb6SMS_1_ode2whQ",
@@ -107,16 +110,35 @@
     const auth = getAuth(app);
     const db = getFirestore(app);
 
-    const AGENCY_UID = 'vuLmjHIQevXdvqnxgP42oBwkJ8c2';
+    // ==========================================
+    // MULTI-AGENCY: resolve an agency doc from an auth UID
+    // ==========================================
+    // Legacy: doc ID == auth UID (no `uid` field needed).
+    // New:    doc has a `uid` field and any doc ID.
+    async function findAgencyByAuthUid(uid) {
+      try {
+        const byId = await getDoc(doc(db, 'agencies', uid));
+        if (byId.exists()) return byId;
+      } catch (e) {}
+      try {
+        const qs = await getDocs(query(collection(db, 'agencies'), where('uid', '==', uid), limit(1)));
+        if (!qs.empty) return qs.docs[0];
+      } catch (e) {}
+      return null;
+    }
 
-    // Returns null if this user may enter, otherwise the exact reason
+    // Returns null if this user may enter, otherwise the reason
+    // as a user-facing string. Swallows internal UID/doc details
+    // so we don't leak anything we don't need to.
     async function agencyProblem(user) {
-      if (user.uid !== AGENCY_UID) {
-        return `Wrong account. You signed in with UID ${user.uid}, which is not the agency UID.`;
+      let agencySnap = null;
+      try {
+        agencySnap = await findAgencyByAuthUid(user.uid);
+      } catch (e) {
+        console.warn('Agency lookup failed', e);
       }
-      const docSnap = await getDoc(doc(db, 'agencies', user.uid));
-      if (!docSnap.exists()) {
-        return `Correct account, but no document was found at agencies/${user.uid} in project ${firebaseConfig.projectId}.`;
+      if (!agencySnap || !agencySnap.exists()) {
+        return "This account doesn't have an agency profile. Please contact support to set one up.";
       }
       return null;
     }
@@ -134,7 +156,6 @@
     // Check if they are already logged in
     onAuthStateChanged(auth, async (user) => {
       if (user) {
-        // Verify they actually have an agency profile
         try {
           const problem = await agencyProblem(user);
           if (!problem) {

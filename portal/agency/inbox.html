@@ -760,11 +760,7 @@
   <div class="portal-shell">
     <aside class="portal-sidebar" id="portalSidebar">
       <div class="portal-brand">
-<<<<<<< HEAD
-        <a href="../../index.html"><img src="../../image/vertted-logo.png" alt="Vertted" /></a>
-=======
         <a href="../../index"><img src="../../image/vertted-logo.jpeg" alt="Vertted" /></a>
->>>>>>> 29d5d54636a272d3b9572205a541ae5d7f6a3dd4
         <div class="badge"><i class="fas fa-building" style="margin-right:4px"></i> Agency</div>
       </div>
       <ul class="portal-nav">
@@ -977,9 +973,25 @@
     const CLOUDINARY_UPLOAD_PRESET = 'Verrted';
     // ==========================================
 
-    const AGENCY_UID = 'vuLmjHIQevXdvqnxgP42oBwkJ8c2';
+    // ==========================================
+    // MULTI-AGENCY: resolve the current user's agency doc
+    // ==========================================
+    // Legacy: doc ID == auth UID (no `uid` field needed).
+    // New:    doc has a `uid` field and any doc ID.
+    async function findAgencyByAuthUid(uid) {
+      try {
+        const byId = await getDoc(doc(db, 'agencies', uid));
+        if (byId.exists()) return byId;
+      } catch (e) {}
+      try {
+        const qs = await getDocs(query(collection(db, 'agencies'), where('uid', '==', uid), limit(1)));
+        if (!qs.empty) return qs.docs[0];
+      } catch (e) {}
+      return null;
+    }
 
     let currentUser = null;
+    let agencyId = null;      // Firestore doc ID of the current agency
     let threads = [];
     let activeThreadId = null;
     let unsubThreads = null;
@@ -1045,18 +1057,26 @@
     // ==========================================
     onAuthStateChanged(auth, async (user) => {
       if (!user) { window.location.href = 'login'; return; }
-      if (user.uid !== AGENCY_UID) { window.location.href = 'login'; return; }
-      currentUser = user;
 
-      // Fetch agency name for sidebar
+      // One lookup drives both: the auth gate AND the sidebar identity.
+      const agencySnap = await findAgencyByAuthUid(user.uid);
+      if (!agencySnap || !agencySnap.exists()) {
+        // Not an agency account — send back to login.
+        await signOut(auth).catch(() => {});
+        window.location.href = 'login';
+        return;
+      }
+
+      currentUser = user;
+      agencyId = agencySnap.id;
+
+      // Sidebar identity
       try {
-        const snap = await getDoc(doc(db, 'agencies', user.uid));
-        if (snap.exists()) {
-          const data = snap.data();
-          $('portalUserName').textContent = data.agencyName || 'Agency';
-          $('portalUserAvatar').textContent = initialOf(data.agencyName);
-        }
-      } catch(e) {}
+        const data = agencySnap.data() || {};
+        const name = data.agencyName || data.displayName || 'Agency';
+        $('portalUserName').textContent = name;
+        $('portalUserAvatar').textContent = initialOf(name);
+      } catch (e) {}
 
       await loadThreads();
 

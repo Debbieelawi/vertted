@@ -1,0 +1,702 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Agencies — Vertted</title>
+  <link rel="icon" href="data:,">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+
+  <style>
+    /* ===== RESET & BASE ===== */
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Inter', sans-serif; background-color: #fafaf9; color: #1a1a24; line-height: 1.5; overflow-x: hidden; scroll-behavior: smooth; }
+    a { text-decoration: none; color: inherit; }
+    button { font-family: 'Inter', sans-serif; cursor: pointer; border: none; background: none; }
+    .container { max-width: 1280px; margin: 0 auto; padding: 0 24px; }
+
+    :root {
+      --primary: #1e2b4f; --primary-dark: #151d36;
+      --accent: #f26b21; --accent-hover: #d95b17; --accent-soft: #fdf2e8;
+      --text-main: #1a1a24; --text-muted: #5e5e6b;
+      --border-color: #e5e3df; --white: #ffffff;
+      --shadow-sm: 0 4px 12px rgba(0,0,0,0.05);
+      --shadow-md: 0 12px 32px rgba(0,0,0,0.08);
+      --shadow-lg: 0 24px 64px rgba(0,0,0,0.12);
+      --radius-pill: 50px; --radius-card: 24px;
+      --green-verified: #22c55e; --red: #ef4444; --star: #f59e0b;
+      --dark-bg: #0d1627;
+    }
+
+    /* ===== HEADER ===== */
+    .site-header { background: var(--white); border-bottom: 1px solid var(--border-color); padding: 16px 0; position: sticky; top: 0; z-index: 100; }
+    .header-inner { display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+    .logo-container { display: flex; align-items: center; flex-shrink: 0; }
+    .logo-img { height: 60px; width: auto; object-fit: contain; }
+    .header-search-wrapper { flex: 1; max-width: 500px; display: flex; align-items: center; background: var(--white); border: 1px solid var(--border-color); border-radius: var(--radius-pill); padding: 4px 4px 4px 20px; box-shadow: var(--shadow-sm); transition: box-shadow 0.2s; margin: 0 20px; }
+    .header-search-wrapper:focus-within { box-shadow: var(--shadow-md); border-color: #c9c6c0; }
+    .header-search-wrapper input { flex: 1; border: none; outline: none; background: transparent; font-size: 0.95rem; padding: 10px 12px; font-family: 'Inter', sans-serif; color: var(--text-main); }
+    .header-search-wrapper input::placeholder { color: #a5a2b0; }
+    .header-search-icon-btn { background: var(--primary); color: var(--white); width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; transition: background 0.2s; flex-shrink: 0; cursor: pointer; }
+    .header-search-icon-btn:hover { background: var(--primary-dark); }
+    .header-actions { display: flex; align-items: center; gap: 1.2rem; flex-shrink: 0; }
+    .btn-signin { font-weight: 600; font-size: 0.92rem; color: var(--text-main); transition: color 0.2s; white-space: nowrap; }
+    .btn-signin:hover { color: var(--accent); }
+    .btn-dashboard { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; font-size: 0.92rem; color: var(--accent); padding: 8px 16px; border-radius: 40px; background: var(--accent-soft); border: 1px solid transparent; transition: background 0.2s, color 0.2s, border-color 0.2s; white-space: nowrap; }
+    .btn-dashboard:hover { background: var(--accent); color: var(--white); border-color: var(--accent); }
+    .btn-dashboard i { font-size: 0.85rem; }
+    .btn-primary-dark { background: var(--primary); color: var(--white); padding: 10px 24px; border-radius: 40px; font-weight: 600; font-size: 0.9rem; transition: background 0.2s, transform 0.1s; white-space: nowrap; }
+    .btn-primary-dark:hover { background: var(--primary-dark); transform: translateY(-1px); }
+    .menu-toggle { display: none; font-size: 1.4rem; color: var(--primary); }
+
+    /* Mobile menu */
+    .mobile-menu { display: none; position: absolute; top: 100%; left: 0; right: 0; background: var(--white); border-bottom: 1px solid var(--border-color); box-shadow: var(--shadow-md); padding: 14px 0; z-index: 99; }
+    .mobile-menu.open { display: block; }
+    .mobile-menu-inner { display: flex; flex-direction: column; gap: 6px; }
+    .mobile-menu-item { display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px 16px; border-radius: 12px; font-weight: 600; font-size: 0.95rem; color: var(--text-main); text-align: left; transition: background 0.2s, color 0.2s; }
+    .mobile-menu-item:hover { background: var(--accent-soft); color: var(--accent); }
+    .mobile-menu-item i { width: 20px; text-align: center; color: var(--accent); font-size: 0.95rem; }
+    .mobile-menu-item.primary { background: var(--primary); color: var(--white); justify-content: center; }
+    .mobile-menu-item.primary i { color: var(--white); }
+    .mobile-menu-item.primary:hover { background: var(--primary-dark); color: var(--white); }
+
+    /* ===== HERO ===== */
+    .listing-hero { padding: 70px 0 40px; background: linear-gradient(180deg, #fafaf9 0%, #ffffff 100%); border-bottom: 1px solid var(--border-color); text-align: center; }
+    .listing-eyebrow { display: inline-flex; align-items: center; gap: 10px; font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.18em; color: var(--accent); margin-bottom: 18px; }
+    .listing-eyebrow::before, .listing-eyebrow::after { content: ''; width: 30px; height: 1px; background: var(--accent); opacity: 0.5; }
+    .listing-hero h1 { font-family: 'Playfair Display', serif; font-size: clamp(2rem, 4.5vw, 3.4rem); font-weight: 700; line-height: 1.1; color: var(--primary); letter-spacing: -0.02em; max-width: 780px; margin: 0 auto 16px; }
+    .listing-hero h1 em { color: var(--accent); font-style: italic; }
+    .listing-hero p { font-size: 1.05rem; color: var(--text-muted); max-width: 620px; margin: 0 auto; line-height: 1.7; }
+
+    /* ===== TOOLBAR ===== */
+    .listing-main { padding: 50px 0 100px; }
+    .listing-toolbar { display: flex; gap: 12px; margin-bottom: 24px; flex-wrap: wrap; align-items: center; }
+    .listing-search { flex: 1; min-width: 260px; position: relative; }
+    .listing-search input { width: 100%; padding: 14px 18px 14px 46px; border: 1px solid var(--border-color); border-radius: var(--radius-pill); background: var(--white); font-family: 'Inter', sans-serif; font-size: 0.95rem; outline: none; box-shadow: var(--shadow-sm); transition: border-color 0.2s, box-shadow 0.2s; }
+    .listing-search input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(30,43,79,.08); }
+    .listing-search i { position: absolute; left: 20px; top: 50%; transform: translateY(-50%); color: var(--text-muted); font-size: 0.95rem; pointer-events: none; }
+    .listing-sort { padding: 13px 18px; border: 1px solid var(--border-color); border-radius: var(--radius-pill); background: var(--white); font-family: 'Inter', sans-serif; font-size: 0.9rem; font-weight: 600; color: var(--text-main); cursor: pointer; outline: none; box-shadow: var(--shadow-sm); }
+    .listing-sort:focus { border-color: var(--primary); }
+
+    .listing-stats-row { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 28px; flex-wrap: wrap; }
+    .listing-count { font-size: 0.9rem; color: var(--text-muted); }
+    .listing-count strong { color: var(--primary); font-weight: 700; }
+
+    /* ===== AGENCY GRID ===== */
+    .agency-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; }
+    .agency-card { display: flex; gap: 20px; align-items: flex-start; padding: 24px; background: var(--white); border: 1px solid var(--border-color); border-radius: var(--radius-card); box-shadow: var(--shadow-sm); transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s; cursor: pointer; }
+    .agency-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-md); border-color: #d0cdc7; }
+    .agency-card-logo { width: 84px; height: 84px; border-radius: 20px; flex-shrink: 0; overflow: hidden; background: var(--accent-soft); display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 1.8rem; color: var(--accent); border: 1px solid var(--border-color); }
+    .agency-card-logo img { width: 100%; height: 100%; object-fit: cover; }
+    .agency-card-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+    .agency-card-name { font-size: 1.1rem; font-weight: 700; color: var(--primary); display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .agency-card-name i { color: var(--green-verified); font-size: 1rem; }
+    .agency-card-headline { font-size: 0.9rem; color: var(--text-muted); line-height: 1.5; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .agency-card-meta { display: flex; flex-wrap: wrap; gap: 14px; font-size: 0.82rem; color: var(--text-muted); margin-top: 4px; }
+    .agency-card-meta span { display: inline-flex; align-items: center; gap: 5px; }
+    .agency-card-meta i { color: var(--accent); font-size: 0.78rem; }
+    .agency-card-meta .star-rating { color: var(--star); font-weight: 600; }
+    .agency-card-cta { display: inline-flex; align-items: center; gap: 8px; margin-top: 10px; font-size: 0.85rem; font-weight: 600; color: var(--accent); }
+    .agency-card-cta i { transition: transform 0.2s; }
+    .agency-card:hover .agency-card-cta i { transform: translateX(4px); }
+
+    /* ===== STATE ===== */
+    .listing-state { text-align: center; padding: 100px 24px; background: var(--white); border: 1px dashed var(--border-color); border-radius: var(--radius-card); }
+    .listing-state .icon { width: 72px; height: 72px; border-radius: 20px; display: inline-flex; align-items: center; justify-content: center; font-size: 1.8rem; margin-bottom: 20px; background: var(--accent-soft); color: var(--accent); }
+    .listing-state h2 { font-size: 1.4rem; font-weight: 700; color: var(--primary); margin-bottom: 8px; }
+    .listing-state p { font-size: 0.95rem; color: var(--text-muted); line-height: 1.6; max-width: 460px; margin: 0 auto; }
+    .listing-state-actions { margin-top: 24px; }
+    .listing-state-actions a { display: inline-flex; align-items: center; gap: 8px; padding: 12px 22px; border-radius: var(--radius-pill); background: var(--accent); color: #fff; font-weight: 600; font-size: .9rem; transition: background .2s; }
+    .listing-state-actions a:hover { background: var(--accent-hover); }
+    .state-spinner { width: 40px; height: 40px; border: 3px solid var(--border-color); border-top-color: var(--accent); border-radius: 50%; animation: spin .8s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ===== FOOTER ===== */
+    .vert-footer { background: var(--dark-bg); color: #e8e6e1; position: relative; overflow: hidden; font-size: 0.9rem; margin-top: 80px; }
+    .vert-footer::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 1px; background: linear-gradient(90deg, transparent, rgba(242, 107, 33, 0.55), transparent); }
+    .vert-footer::after { content: ''; position: absolute; top: -220px; right: -220px; width: 620px; height: 620px; background: radial-gradient(circle, rgba(242, 107, 33, 0.14), transparent 60%); border-radius: 50%; pointer-events: none; z-index: 0; }
+    .vert-footer-inner { position: relative; z-index: 1; }
+    .vert-footer-cta { padding: 70px 0 50px; border-bottom: 1px solid rgba(255, 255, 255, 0.06); }
+    .vert-footer-cta-inner { display: flex; justify-content: space-between; align-items: center; gap: 40px; flex-wrap: wrap; }
+    .vert-footer-eyebrow { display: inline-flex; align-items: center; gap: 10px; font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.18em; color: #f26b21; margin-bottom: 14px; }
+    .vert-footer-cta h3 { font-family: 'Playfair Display', serif; font-size: clamp(2rem, 4vw, 3.2rem); font-weight: 600; line-height: 1.1; color: #ffffff; max-width: 600px; letter-spacing: -0.02em; }
+    .vert-footer-cta h3 em { color: #f26b21; font-style: italic; }
+    .vert-footer-cta-actions { display: flex; gap: 12px; flex-wrap: wrap; }
+    .vert-footer-btn { display: inline-flex; align-items: center; gap: 10px; padding: 16px 28px; font-family: 'Inter', sans-serif; font-size: 0.9rem; font-weight: 600; border-radius: var(--radius-pill); transition: all 0.3s ease; white-space: nowrap; }
+    .vert-footer-btn i { font-size: 0.95rem; }
+    .vert-footer-btn-solid { background: #f26b21; color: #ffffff; box-shadow: 0 8px 24px rgba(242, 107, 33, 0.28); }
+    .vert-footer-btn-solid:hover { background: #d95b17; transform: translateY(-2px); box-shadow: 0 12px 32px rgba(242, 107, 33, 0.38); }
+    .vert-footer-btn-ghost { background: rgba(255, 255, 255, 0.06); color: #ffffff; border: 1px solid rgba(255, 255, 255, 0.15); }
+    .vert-footer-btn-ghost:hover { background: rgba(255, 255, 255, 0.12); border-color: rgba(255, 255, 255, 0.3); transform: translateY(-2px); }
+    .vert-footer-ornament { display: flex; align-items: center; justify-content: center; gap: 16px; padding: 30px 0 0; }
+    .vert-footer-ornament span { width: 60px; height: 1px; background: rgba(242, 107, 33, 0.4); }
+    .vert-footer-ornament i { color: #f26b21; font-size: 0.65rem; }
+    .vert-footer-body { padding: 50px 0 60px; }
+    .vert-footer-grid { display: grid; grid-template-columns: 1.6fr 1fr 1fr 1.4fr; gap: 50px; }
+    .vert-footer-brand .vert-footer-logo { display: inline-block; margin-bottom: 20px; }
+    .vert-footer-brand .vert-footer-logo img { height: 42px; width: auto; }
+    .vert-footer-tagline { font-size: 0.9rem; line-height: 1.75; color: rgba(255, 255, 255, 0.6); margin-bottom: 24px; max-width: 320px; }
+    .vert-footer-socials { display: flex; gap: 10px; margin-bottom: 24px; flex-wrap: wrap; }
+    .vert-footer-social { width: 42px; height: 42px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, 0.15); color: rgba(255, 255, 255, 0.7); display: inline-flex; align-items: center; justify-content: center; font-size: 0.95rem; transition: all 0.3s ease; position: relative; overflow: hidden; }
+    .vert-footer-social::before { content: ''; position: absolute; inset: 0; background: #f26b21; border-radius: 50%; transform: scale(0); transition: transform 0.35s cubic-bezier(0.25, 0.46, 0.45, 0.94); }
+    .vert-footer-social i { position: relative; z-index: 1; }
+    .vert-footer-social:hover { color: #ffffff; border-color: #f26b21; transform: translateY(-3px); }
+    .vert-footer-social:hover::before { transform: scale(1); }
+    .vert-footer-status { display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; background: rgba(34, 197, 94, 0.08); border: 1px solid rgba(34, 197, 94, 0.25); border-radius: var(--radius-pill); font-size: 0.75rem; font-weight: 500; color: rgba(255, 255, 255, 0.85); }
+    .vert-footer-status-dot { width: 7px; height: 7px; border-radius: 50%; background: #22c55e; box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.22); animation: vertStatusPulse 2.4s ease-in-out infinite; }
+    @keyframes vertStatusPulse { 0%, 100% { box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.22); } 50% { box-shadow: 0 0 0 6px rgba(34, 197, 94, 0.05); } }
+    .vert-footer-col h4 { font-family: 'Inter', sans-serif; font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.16em; color: #f26b21; margin-bottom: 22px; }
+    .vert-footer-col ul { list-style: none; }
+    .vert-footer-col ul li { margin-bottom: 14px; font-size: 0.9rem; }
+    .vert-footer-col ul a { color: rgba(255, 255, 255, 0.7); position: relative; display: inline-block; transition: color 0.25s ease; }
+    .vert-footer-col ul a::after { content: ''; position: absolute; left: 0; bottom: -2px; width: 0; height: 1px; background: #f26b21; transition: width 0.3s ease; }
+    .vert-footer-col ul a:hover { color: #ffffff; }
+    .vert-footer-col ul a:hover::after { width: 100%; }
+    .vert-footer-contact-list { list-style: none; margin-bottom: 24px; }
+    .vert-footer-contact-list li { display: flex; align-items: flex-start; gap: 12px; font-size: 0.88rem; color: rgba(255, 255, 255, 0.75); margin-bottom: 12px; line-height: 1.5; }
+    .vert-footer-contact-list li i { color: #f26b21; font-size: 0.85rem; margin-top: 3px; flex-shrink: 0; width: 16px; }
+    .vert-footer-contact-list li a { color: rgba(255, 255, 255, 0.75); transition: color 0.2s; }
+    .vert-footer-contact-list li a:hover { color: #f26b21; }
+    .vert-footer-trust { display: flex; gap: 20px; flex-wrap: wrap; padding: 30px 0 0; margin-top: 40px; border-top: 1px solid rgba(255, 255, 255, 0.08); }
+    .vert-footer-trust-item { display: inline-flex; align-items: center; gap: 10px; font-size: 0.82rem; color: rgba(255, 255, 255, 0.6); font-weight: 500; }
+    .vert-footer-trust-item i { color: #f26b21; font-size: 0.9rem; }
+    .vert-footer-bottom { background: rgba(0, 0, 0, 0.25); border-top: 1px solid rgba(255, 255, 255, 0.06); padding: 22px 0; }
+    .vert-footer-bottom-inner { display: flex; align-items: center; justify-content: space-between; gap: 20px; flex-wrap: wrap; }
+    .vert-footer-copy { font-size: 0.8rem; color: rgba(255, 255, 255, 0.5); }
+    .vert-footer-legal { list-style: none; display: flex; gap: 24px; }
+    .vert-footer-legal a { font-size: 0.8rem; color: rgba(255, 255, 255, 0.5); transition: color 0.2s; }
+    .vert-footer-legal a:hover { color: #f26b21; }
+
+    /* Responsive */
+    @media (max-width: 900px) {
+      .header-search-wrapper { display: none; }
+      .menu-toggle { display: block; }
+      .header-actions .btn-signin,
+      .header-actions .btn-dashboard { display: none; }
+      .agency-grid { grid-template-columns: 1fr; }
+      .listing-hero { padding: 50px 0 30px; }
+    }
+    @media (max-width: 768px) {
+      .vert-footer-cta-inner { flex-direction: column; align-items: flex-start; gap: 24px; }
+      .vert-footer-cta-actions { width: 100%; }
+      .vert-footer-btn { flex: 1; justify-content: center; }
+      .vert-footer-grid { grid-template-columns: 1fr; gap: 36px; }
+      .vert-footer-bottom-inner { flex-direction: column; text-align: center; gap: 14px; }
+      .vert-footer-legal { justify-content: center; flex-wrap: wrap; gap: 16px; }
+      .agency-card { padding: 20px; gap: 16px; }
+      .agency-card-logo { width: 64px; height: 64px; border-radius: 14px; font-size: 1.4rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ===== HEADER ===== -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="index" class="logo-container">
+        <img src="image/vertted-logo.jpeg" alt="Vertted Logo" class="logo-img" />
+      </a>
+      <div class="header-search-wrapper">
+        <input type="text" id="headerSearchInput" placeholder="Search for services..." />
+        <button type="button" class="header-search-icon-btn" onclick="handleHeaderSearch()">
+          <i class="fas fa-search"></i>
+        </button>
+      </div>
+      <div class="header-actions">
+        <button class="btn-signin" id="signInBtn" onclick="window.location.href='portal/client/login'">Sign in</button>
+        <a href="portal/client/dashboard" class="btn-dashboard" id="dashboardBtn" style="display:none;">
+          <i class="fas fa-th-large"></i> Dashboard
+        </a>
+        <button class="btn-primary-dark" onclick="window.location.href='agencies'">Hire The Agency</button>
+        <button class="menu-toggle" id="menuToggle" aria-label="Toggle menu"><i class="fas fa-bars"></i></button>
+      </div>
+    </div>
+
+    <div class="mobile-menu" id="mobileMenu">
+      <div class="container">
+        <div class="mobile-menu-inner">
+          <button class="mobile-menu-item" id="mobileSignInBtn" onclick="window.location.href='portal/client/login'">
+            <i class="fas fa-sign-in-alt"></i> Sign in
+          </button>
+          <a class="mobile-menu-item" id="mobileDashboardBtn" href="portal/client/dashboard" style="display:none;">
+            <i class="fas fa-th-large"></i> Dashboard
+          </a>
+          <button class="mobile-menu-item primary" onclick="window.location.href='agencies'">
+            <i class="fas fa-briefcase"></i> Hire The Agency
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===== HERO ===== -->
+  <section class="listing-hero">
+    <div class="container">
+      <span class="listing-eyebrow">Curated agency partners</span>
+      <h1>Find the right <em>agency</em> for your next project.</h1>
+      <p>Verified teams with proven track records. Browse our curated network of agencies and start a conversation.</p>
+    </div>
+  </section>
+
+  <!-- ===== MAIN ===== -->
+  <section class="listing-main">
+    <div class="container">
+      <div class="listing-toolbar">
+        <div class="listing-search">
+          <i class="fas fa-search"></i>
+          <input type="text" id="agencySearchInput" placeholder="Search agencies by name, location, or specialty…" />
+        </div>
+        <select class="listing-sort" id="agencySort">
+          <option value="name">Sort by name</option>
+          <option value="newest">Newest first</option>
+          <option value="rating">Highest rated</option>
+        </select>
+      </div>
+
+      <div class="listing-stats-row">
+        <div class="listing-count" id="listingCount"></div>
+      </div>
+
+      <div id="gridState" class="listing-state">
+        <div class="icon"><div class="state-spinner"></div></div>
+        <h2>Loading agencies…</h2>
+        <p>Fetching the latest agencies from Vertted.</p>
+      </div>
+
+      <div class="agency-grid" id="agencyGrid" style="display:none;"></div>
+    </div>
+  </section>
+
+  <!-- ===== FOOTER ===== -->
+  <footer class="vert-footer">
+    <div class="vert-footer-inner">
+      <div class="vert-footer-cta">
+        <div class="container">
+          <div class="vert-footer-cta-inner">
+            <div>
+              <span class="vert-footer-eyebrow">Ready when you are</span>
+              <h3>Let’s build your <em>next great thing.</em></h3>
+            </div>
+            <div class="vert-footer-cta-actions">
+              <a href="mailto:support@vertted.com" class="vert-footer-btn vert-footer-btn-solid">
+                <i class="fas fa-headset"></i> Contact support
+              </a>
+              <a href="index" class="vert-footer-btn vert-footer-btn-ghost">
+                <i class="fas fa-comment-dots"></i> Chat with AI
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="vert-footer-ornament">
+        <span></span>
+        <i class="fas fa-asterisk"></i>
+        <span></span>
+      </div>
+
+      <div class="vert-footer-body">
+        <div class="container">
+          <div class="vert-footer-grid">
+            <div class="vert-footer-brand">
+              <a href="index" class="vert-footer-logo">
+                <img src="image/vertted-logo.jpeg" alt="Vertted">
+              </a>
+              <p class="vert-footer-tagline">
+                A curated freelance marketplace where verified talent and ambitious teams meet. Every profile is vetted. Every review is human-moderated.
+              </p>
+              <div class="vert-footer-socials">
+                <a href="#" class="vert-footer-social"><i class="fab fa-instagram"></i></a>
+                <a href="#" class="vert-footer-social"><i class="fab fa-linkedin-in"></i></a>
+                <a href="#" class="vert-footer-social"><i class="fab fa-facebook-f"></i></a>
+                <a href="#" class="vert-footer-social"><i class="fab fa-youtube"></i></a>
+                <a href="#" class="vert-footer-social"><i class="fab fa-tiktok"></i></a>
+                <a href="#" class="vert-footer-social"><i class="fab fa-dribbble"></i></a>
+              </div>
+              <div class="vert-footer-status">
+                <span class="vert-footer-status-dot"></span>
+                All systems operational
+              </div>
+            </div>
+
+            <div class="vert-footer-col">
+              <h4>Explore</h4>
+              <ul>
+                <li><a href="service">Explore services</a></li>
+                <li><a href="#">Find freelancers</a></li>
+                <li><a href="agencies">Hire the agency</a></li>
+                <li><a href="#">How it works</a></li>
+                <li><a href="#">Verified reviews</a></li>
+              </ul>
+            </div>
+
+            <div class="vert-footer-col">
+              <h4>For freelancers</h4>
+              <ul>
+                <li><a href="#">Join as freelancer</a></li>
+                <li><a href="#">Get verified</a></li>
+                <li><a href="#">Build your gig</a></li>
+                <li><a href="#">Freelancer</a></li>
+              </ul>
+            </div>
+
+            <div class="vert-footer-col">
+              <h4>Get in touch</h4>
+              <ul class="vert-footer-contact-list">
+                <li><i class="fas fa-envelope"></i><a href="mailto:support@vertted.com">support@vertted.com</a></li>
+                <li><i class="fas fa-headset"></i><a href="tel:+10000000000">+1 (000) 000-0000</a></li>
+                <li><i class="fab fa-whatsapp"></i><a href="#">WhatsApp support</a></li>
+                <li><i class="fas fa-clock"></i><span>24/7</span></li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="vert-footer-trust">
+            <div class="vert-footer-trust-item"><i class="fas fa-shield-halved"></i> Admin-verified profiles</div>
+            <div class="vert-footer-trust-item"><i class="fas fa-lock"></i> Secure &amp; private by design</div>
+            <div class="vert-footer-trust-item"><i class="fas fa-star"></i> Every review human-moderated</div>
+            <div class="vert-footer-trust-item"><i class="fas fa-bolt"></i> First reply within hours</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="vert-footer-bottom">
+        <div class="container">
+          <div class="vert-footer-bottom-inner">
+            <p class="vert-footer-copy">© 2026 Vertted. All rights reserved. Made with care for great work.</p>
+            <ul class="vert-footer-legal">
+              <li><a href="#">Privacy</a></li>
+              <li><a href="#">Terms</a></li>
+              <li><a href="#">Cookies</a></li>
+              <li><a href="#">Security</a></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-app.js";
+    import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-auth.js";
+    import {
+      getFirestore, collection, getDocs,
+      doc, getDoc, query, where, limit
+    } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyDsL6tQHjXqTK0NTSDgb6SMS_1_ode2whQ",
+      authDomain: "vertted-28f7f.firebaseapp.com",
+      projectId: "vertted-28f7f",
+      storageBucket: "vertted-28f7f.firebasestorage.app",
+      messagingSenderId: "912377837951",
+      appId: "1:912377837951:web:c5550721e51b2a3a5f824a",
+      measurementId: "G-Q4FQ96Q25T"
+    };
+
+    const app  = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db   = getFirestore(app);
+
+    const $ = (id) => document.getElementById(id);
+
+    let allAgencies = [];
+    let filteredAgencies = [];
+    let currentUser = null;
+
+    // ==========================================
+    // Helpers
+    // ==========================================
+    function escapeHTML(s) {
+      return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    }
+    function escapeAttr(s) {
+      return String(s ?? '').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+    }
+    function initials(name) {
+      return (name || 'A').trim().charAt(0).toUpperCase();
+    }
+    function isPublicAgency(a) {
+      // If the doc has a status field, respect it. Otherwise show all.
+      if (!a.status) return true;
+      return ['active', 'approved', 'live', 'published'].includes(String(a.status).toLowerCase());
+    }
+
+    // ==========================================
+    // Load all agencies
+    // ==========================================
+    async function loadAgencies() {
+      try {
+        const snap = await getDocs(collection(db, 'agencies'));
+        allAgencies = [];
+        snap.forEach(d => {
+          const data = d.data();
+          if (!isPublicAgency(data)) return;
+          allAgencies.push({ id: d.id, ...data });
+        });
+        applyFilters();
+        hideState();
+      } catch (err) {
+        console.error('Agencies load failed:', err);
+        showStateError(
+          'Could not load agencies',
+          'Something went wrong. Please try again in a moment.'
+        );
+      }
+    }
+
+    function hideState() {
+      $('gridState').style.display = 'none';
+      $('agencyGrid').style.display = '';
+    }
+
+    function showStateError(title, message) {
+      $('gridState').style.display = '';
+      $('agencyGrid').style.display = 'none';
+      $('gridState').innerHTML = `
+        <div class="icon"><i class="fas fa-triangle-exclamation"></i></div>
+        <h2>${escapeHTML(title)}</h2>
+        <p>${escapeHTML(message)}</p>
+        <div class="listing-state-actions">
+          <a href="index"><i class="fas fa-house"></i> Go home</a>
+        </div>
+      `;
+    }
+
+    // ==========================================
+    // Filter + sort
+    // ==========================================
+    function applyFilters() {
+      const search = ($('agencySearchInput').value || '').trim().toLowerCase();
+      const sort = $('agencySort').value;
+
+      filteredAgencies = allAgencies.filter(a => {
+        if (!search) return true;
+        const hay = [
+          a.agencyName, a.displayName, a.headline, a.tagline,
+          a.location, a.bio, a.about, a.description,
+          ...(Array.isArray(a.tags) ? a.tags : [])
+        ].filter(Boolean).join(' ').toLowerCase();
+        return hay.includes(search);
+      });
+
+      if (sort === 'name') {
+        filteredAgencies.sort((a, b) => {
+          const an = (a.agencyName || a.displayName || '').toLowerCase();
+          const bn = (b.agencyName || b.displayName || '').toLowerCase();
+          return an.localeCompare(bn);
+        });
+      } else if (sort === 'newest') {
+        filteredAgencies.sort((a, b) =>
+          (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0)
+        );
+      } else if (sort === 'rating') {
+        filteredAgencies.sort((a, b) =>
+          (Number(b.ratingAvg) || 0) - (Number(a.ratingAvg) || 0)
+        );
+      }
+
+      renderGrid();
+    }
+
+    // ==========================================
+    // Render
+    // ==========================================
+    function renderGrid() {
+      const grid = $('agencyGrid');
+      const count = $('listingCount');
+
+      if (allAgencies.length === 0) {
+        count.innerHTML = '';
+        $('gridState').style.display = '';
+        $('agencyGrid').style.display = 'none';
+        $('gridState').innerHTML = `
+          <div class="icon"><i class="fas fa-building"></i></div>
+          <h2>No agencies yet</h2>
+          <p>Agencies will appear here as they join Vertted. Check back soon.</p>
+        `;
+        return;
+      }
+
+      if (filteredAgencies.length === 0) {
+        count.innerHTML = `<strong>0</strong> agencies match your search`;
+        grid.style.display = 'none';
+        $('gridState').style.display = '';
+        $('gridState').innerHTML = `
+          <div class="icon"><i class="fas fa-magnifying-glass"></i></div>
+          <h2>No matches</h2>
+          <p>Try a different search term, or clear the search to see all agencies.</p>
+          <div class="listing-state-actions">
+            <a href="#" id="clearSearchLink"><i class="fas fa-times"></i> Clear search</a>
+          </div>
+        `;
+        $('clearSearchLink')?.addEventListener('click', (e) => {
+          e.preventDefault();
+          $('agencySearchInput').value = '';
+          applyFilters();
+        });
+        return;
+      }
+
+      count.innerHTML = `<strong>${filteredAgencies.length}</strong> agenc${filteredAgencies.length === 1 ? 'y' : 'ies'} available`;
+
+      $('gridState').style.display = 'none';
+      grid.style.display = '';
+
+      grid.innerHTML = filteredAgencies.map(a => {
+        const name = a.agencyName || a.displayName || 'Agency';
+        const headline = a.headline || a.tagline || '';
+        const location = a.location || '';
+        const teamSize = a.teamSize || '';
+        const rating = Number(a.ratingAvg) || 0;
+        const ratingCount = Number(a.ratingCount) || 0;
+
+        const metaBits = [];
+        if (location) metaBits.push(`<span><i class="fas fa-map-marker-alt"></i> ${escapeHTML(location)}</span>`);
+        if (teamSize) metaBits.push(`<span><i class="fas fa-users"></i> ${escapeHTML(teamSize)}</span>`);
+        if (rating > 0) {
+          metaBits.push(`<span class="star-rating"><i class="fas fa-star"></i> ${rating.toFixed(1)}${ratingCount ? ` <span style="color:var(--text-muted);font-weight:500;">(${ratingCount})</span>` : ''}</span>`);
+        }
+
+        return `
+          <a class="agency-card" href="portal/agency/bio?id=${encodeURIComponent(a.id)}" data-id="${escapeAttr(a.id)}">
+            <div class="agency-card-logo">
+              ${a.logoUrl
+                ? `<img src="${escapeAttr(a.logoUrl)}" alt="${escapeAttr(name)}" loading="lazy">`
+                : escapeHTML(initials(name))}
+            </div>
+            <div class="agency-card-body">
+              <div class="agency-card-name">
+                ${escapeHTML(name)} <i class="fas fa-check-circle" title="Verified agency"></i>
+              </div>
+              ${headline ? `<div class="agency-card-headline">${escapeHTML(headline)}</div>` : ''}
+              ${metaBits.length ? `<div class="agency-card-meta">${metaBits.join('')}</div>` : ''}
+              <div class="agency-card-cta">View agency <i class="fas fa-arrow-right"></i></div>
+            </div>
+          </a>
+        `;
+      }).join('');
+    }
+
+    // ==========================================
+    // Wire up controls
+    // ==========================================
+    $('agencySearchInput').addEventListener('input', applyFilters);
+    $('agencySort').addEventListener('change', applyFilters);
+
+    // ==========================================
+    // Header search + mobile menu (same as bio)
+    // ==========================================
+    window.handleHeaderSearch = function () {
+      const q = $('headerSearchInput').value.trim();
+      window.location.href = q ? `service?q=${encodeURIComponent(q)}` : 'service';
+    };
+    $('headerSearchInput').addEventListener('keypress', (e) => {
+      if (e.key === 'Enter') window.handleHeaderSearch();
+    });
+
+    (function wireMobileMenu() {
+      const toggle = $('menuToggle');
+      const menu = $('mobileMenu');
+      if (!toggle || !menu) return;
+      toggle.addEventListener('click', (e) => {
+        e.stopPropagation();
+        menu.classList.toggle('open');
+      });
+      menu.addEventListener('click', (e) => {
+        if (e.target.closest('a, button')) {
+          setTimeout(() => menu.classList.remove('open'), 50);
+        }
+      });
+      document.addEventListener('click', (e) => {
+        if (!menu.classList.contains('open')) return;
+        if (menu.contains(e.target) || toggle.contains(e.target)) return;
+        menu.classList.remove('open');
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') menu.classList.remove('open');
+      });
+    })();
+
+    // ==========================================
+    // Header auth toggle — resolves role + dashboard target
+    // ==========================================
+    async function findAgencyByAuthUid(uid) {
+      try {
+        const byId = await getDoc(doc(db, 'agencies', uid));
+        if (byId.exists()) return byId;
+      } catch (e) {}
+      try {
+        const qs = await getDocs(query(collection(db, 'agencies'), where('uid', '==', uid), limit(1)));
+        if (!qs.empty) return qs.docs[0];
+      } catch (e) {}
+      return null;
+    }
+
+    async function resolveDashboardHref(uid) {
+      if (await findAgencyByAuthUid(uid)) return 'portal/agency/dashboard';
+
+      try {
+        const pSnap = await getDoc(doc(db, 'profiles', uid));
+        if (pSnap.exists()) {
+          const p = pSnap.data();
+          const role = String(p.role || p.userType || p.accountType || p.type || '').toLowerCase();
+          if (['freelancer','seller','provider','talent'].includes(role)) return 'portal/freelancer/dashboard';
+          if (['client','buyer','customer','employer'].includes(role))  return 'portal/client/dashboard';
+          if (p.isFreelancer === true || p.isSeller === true) return 'portal/freelancer/dashboard';
+          if (p.isClient === true || p.isBuyer === true)       return 'portal/client/dashboard';
+        }
+      } catch (e) {}
+
+      try {
+        const gq = query(collection(db, 'gigs'), where('ownerUid', '==', uid), limit(1));
+        const gs = await getDocs(gq);
+        if (!gs.empty) return 'portal/freelancer/dashboard';
+      } catch (e) {}
+
+      return 'portal/client/dashboard';
+    }
+
+    function updateHeaderAuth(user) {
+      const signIn  = $('signInBtn');
+      const dash    = $('dashboardBtn');
+      const mSignIn = $('mobileSignInBtn');
+      const mDash   = $('mobileDashboardBtn');
+      if (!signIn || !dash) return;
+
+      if (user) {
+        signIn.style.display = 'none';
+        dash.style.display   = 'inline-flex';
+        resolveDashboardHref(user.uid).then(href => {
+          dash.href = href;
+          if (mDash) mDash.href = href;
+        }).catch(() => {
+          dash.href = 'portal/client/dashboard';
+          if (mDash) mDash.href = 'portal/client/dashboard';
+        });
+        if (mSignIn) mSignIn.style.display = 'none';
+        if (mDash)   mDash.style.display   = 'flex';
+      } else {
+        signIn.style.display = '';
+        dash.style.display   = 'none';
+        if (mSignIn) mSignIn.style.display = 'flex';
+        if (mDash)   mDash.style.display   = 'none';
+      }
+    }
+
+    onAuthStateChanged(auth, (user) => {
+      currentUser = user;
+      updateHeaderAuth(user);
+    });
+
+    // ==========================================
+    // Boot
+    // ==========================================
+    loadAgencies();
+  </script>
+</body>
+</html>
