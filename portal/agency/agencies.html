@@ -563,7 +563,7 @@
         }
 
         return `
-          <a class="agency-card" href="portal/agency/bio?id=${encodeURIComponent(a.id)}" data-id="${escapeAttr(a.id)}">
+          <a class="agency-card" href="bio?id=${encodeURIComponent(a.id)}" data-id="${escapeAttr(a.id)}">
             <div class="agency-card-logo">
               ${a.logoUrl
                 ? `<img src="${escapeAttr(a.logoUrl)}" alt="${escapeAttr(name)}" loading="lazy">`
