@@ -823,6 +823,12 @@
 
       loadMessages(threadId);
       renderThreads();
+
+    $('convBackBtn').addEventListener('click', () => {
+  // ... existing code
+  if (window.__setActiveThread) window.__setActiveThread(null);
+});
+
     }
 
     // ==========================================
@@ -1264,5 +1270,7 @@
       unsubMessages?.();
     });
   </script>
+  <!-- In-app notifications (toast + inbox badge) -->
+<script type="module" src="/portal/notification-bell.js"></script>
 </body>
 </html>
