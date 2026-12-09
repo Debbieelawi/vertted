@@ -144,6 +144,8 @@
       font-weight: 600;
       color: var(--primary);
     }
+    .label-hint { font-weight: 400; color: var(--text-muted); font-size: .78rem; margin-left: 2px; }
+
     .form-input-wrap {
       display: flex;
       align-items: center;
@@ -172,6 +174,70 @@
       color: var(--text-main);
     }
     .form-input-wrap input::placeholder { color: #a5a2b0; }
+
+    /* Select */
+    .form-select-wrap {
+      display: flex;
+      align-items: center;
+      background: var(--white);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 0 14px;
+      transition: border-color .2s, box-shadow .2s;
+    }
+    .form-select-wrap:focus-within {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(30,43,79,.08);
+    }
+    .form-select-wrap i {
+      color: var(--text-muted);
+      font-size: .9rem;
+      margin-right: 10px;
+    }
+    .form-select-wrap select {
+      flex: 1;
+      border: 0; outline: 0;
+      background: transparent;
+      padding: 13px 20px 13px 0;
+      font-family: 'Inter', sans-serif;
+      font-size: .95rem;
+      color: var(--text-main);
+      appearance: none;
+      -webkit-appearance: none;
+      background-image: url("data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2210%22%20height%3D%226%22%20viewBox%3D%220%200%2010%206%22%3E%3Cpath%20fill%3D%22%23666%22%20d%3D%22M0%200l5%206%205-6z%22%2F%3E%3C%2Fsvg%3E");
+      background-repeat: no-repeat;
+      background-position: right 2px center;
+      background-size: 10px;
+      cursor: pointer;
+    }
+    .form-select-wrap select:invalid { color: #a5a2b0; }
+
+    /* Textarea */
+    .form-textarea-wrap {
+      display: flex;
+      background: var(--white);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 12px 14px;
+      transition: border-color .2s, box-shadow .2s;
+    }
+    .form-textarea-wrap:focus-within {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(30,43,79,.08);
+    }
+    .form-textarea-wrap textarea {
+      flex: 1;
+      border: 0; outline: 0;
+      background: transparent;
+      font-family: 'Inter', sans-serif;
+      font-size: .95rem;
+      color: var(--text-main);
+      resize: vertical;
+      min-height: 60px;
+      line-height: 1.5;
+    }
+    .form-textarea-wrap textarea::placeholder { color: #a5a2b0; }
+
     .toggle-pass {
       color: var(--text-muted);
       font-size: .9rem;
@@ -180,6 +246,29 @@
     }
     .toggle-pass:hover { color: var(--primary); }
 
+    /* 2-column grid */
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+
+    /* Signup section */
+    .signup-section {
+      display: none;
+      flex-direction: column;
+      gap: 14px;
+    }
+    body.signup-mode .signup-section { display: flex; }
+    .signup-section-title {
+      display: flex; align-items: center; gap: 8px;
+      font-size: .72rem; font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .06em;
+      color: var(--text-muted);
+      padding-top: 14px;
+      border-top: 1px solid var(--border-color);
+      margin-top: 6px;
+    }
+    .signup-section-title i { color: var(--accent); font-size: .85rem; }
+
+    /* Helpers */
     .form-helpers {
       display: flex;
       justify-content: space-between;
@@ -302,19 +391,22 @@
     }
     .auth-banner i { font-size: .95rem; }
 
-    /* Signup-only extras */
+    /* Show/hide by mode */
     .signup-only { display: none; }
     body.signup-mode .signup-only { display: flex; }
     body.signup-mode .signin-only { display: none; }
 
-    /* Terms */
+    /* Terms note */
     .terms-note {
+      display: none;
       font-size: .78rem;
       color: var(--text-muted);
       text-align: center;
-      margin-top: 4px;
+      margin-top: 8px;
       line-height: 1.5;
     }
+    body.signup-mode .terms-note { display: block; }
+    .terms-note i { color: var(--accent); margin-right: 4px; }
     .terms-note a { color: var(--accent); font-weight: 500; }
 
     /* Reset modal */
@@ -382,6 +474,9 @@
       .auth-brand { display: none; }
       .auth-form-panel { padding: 40px 24px; }
     }
+    @media (max-width: 500px) {
+      .form-grid { grid-template-columns: 1fr; }
+    }
   </style>
 </head>
 <body>
@@ -391,7 +486,7 @@
     <!-- ===== BRAND PANEL ===== -->
     <section class="auth-brand">
       <div class="auth-brand-logo">
-        <a href="../index.html"><img src="../../image/vertted-logo.png" alt="Vertted" /></a>
+        <a href="../../index"><img src="../../image/vertted-logo.jpeg" alt="Vertted" /></a>
       </div>
 
       <div class="auth-brand-hero">
@@ -463,7 +558,95 @@
           </div>
         </div>
 
-        <!-- Helpers -->
+        <!-- ===== About your work (signup only) ===== -->
+        <div class="signup-section">
+
+          <div class="signup-section-title">
+            <i class="fas fa-briefcase"></i> About your work
+          </div>
+
+          <div class="form-grid">
+            <div class="form-row">
+              <label for="categoryInput">Primary category</label>
+              <div class="form-select-wrap">
+                <i class="fas fa-tag"></i>
+                <select id="categoryInput" required>
+                  <option value="" disabled selected>Choose…</option>
+                  <option value="web-development">Web Development</option>
+                  <option value="mobile-development">Mobile Development</option>
+                  <option value="ui-ux-design">UI/UX Design</option>
+                  <option value="graphic-design">Graphic Design</option>
+                  <option value="content-writing">Content Writing</option>
+                  <option value="copywriting">Copywriting</option>
+                  <option value="seo-marketing">SEO &amp; Marketing</option>
+                  <option value="video-animation">Video &amp; Animation</option>
+                  <option value="photography">Photography</option>
+                  <option value="data-analytics">Data &amp; Analytics</option>
+                  <option value="business-consulting">Business Consulting</option>
+                  <option value="other">Other</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-row">
+              <label for="yearsInput">Years of experience</label>
+              <div class="form-input-wrap">
+                <i class="fas fa-calendar"></i>
+                <input type="number" id="yearsInput" min="0" max="60" step="1" placeholder="e.g. 3" required />
+              </div>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <label for="skillsInput">Skills <span class="label-hint">(comma separated)</span></label>
+            <div class="form-input-wrap">
+              <i class="fas fa-code"></i>
+              <input type="text" id="skillsInput" placeholder="e.g. React, Node.js, UI Design" required />
+            </div>
+          </div>
+
+          <div class="form-grid">
+            <div class="form-row">
+              <label for="rateInput">Hourly rate (USD) <span class="label-hint">(optional)</span></label>
+              <div class="form-input-wrap">
+                <i class="fas fa-dollar-sign"></i>
+                <input type="number" id="rateInput" min="0" max="10000" step="1" placeholder="e.g. 50" />
+              </div>
+            </div>
+
+            <div class="form-row">
+              <label for="availabilityInput">Availability <span class="label-hint">(optional)</span></label>
+              <div class="form-select-wrap">
+                <i class="fas fa-clock"></i>
+                <select id="availabilityInput">
+                  <option value="" selected>Choose…</option>
+                  <option value="full-time">Full-time (30+ hrs/week)</option>
+                  <option value="part-time">Part-time (10–30 hrs/week)</option>
+                  <option value="project-based">Project-based</option>
+                  <option value="weekends">Weekends only</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <label for="bioInput">Short bio <span class="label-hint">(optional)</span></label>
+            <div class="form-textarea-wrap">
+              <textarea id="bioInput" rows="3" maxlength="500" placeholder="Tell clients a bit about yourself and your work…"></textarea>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <label for="portfolioInput">Portfolio URL <span class="label-hint">(optional)</span></label>
+            <div class="form-input-wrap">
+              <i class="fas fa-link"></i>
+              <input type="url" id="portfolioInput" placeholder="https://yourportfolio.com" />
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Helpers (signin only) -->
         <div class="form-helpers signin-only">
           <label><input type="checkbox" id="rememberMe" /> Remember me</label>
           <a href="#" id="forgotLink">Forgot password?</a>
@@ -478,6 +661,11 @@
         <button type="submit" class="btn-primary-full" id="submitBtn">
           <span id="submitLabel">Sign in</span>
         </button>
+
+        <!-- Approval note (signup only) -->
+        <p class="terms-note">
+          <i class="fas fa-info-circle"></i> New accounts are reviewed by our team before approval. This usually takes less than 24 hours.
+        </p>
       </form>
 
       <!-- Divider -->
@@ -564,7 +752,10 @@
     let toastTimer;
 
     // ---- Mode ----
-    let mode = 'signin'; // 'signin' | 'signup'
+    let mode = 'signin';
+    let authMethod = null;            // 'email-signin' | 'email-signup' | 'google'
+    let suppressAuthRedirect = false;
+    let isRedirecting = false;
 
     function setMode(next) {
       mode = next;
@@ -658,26 +849,122 @@
       return map[code] || (err?.message || 'Something went wrong. Please try again.');
     }
 
-    // ---- Ensure profile doc exists ----
-    async function ensureProfile(user, extra = {}) {
+    // ==========================================
+    // Profile helpers
+    // ==========================================
+    function computeProfileStrength(p) {
+      let score = 0;
+      if (p.displayName) score += 10;
+      if (p.photoURL) score += 10;
+      if (p.category) score += 15;
+      if (Number(p.yearsOfExperience) > 0) score += 10;
+      if (Array.isArray(p.skills) && p.skills.length > 0) score += 15;
+      if (Number(p.hourlyRate) > 0) score += 10;
+      if (p.bio && p.bio.length > 20) score += 15;
+      if (p.portfolioUrl) score += 15;
+      return score;
+    }
+
+    // Creates a NEW pending profile. Never overwrites an existing one.
+    async function createFreelancerProfile(user, data) {
       const ref = doc(db, 'profiles', user.uid);
-      const snap = await getDoc(ref);
-      if (!snap.exists()) {
+      const existing = await getDoc(ref);
+      if (existing.exists()) {
+        // Signup should not overwrite an existing profile.
+        return ref;
+      }
+      const payload = {
+        displayName: data.displayName || user.displayName || (user.email || '').split('@')[0] || 'Freelancer',
+        email: user.email || '',
+        photoURL: user.photoURL || '',
+        role: 'freelancer',
+        status: 'pending',
+        category: data.category || '',
+        yearsOfExperience: Number(data.yearsOfExperience) || 0,
+        skills: Array.isArray(data.skills) ? data.skills : [],
+        hourlyRate: Number(data.hourlyRate) > 0 ? Number(data.hourlyRate) : null,
+        bio: data.bio || '',
+        portfolioUrl: data.portfolioUrl || '',
+        availability: data.availability || '',
+        profileComplete: true,
+        headline: '',
+        online: true,
+        stats: { profileViews: 0, contactLeads: 0 },
+        signupMethod: data.signupMethod || 'email',
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp()
+      };
+      payload.profileStrength = computeProfileStrength(payload);
+      await setDoc(ref, payload);
+      return ref;
+    }
+
+    // Auto-recover: if an authenticated user has no profile, create a pending one
+    // so their state is consistent (rather than silently letting them through).
+    async function autoCreatePendingProfile(user) {
+      try {
+        const ref = doc(db, 'profiles', user.uid);
         await setDoc(ref, {
-          displayName: extra.displayName || user.displayName || (user.email || '').split('@')[0],
-          photoURL: extra.photoURL || user.photoURL || '',
+          displayName: user.displayName || (user.email || '').split('@')[0] || 'Freelancer',
+          email: user.email || '',
+          photoURL: user.photoURL || '',
+          role: 'freelancer',
+          status: 'pending',
+          profileComplete: false,
           headline: '',
           online: true,
           profileStrength: 10,
           stats: { profileViews: 0, contactLeads: 0 },
           createdAt: serverTimestamp(),
-          updatedAt: serverTimestamp()
-        });
+          updatedAt: serverTimestamp(),
+          signupMethod: 'recovered'
+        }, { merge: true });
+      } catch (err) {
+        console.error('autoCreatePendingProfile failed:', err);
       }
-      return ref;
     }
 
-    // ---- Submit handler ----
+    async function getProfileStatus(user) {
+      try {
+        const snap = await getDoc(doc(db, 'profiles', user.uid));
+        if (!snap.exists()) return { state: 'no-profile' };
+        const data = snap.data();
+        const status = String(data.status || data.approvalStatus || '').toLowerCase();
+
+        // ⚠️ LEGACY FALLBACK:
+        // Profiles created before the approval gate have no `status` field.
+        // We treat them as approved so existing freelancers aren't locked out.
+        //
+        // TODO: Run a one-time migration to set `status: 'approved'` on all
+        // existing freelancer profiles, then DELETE this fallback so the gate
+        // is strictly enforced for everyone.
+        if (!status) return { state: 'approved', legacy: true };
+
+        if (status === 'approved' || status === 'active') return { state: 'approved' };
+        if (status === 'rejected') return {
+          state: 'rejected',
+          reason: data.rejectionReason || data.rejectionNote || ''
+        };
+        return { state: 'pending' };
+      } catch (err) {
+        console.error('Status check failed:', err);
+        return { state: 'error' };
+      }
+    }
+
+    function redirectTo(state) {
+      if (isRedirecting) return;
+      isRedirecting = true;
+      submitBtn.disabled = true;
+      const target = state === 'approved' ? 'dashboard' :
+                     state === 'rejected' ? 'pending?state=rejected' :
+                     'pending';
+      window.location.href = target;
+    }
+
+    // ==========================================
+    // Submit handler
+    // ==========================================
     authForm.addEventListener('submit', async (e) => {
       e.preventDefault();
       hideBanner();
@@ -686,41 +973,93 @@
       const password = $('passwordInput').value;
       const name = $('nameInput').value.trim();
 
+      // ---- Validation ----
       if (!email || !/^\S+@\S+\.\S+$/.test(email)) {
         return showBanner('Please enter a valid email address.');
       }
       if (!password || password.length < 8) {
         return showBanner('Password must be at least 8 characters.');
       }
+
       if (mode === 'signup') {
         if (!name || name.length < 2) {
           return showBanner('Please enter your full name.');
         }
+        const category = $('categoryInput').value;
+        if (!category) {
+          return showBanner('Please choose a primary category.');
+        }
+        const yearsRaw = $('yearsInput').value;
+        const years = parseInt(yearsRaw, 10);
+        if (yearsRaw === '' || isNaN(years) || years < 0 || years > 60) {
+          return showBanner('Please enter years of experience (0–60).');
+        }
+        const skillsRaw = $('skillsInput').value.trim();
+        const skills = skillsRaw.split(',').map(s => s.trim()).filter(Boolean);
+        if (skills.length === 0) {
+          return showBanner('Please list at least one skill.');
+        }
         if (!$('agreeTerms').checked) {
           return showBanner('Please agree to the Terms & Privacy Policy to continue.');
+        }
+        const portfolioRaw = $('portfolioInput').value.trim();
+        if (portfolioRaw && !/^https?:\/\/.+/i.test(portfolioRaw)) {
+          return showBanner('Portfolio URL should start with http:// or https://');
         }
       }
 
       setSubmitting(true, mode === 'signup' ? 'Creating…' : 'Signing in…');
 
-      try {
-        // Persist session
-        const persistence = (mode === 'signin' && !$('rememberMe').checked)
-          ? browserSessionPersistence
-          : browserLocalPersistence;
-        await setPersistence(auth, persistence);
+      // ---- Signup flow (manual redirect — we need to create profile first) ----
+      if (mode === 'signup') {
+        authMethod = 'email-signup';
+        suppressAuthRedirect = true;
+        try {
+          const persistence = browserLocalPersistence;
+          await setPersistence(auth, persistence);
 
-        if (mode === 'signup') {
           const cred = await createUserWithEmailAndPassword(auth, email, password);
           await updateProfile(cred.user, { displayName: name });
-          await ensureProfile(cred.user, { displayName: name });
-          toast('Account created — welcome to Vertted!', 'success');
-        } else {
-          await signInWithEmailAndPassword(auth, email, password);
-          await ensureProfile(auth.currentUser);
-          toast('Signed in successfully', 'success');
+
+          const skills = $('skillsInput').value.split(',').map(s => s.trim()).filter(Boolean);
+          const years = parseInt($('yearsInput').value, 10) || 0;
+          const rate = parseFloat($('rateInput').value);
+          const availability = $('availabilityInput').value;
+
+          await createFreelancerProfile(cred.user, {
+            displayName: name,
+            category: $('categoryInput').value,
+            yearsOfExperience: years,
+            skills,
+            hourlyRate: !isNaN(rate) && rate > 0 ? rate : null,
+            bio: $('bioInput').value.trim(),
+            portfolioUrl: $('portfolioInput').value.trim(),
+            availability,
+            signupMethod: 'email'
+          });
+
+          toast('Account created — awaiting approval', 'success');
+          setTimeout(() => { window.location.href = 'pending'; }, 800);
+        } catch (err) {
+          console.error(err);
+          suppressAuthRedirect = false;
+          showBanner(friendlyError(err));
+          setSubmitting(false);
         }
-        // Redirect happens in onAuthStateChanged
+        return;
+      }
+
+      // ---- Sign-in flow (onAuthStateChanged handles the redirect) ----
+      authMethod = 'email-signin';
+      try {
+        const persistence = $('rememberMe').checked
+          ? browserLocalPersistence
+          : browserSessionPersistence;
+        await setPersistence(auth, persistence);
+
+        await signInWithEmailAndPassword(auth, email, password);
+        toast('Signed in successfully', 'success');
+        // Redirect handled by onAuthStateChanged
       } catch (err) {
         console.error(err);
         showBanner(friendlyError(err));
@@ -731,11 +1070,12 @@
     // ---- Google sign-in ----
     $('googleBtn').addEventListener('click', async () => {
       hideBanner();
+      authMethod = 'google';
       try {
         const provider = new GoogleAuthProvider();
-        const cred = await signInWithPopup(auth, provider);
-        await ensureProfile(cred.user);
+        await signInWithPopup(auth, provider);
         toast('Signed in with Google', 'success');
+        // Redirect handled by onAuthStateChanged
       } catch (err) {
         console.error(err);
         if (err.code !== 'auth/popup-closed-by-user') {
@@ -771,12 +1111,31 @@
       }
     });
 
-    // ---- Auth state → redirect ----
-    onAuthStateChanged(auth, (user) => {
-      if (user) {
-        // Give the toast a moment before redirecting
-        setTimeout(() => { window.location.href = 'dashboard'; }, 400);
+    // ==========================================
+    // Auth state → status-based redirect
+    // ==========================================
+    onAuthStateChanged(auth, async (user) => {
+      if (!user) return;
+      if (suppressAuthRedirect) return;  // Signup handler does its own redirect
+      if (isRedirecting) return;
+
+      const status = await getProfileStatus(user);
+
+      if (status.state === 'no-profile') {
+        if (authMethod === 'google') {
+          isRedirecting = true;
+          await auth.signOut().catch(() => {});
+          isRedirecting = false;
+          showBanner('No freelancer account found for that Google address. Please create one with the email form above.');
+          return;
+        }
+        // Email signin (or existing session) with no profile → recover as pending
+        await autoCreatePendingProfile(user);
+        redirectTo('pending');
+        return;
       }
+
+      redirectTo(status.state);
     });
 
     // ---- Init ----
