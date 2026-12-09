@@ -248,8 +248,8 @@
         </button>
       </div>
       <div class="header-actions">
-        <button class="btn-signin" id="signInBtn" onclick="window.location.href='portal/client/login'">Sign in</button>
-        <a href="portal/client/dashboard" class="btn-dashboard" id="dashboardBtn" style="display:none;">
+        <button class="btn-signin" id="signInBtn" onclick="window.location.href='../../portal/client/login'">Sign in</button>
+        <a href="../../portal/client/dashboard" class="btn-dashboard" id="dashboardBtn" style="display:none;">
           <i class="fas fa-th-large"></i> Dashboard
         </a>
         <button class="btn-primary-dark" onclick="window.location.href='portal/agency/agencies'">Hire The Agency</button>
@@ -260,7 +260,7 @@
     <div class="mobile-menu" id="mobileMenu">
       <div class="container">
         <div class="mobile-menu-inner">
-          <button class="mobile-menu-item" id="mobileSignInBtn" onclick="window.location.href='portal/client/login'">
+          <button class="mobile-menu-item" id="mobileSignInBtn" onclick="window.location.href='../../portal/client/login'">
             <i class="fas fa-sign-in-alt"></i> Sign in
           </button>
           <a class="mobile-menu-item" id="mobileDashboardBtn" href="portal/client/dashboard" style="display:none;">
@@ -686,10 +686,10 @@
         if (pSnap.exists()) {
           const p = pSnap.data();
           const role = String(p.role || p.userType || p.accountType || p.type || '').toLowerCase();
-          if (['freelancer','seller','provider','talent'].includes(role)) return 'portal/freelancer/dashboard';
-          if (['client','buyer','customer','employer'].includes(role))  return 'portal/client/dashboard';
-          if (p.isFreelancer === true || p.isSeller === true) return 'portal/freelancer/dashboard';
-          if (p.isClient === true || p.isBuyer === true)       return 'portal/client/dashboard';
+          if (['freelancer','seller','provider','talent'].includes(role)) return '../../portal/freelancer/dashboard';
+          if (['client','buyer','customer','employer'].includes(role))  return '../../portal/client/dashboard';
+          if (p.isFreelancer === true || p.isSeller === true) return '../../portal/freelancer/dashboard';
+          if (p.isClient === true || p.isBuyer === true)       return '../../portal/client/dashboard';
         }
       } catch (e) {}
 
@@ -699,7 +699,7 @@
         if (!gs.empty) return 'portal/freelancer/dashboard';
       } catch (e) {}
 
-      return 'portal/client/dashboard';
+      return '../../portal/client/dashboard';
     }
 
     function updateHeaderAuth(user) {
@@ -716,8 +716,8 @@
           dash.href = href;
           if (mDash) mDash.href = href;
         }).catch(() => {
-          dash.href = 'portal/client/dashboard';
-          if (mDash) mDash.href = 'portal/client/dashboard';
+          dash.href = '../../portal/client/dashboard';
+          if (mDash) mDash.href = '../../portal/client/dashboard';
         });
         if (mSignIn) mSignIn.style.display = 'none';
         if (mDash)   mDash.style.display   = 'flex';
