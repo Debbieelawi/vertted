@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Leave a review — Vertted</title>
+  <link rel="icon" href="data:,">
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Inter', sans-serif; background: #fafaf9; color: #1a1a24; line-height: 1.5; min-height: 100vh; }
+    a { text-decoration: none; color: inherit; }
+    button { font-family: 'Inter', sans-serif; cursor: pointer; border: none; background: none; }
+
+    :root {
+      --primary: #1e2b4f; --primary-dark: #151d36;
+      --accent: #f26b21; --accent-hover: #d95b17; --accent-soft: #fdf2e8;
+      --text-main: #1a1a24; --text-muted: #5e5e6b;
+      --border-color: #e5e3df; --white: #fff;
+      --shadow-sm: 0 4px 12px rgba(0,0,0,.05);
+      --shadow-md: 0 12px 32px rgba(0,0,0,.08);
+      --radius-pill: 50px; --radius-card: 24px;
+      --green: #22c55e; --red: #ef4444; --amber: #f59e0b; --star: #f59e0b;
+    }
+
+    .page-shell {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      padding: 40px 20px;
+    }
+    .page-wrap { max-width: 680px; margin: 0 auto; width: 100%; flex: 1; }
+
+    .brand-header { text-align: center; margin-bottom: 32px; }
+    .brand-header img { height: 44px; }
+
+    .review-card {
+      background: var(--white);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-card);
+      box-shadow: var(--shadow-md);
+      padding: 40px;
+    }
+
+    .page-head { margin-bottom: 28px; text-align: center; }
+    .page-head .eyebrow {
+      font-size: .72rem; font-weight: 700;
+      text-transform: uppercase; letter-spacing: .1em;
+      color: var(--accent);
+      margin-bottom: 8px;
+    }
+    .page-head h1 {
+      font-size: 1.8rem; font-weight: 700;
+      color: var(--primary);
+      line-height: 1.2;
+      margin-bottom: 8px;
+    }
+    .page-head p { font-size: .95rem; color: var(--text-muted); line-height: 1.55; }
+
+    .gig-context {
+      display: flex; align-items: center; justify-content: center;
+      gap: 8px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      padding: 10px 16px;
+      border-radius: 12px;
+      font-size: .85rem; font-weight: 600;
+      margin-bottom: 24px;
+    }
+
+    .form-group { margin-bottom: 22px; }
+    .form-group label {
+      display: block;
+      font-size: .85rem; font-weight: 600;
+      color: var(--primary);
+      margin-bottom: 8px;
+    }
+    .form-group label .hint {
+      font-weight: 400; color: var(--text-muted);
+      font-size: .78rem; margin-left: 4px;
+    }
+    .input, .textarea {
+      width: 100%;
+      padding: 13px 16px;
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      font-family: 'Inter', sans-serif;
+      font-size: .95rem;
+      outline: none;
+      transition: border-color .2s, box-shadow .2s;
+      background: var(--white);
+      color: var(--text-main);
+    }
+    .input:focus, .textarea:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(30,43,79,.08);
+    }
+    .textarea { min-height: 140px; resize: vertical; line-height: 1.55; }
+
+    /* Stars */
+    .stars-input {
+      display: flex;
+      gap: 6px;
+      justify-content: center;
+      padding: 12px 0;
+    }
+    .star-btn {
+      font-size: 2.4rem;
+      color: #d1cfc9;
+      transition: color .15s, transform .15s;
+      line-height: 1;
+    }
+    .star-btn:hover,
+    .star-btn.hover,
+    .star-btn.active {
+      color: var(--star);
+      transform: scale(1.1);
+    }
+    .rating-label {
+      text-align: center;
+      font-size: .85rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+      min-height: 20px;
+    }
+    .rating-label.has-value { color: var(--star); font-weight: 600; }
+
+    /* Tags */
+    .tags-input-wrap {
+      display: flex; flex-wrap: wrap; gap: 8px;
+      padding: 12px;
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      background: var(--white);
+      min-height: 50px;
+    }
+    .tag-chip {
+      padding: 5px 12px;
+      border-radius: 20px;
+      background: var(--white);
+      border: 1px solid var(--border-color);
+      font-size: .82rem; font-weight: 500;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all .2s;
+      user-select: none;
+    }
+    .tag-chip:hover { border-color: var(--accent); }
+    .tag-chip.selected {
+      background: var(--accent);
+      color: var(--white);
+      border-color: var(--accent);
+    }
+    .tags-help {
+      font-size: .75rem;
+      color: var(--text-muted);
+      margin-top: 6px;
+    }
+
+    .checkbox-row {
+      display: flex; align-items: flex-start; gap: 10px;
+      font-size: .85rem; color: var(--text-muted);
+      line-height: 1.5;
+      margin-bottom: 22px;
+    }
+    .checkbox-row input {
+      margin-top: 3px;
+      accent-color: var(--accent);
+      width: 16px; height: 16px;
+      flex-shrink: 0;
+    }
+
+    .btn-submit {
+      width: 100%;
+      padding: 15px 24px;
+      border-radius: var(--radius-pill);
+      background: var(--accent);
+      color: var(--white);
+      font-weight: 700;
+      font-size: 1rem;
+      transition: all .2s;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+    .btn-submit:hover:not(:disabled) {
+      background: var(--accent-hover);
+      transform: translateY(-1px);
+    }
+    .btn-submit:disabled { opacity: .6; cursor: not-allowed; }
+    .btn-submit .spinner {
+      width: 18px; height: 18px;
+      border: 2px solid rgba(255,255,255,.35);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin .7s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* States: loading / error / success / thanks */
+    .state-view {
+      text-align: center;
+      padding: 40px 20px;
+    }
+    .state-view .state-icon {
+      width: 80px; height: 80px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center; justify-content: center;
+      font-size: 2rem;
+      margin-bottom: 20px;
+    }
+    .state-view .state-icon.loading { background: var(--accent-soft); color: var(--accent); }
+    .state-view .state-icon.error { background: #fdeaea; color: var(--red); }
+    .state-view .state-icon.success { background: #e8f8ee; color: var(--green); }
+    .state-view h2 {
+      font-size: 1.4rem; font-weight: 700;
+      color: var(--primary);
+      margin-bottom: 8px;
+    }
+    .state-view p {
+      font-size: .95rem;
+      color: var(--text-muted);
+      line-height: 1.6;
+      max-width: 420px;
+      margin: 0 auto;
+    }
+    .state-view .spinner-large {
+      width: 40px; height: 40px;
+      border: 3px solid var(--border-color);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin .8s linear infinite;
+      display: inline-block;
+    }
+
+    .footer-note {
+      text-align: center;
+      font-size: .78rem;
+      color: var(--text-muted);
+      margin-top: 28px;
+      line-height: 1.55;
+    }
+    .footer-note a { color: var(--accent); font-weight: 600; }
+
+    .toast {
+      position: fixed;
+      bottom: 24px; right: 24px;
+      background: var(--primary);
+      color: #fff;
+      padding: 14px 22px;
+      border-radius: 12px;
+      font-size: .9rem;
+      font-weight: 500;
+      box-shadow: var(--shadow-md);
+      transform: translateY(120%);
+      opacity: 0;
+      transition: all .3s ease;
+      z-index: 9999;
+      display: flex; align-items: center; gap: 10px;
+      max-width: calc(100vw - 48px);
+    }
+    .toast.show { transform: translateY(0); opacity: 1; }
+    .toast.success { background: var(--green); }
+    .toast.error { background: var(--red); }
+
+    @media (max-width: 600px) {
+      .review-card { padding: 24px; }
+      .page-head h1 { font-size: 1.45rem; }
+      .star-btn { font-size: 2rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="page-shell">
+    <div class="page-wrap">
+
+      <div class="brand-header">
+        <a href="/"><img src="image/vertted-logo.png" alt="Vertted" onerror="this.style.display='none'"></a>
+      </div>
+
+      <div class="review-card">
+
+        <!-- LOADING -->
+        <div id="stateLoading" class="state-view">
+          <div class="state-icon loading"><span class="spinner-large"></span></div>
+          <h2>Loading review link…</h2>
+          <p>One moment while we verify the link.</p>
+        </div>
+
+        <!-- ERROR: missing or invalid slug -->
+        <div id="stateError" class="state-view" style="display:none;">
+          <div class="state-icon error"><i class="fas fa-link-slash"></i></div>
+          <h2 id="errorTitle">This review link is invalid</h2>
+          <p id="errorMessage">The link may have expired, been deleted, or is incomplete. Please ask the freelancer or agency for a fresh review link.</p>
+        </div>
+
+        <!-- FORM -->
+        <div id="stateForm" style="display:none;">
+          <div class="page-head">
+            <div class="eyebrow">Share your experience</div>
+            <h1 id="formTitle">Leave a review</h1>
+            <p id="formSubtitle">Your honest feedback helps other clients hire with confidence. Reviews are moderated before going public.</p>
+          </div>
+
+          <div id="gigContext" class="gig-context" style="display:none;">
+            <i class="fas fa-layer-group"></i>
+            <span id="gigContextText"></span>
+          </div>
+
+          <form id="reviewForm" novalidate>
+
+            <div class="form-group">
+              <label for="nameInput">Your name <span class="hint">(leave blank to post as "Verified client")</span></label>
+              <input type="text" id="nameInput" class="input" placeholder="e.g. Ada Nwosu" autocomplete="name" maxlength="80" />
+            </div>
+
+            <div class="form-group">
+              <label>Your rating <span style="color:var(--red)">*</span></label>
+              <div class="stars-input" id="starsInput">
+                <button type="button" class="star-btn" data-value="1" aria-label="1 star"><i class="fas fa-star"></i></button>
+                <button type="button" class="star-btn" data-value="2" aria-label="2 stars"><i class="fas fa-star"></i></button>
+                <button type="button" class="star-btn" data-value="3" aria-label="3 stars"><i class="fas fa-star"></i></button>
+                <button type="button" class="star-btn" data-value="4" aria-label="4 stars"><i class="fas fa-star"></i></button>
+                <button type="button" class="star-btn" data-value="5" aria-label="5 stars"><i class="fas fa-star"></i></button>
+              </div>
+              <div class="rating-label" id="ratingLabel">Tap a star to rate</div>
+            </div>
+
+            <div class="form-group">
+              <label for="reviewText">Your review <span style="color:var(--red)">*</span> <span class="hint">(min. 20 characters)</span></label>
+              <textarea id="reviewText" class="textarea" placeholder="What was it like working with this team? What did they deliver, and how was the communication?" maxlength="2000"></textarea>
+            </div>
+
+            <div class="form-group" id="tagsGroup" style="display:none;">
+              <label>Tags <span class="hint">(optional — select all that apply)</span></label>
+              <div class="tags-input-wrap" id="tagsWrap"></div>
+              <div class="tags-help">These were suggested by the freelancer. Pick the ones you agree with.</div>
+            </div>
+
+            <div class="checkbox-row">
+              <input type="checkbox" id="agreeCheck" />
+              <label for="agreeCheck">
+                I confirm this review is honest and based on my own experience. I understand it will be reviewed by the Vertted team before being published.
+              </label>
+            </div>
+
+            <button type="submit" class="btn-submit" id="submitBtn">
+              <span id="submitLabel">Submit review</span>
+            </button>
+
+          </form>
+        </div>
+
+        <!-- SUCCESS -->
+        <div id="stateSuccess" class="state-view" style="display:none;">
+          <div class="state-icon success"><i class="fas fa-check"></i></div>
+          <h2>Thank you — your review is in!</h2>
+          <p>Your review has been submitted for moderation. It usually goes live within 24 hours once the Vertted team has reviewed it.</p>
+          <p style="margin-top:20px;"><a href="/" style="color:var(--accent);font-weight:600;">← Back to Vertted</a></p>
+        </div>
+
+      </div>
+
+      <p class="footer-note">
+        Powered by <a href="/">Vertted</a> — a curated freelance marketplace with admin-verified talent.
+      </p>
+
+    </div>
+  </div>
+
+  <div class="toast" id="toast"><i class="fas fa-check-circle"></i><span id="toastMsg"></span></div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-app.js";
+    import {
+      getFirestore, collection, query, where, getDocs, limit,
+      doc, getDoc, addDoc, updateDoc, serverTimestamp, increment
+    } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyDsL6tQHjXqTK0NTSDgb6SMS_1_ode2whQ",
+      authDomain: "vertted-28f7f.firebaseapp.com",
+      projectId: "vertted-28f7f",
+      storageBucket: "vertted-28f7f.firebasestorage.app",
+      messagingSenderId: "912377837951",
+      appId: "1:912377837951:web:c5550721e51b2a3a5f824a",
+      measurementId: "G-Q4FQ96Q25T"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+    const $ = (id) => document.getElementById(id);
+
+    // Toast
+    const toastEl = $('toast');
+    let toastTimer;
+    function toast(msg, type = 'success') {
+      toastEl.className = `toast ${type}`;
+      $('toastMsg').textContent = msg;
+      toastEl.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toastEl.classList.remove('show'), 3200);
+    }
+
+    function escapeHTML(s) {
+      return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    }
+
+    function showState(name) {
+      ['stateLoading', 'stateError', 'stateForm', 'stateSuccess'].forEach(id => {
+        $(id).style.display = id === name ? 'block' : 'none';
+      });
+    }
+
+    // -------- Read the ?l= slug from URL --------
+    const slug = new URLSearchParams(location.search).get('l');
+
+    if (!slug || !slug.trim()) {
+      showState('stateError');
+      $('errorTitle').textContent = 'Missing review link';
+      $('errorMessage').textContent = 'No review link was provided. Please ask the freelancer or agency for a fresh link.';
+    } else {
+      loadLink(slug.trim());
+    }
+
+    // -------- Load the reviewLinks doc --------
+    async function loadLink(slug) {
+      try {
+        const q = query(
+          collection(db, 'reviewLinks'),
+          where('slug', '==', slug),
+          limit(1)
+        );
+        const snap = await getDocs(q);
+
+        if (snap.empty) {
+          showState('stateError');
+          $('errorTitle').textContent = 'This review link is invalid';
+          $('errorMessage').textContent = 'The link may have expired or been deleted. Please ask the freelancer or agency for a fresh link.';
+          return;
+        }
+
+        const linkDoc = snap.docs[0];
+        const link = linkDoc.data();
+
+        // Increment the opens counter (non-critical)
+        try {
+          await updateDoc(doc(db, 'reviewLinks', linkDoc.id), {
+            opens: increment(1),
+            lastOpenedAt: serverTimestamp()
+          });
+        } catch (e) { /* ignore */ }
+
+        initForm(linkDoc.id, link);
+        showState('stateForm');
+
+      } catch (err) {
+        console.error('Could not load review link:', err);
+        showState('stateError');
+        $('errorTitle').textContent = 'Could not load the link';
+        $('errorMessage').textContent = 'Something went wrong. Please refresh the page and try again.';
+      }
+    }
+
+    // -------- Wire up the form once the link loads --------
+    function initForm(linkDocId, link) {
+      const freelancerUid = link.freelancerUid;
+      const prefilledTags = Array.isArray(link.tags) ? link.tags.filter(Boolean) : [];
+
+      // Gig title context
+      if (link.gigTitle) {
+        $('gigContext').style.display = 'flex';
+        $('gigContextText').textContent = link.gigTitle;
+        $('formTitle').textContent = 'How did we do?';
+      }
+
+      // Tags (only show if there are any)
+      const selectedTags = new Set();
+      if (prefilledTags.length) {
+        $('tagsGroup').style.display = 'block';
+        $('tagsWrap').innerHTML = prefilledTags.map((t, i) =>
+          `<button type="button" class="tag-chip" data-tag-index="${i}">${escapeHTML(t)}</button>`
+        ).join('');
+        $('tagsWrap').querySelectorAll('.tag-chip').forEach(chip => {
+          chip.addEventListener('click', () => {
+            const tag = prefilledTags[Number(chip.dataset.tagIndex)];
+            if (selectedTags.has(tag)) {
+              selectedTags.delete(tag);
+              chip.classList.remove('selected');
+            } else {
+              selectedTags.add(tag);
+              chip.classList.add('selected');
+            }
+          });
+        });
+      }
+
+      // Star rating
+      let selectedRating = 0;
+      const starBtns = Array.from(document.querySelectorAll('.star-btn'));
+      const ratingLabels = {
+        1: 'Poor', 2: 'Fair', 3: 'Good', 4: 'Very good', 5: 'Excellent'
+      };
+      function paintStars(n) {
+        starBtns.forEach(btn => {
+          const v = Number(btn.dataset.value);
+          btn.classList.toggle('active', v <= n);
+        });
+      }
+      starBtns.forEach(btn => {
+        btn.addEventListener('mouseenter', () => {
+          const v = Number(btn.dataset.value);
+          starBtns.forEach(b => {
+            b.classList.toggle('hover', Number(b.dataset.value) <= v);
+          });
+        });
+        btn.addEventListener('mouseleave', () => {
+          starBtns.forEach(b => b.classList.remove('hover'));
+        });
+        btn.addEventListener('click', () => {
+          selectedRating = Number(btn.dataset.value);
+          paintStars(selectedRating);
+          const lbl = $('ratingLabel');
+          lbl.textContent = ratingLabels[selectedRating] || `${selectedRating} star${selectedRating > 1 ? 's' : ''}`;
+          lbl.classList.add('has-value');
+        });
+      });
+
+      // Submit
+      const form = $('reviewForm');
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+
+        const name = $('nameInput').value.trim();
+        const text = $('reviewText').value.trim();
+        const agree = $('agreeCheck').checked;
+
+        if (!selectedRating) return toast('Please select a star rating', 'error');
+        if (text.length < 20) return toast('Please write at least 20 characters', 'error');
+        if (!agree) return toast('Please confirm the review is honest', 'error');
+
+        const btn = $('submitBtn');
+        btn.disabled = true;
+        btn.innerHTML = `<span class="spinner"></span> Submitting…`;
+
+        try {
+          // 1. Write the review to the reviews collection — pending moderation
+          await addDoc(collection(db, 'reviews'), {
+            freelancerUid,
+            clientName: name || 'Verified client',
+            clientAvatar: '',
+            rating: selectedRating,
+            text,
+            tags: Array.from(selectedTags),
+            gigTitle: link.gigTitle || '',
+            status: 'pending',
+            source: 'review-link',
+            linkId: linkDocId,
+            slug,
+            createdAt: serverTimestamp()
+          });
+
+          // 2. Bump the link's uses counter
+          try {
+            await updateDoc(doc(db, 'reviewLinks', linkDocId), {
+              uses: increment(1),
+              lastUsedAt: serverTimestamp()
+            });
+          } catch (e) { /* non-critical */ }
+
+          showState('stateSuccess');
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+
+        } catch (err) {
+          console.error('Could not submit review:', err);
+          toast('Could not submit review: ' + err.message, 'error');
+          btn.disabled = false;
+          btn.innerHTML = `<span id="submitLabel">Submit review</span>`;
+        }
+      });
+    }
+  </script>
+</body>
+</html>
