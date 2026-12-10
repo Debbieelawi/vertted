@@ -692,8 +692,10 @@
   <!-- ===== FIREBASE + RENDER ===== -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-app.js";
+    import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-auth.js";
     import {
-      getFirestore, doc, getDoc, collection, query, where, getDocs, limit
+      getFirestore, doc, getDoc, collection, query, where, getDocs, limit,
+      addDoc, serverTimestamp
     } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
 
     const firebaseConfig = {
@@ -708,6 +710,10 @@
 
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
+    const auth = getAuth(app);
+
+    let currentUser = null;
+    onAuthStateChanged(auth, (user) => { currentUser = user; });
 
     // ==========================================
     // State
@@ -777,7 +783,7 @@
     // ==========================================
     (async function init() {
       const urlParams = new URLSearchParams(window.location.search);
-      const uidParam = urlParams.get('uid');
+      const uidParam = urlParams.get('uid') || urlParams.get('id');
       const nameParam = urlParams.get('name') || urlParams.get('slug');
 
       let targetUid = uidParam;
@@ -1162,10 +1168,64 @@
     }
 
     // ==========================================
-    // Contact — Redirects to Inbox
+    // Contact — Find or create thread, then open in inbox
     // ==========================================
-    function onContactSeller() {
-      window.location.href = `portal/client/inbox?to=${profile.uid}`;
+    async function onContactSeller() {
+      if (!profile || !profile.uid) return;
+
+      // Not signed in → send to client login
+      if (!currentUser) {
+        window.location.href = 'portal/client/login';
+        return;
+      }
+
+      // Don't let a freelancer "contact" themselves
+      if (currentUser.uid === profile.uid) {
+        alert('This is your own profile.');
+        return;
+      }
+
+      try {
+        // 1. Look for an existing thread with this freelancer
+        const q = query(
+          collection(db, 'threads'),
+          where('participants', 'array-contains', currentUser.uid)
+        );
+        const snap = await getDocs(q);
+
+        let threadId = null;
+        snap.forEach(d => {
+          const data = d.data();
+          if ((data.participants || []).includes(profile.uid)) {
+            threadId = d.id;
+          }
+        });
+
+        // 2. No thread yet → create one
+        if (!threadId) {
+          const ref = await addDoc(collection(db, 'threads'), {
+            participants: [currentUser.uid, profile.uid],
+            clientUid: currentUser.uid,
+            clientName: currentUser.displayName || (currentUser.email || '').split('@')[0] || 'Client',
+            clientAvatar: currentUser.photoURL || '',
+            freelancerUid: profile.uid,
+            freelancerName: profile.displayName || profile.fullName || 'Freelancer',
+            freelancerAvatar: profile.photoURL || '',
+            createdAt: serverTimestamp(),
+            updatedAt: serverTimestamp(),
+            lastMessageAt: serverTimestamp(),
+            lastMessage: '',
+            unreadBy: { [currentUser.uid]: 0, [profile.uid]: 0 }
+          });
+          threadId = ref.id;
+        }
+
+        // 3. Navigate to the inbox with a thread the inbox already knows how to open
+        window.location.href = `portal/client/inbox?thread=${threadId}`;
+      } catch (err) {
+        console.error('Could not start conversation:', err);
+        alert('Could not start conversation. Please try again.');
+      }
     }
 
     // ==========================================
