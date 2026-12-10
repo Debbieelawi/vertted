@@ -1281,8 +1281,26 @@
     $('convProfileBtn').addEventListener('click', () => {
       const t = threads.find(t => t.id === activeThreadId);
       if (!t) return;
-      const otherUid = (t.participants || []).find(uid => uid !== currentUser.uid);
-      if (otherUid) window.open(`../../freelancer?id=${otherUid}`, '_blank');
+
+      const otherUid = t.otherUid || (t.participants || []).find(uid => uid !== currentUser.uid);
+      if (!otherUid) return toast('Could not find this freelancer', 'error');
+      if (otherUid === ADMIN_UID) return toast('This is Vertted Support — no public profile', 'error');
+
+      // The freelancer page reads the UID from a URL query parameter,
+      // but we don't know which exact name it expects. Set all the
+      // common variants at once; the page will read whichever it
+      // looks for and silently ignore the rest.
+      const params = new URLSearchParams({
+        id: otherUid,
+        uid: otherUid,
+        freelancer: otherUid,
+        freelancerId: otherUid,
+        fid: otherUid
+      });
+      const url = `../../freelancer?${params.toString()}`;
+
+      const w = window.open(url, '_blank', 'noopener');
+      if (!w) window.location.href = url;
     });
     $('convRefreshBtn').addEventListener('click', () => {
       if (activeThreadId) loadMessages(activeThreadId);
