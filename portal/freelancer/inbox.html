@@ -1194,11 +1194,14 @@
             }
           }
 
+          // FIX: For the freelancer's inbox, the "other" person is the CLIENT.
+          // Never use data.otherName or data.freelancerName here.
+          // data.otherName is written from the client's perspective as
+          // "the other person in this thread" (i.e. the freelancer), so using
+          // it made the freelancer see their own name in their inbox.
+          // Only data.clientName unambiguously means "the client".
           if (!otherName) {
-            otherName =
-              data.clientName ||   
-              data.otherName ||
-              'Client';
+            otherName = data.clientName || 'Client';
           }
 
           totalUnread += (data.unreadBy?.[currentUser.uid] || 0);
