@@ -41,8 +41,8 @@ const VAPID_KEY = 'BNvqiWiGhMHVHB_CXem3jk4_Dy7Z2C_ysTssx1l0AAg4j4yiBQ72hKSJa6I51
 //    (both from Step 6 — you can fill these in once the worker is live;
 //    push sending will be a no-op until they're set)
 // ─────────────────────────────────────────────────────────────────────────
-const PUSH_ENDPOINT = '';                        // e.g. 'https://vertted-push.yoursub.workers.dev'
-const PUSH_SECRET   = '';                        // e.g. 'v3rtt3d-push-2026'
+const PUSH_ENDPOINT = 'https://verrted-push.digitalpefekt.workers.dev/';                        // e.g. 'https://vertted-push.yoursub.workers.dev'
+const PUSH_SECRET   = 'vertted_push_2026';                        // e.g. 'v3rtt3d-push-2026'
 
 // ─────────────────────────────────────────────────────────────────────────
 // Detect which portal we're in
