@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>All conversations — Vertted Admin</title>
+  <link rel="icon" href="data:,">
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+
+<meta name="description" content="Find verified freelancers and agencies for web development, design, marketing, video, and AI automation. Every profile is admin-vetted. Hire talent on Vertted.">
+<link rel="canonical" href="https://vertted.com/">
+
+<!-- Open Graph (Facebook, LinkedIn, WhatsApp) -->
+<meta property="og:type" content="website">
+<meta property="og:title" content="Hire Freelancers & Agencies for Digital Skills | Vertted">
+<meta property="og:description" content="Find verified freelancers and agencies for web development, design, marketing, video, and AI automation. Every profile is admin-vetted.">
+<meta property="og:url" content="https://vertted.com/">
+<meta property="og:image" content="https://vertted.com/image/vertted-og.jpg">
+<meta property="og:site_name" content="Vertted">
+
+<!-- Twitter/X Card -->
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Hire Freelancers & Agencies for Digital Skills | Vertted">
+<meta name="twitter:description" content="Find verified freelancers and agencies for web development, design, marketing, video, and AI automation.">
+<meta name="twitter:image" content="https://vertted.com/image/vertted-og.jpg">
+
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+ 
+<link rel="icon" type="image/png" sizes="32x32" href="image/vertted.png">
+<link rel="apple-touch-icon" href="image/apple-touch-icon.png">
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  "name": "Vertted",
+  "url": "https://vertted.com/",
+  "description": "Curated marketplace to hire verified freelancers and agencies for digital skills.",
+  "potentialAction": {
+    "@type": "SearchAction",
+    "target": "https://vertted.com/service?q={search_term_string}",
+    "query-input": "required name=search_term_string"
+  }
+}
+</script>
+
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Inter', sans-serif; background: #fafaf9; color: #1a1a24; line-height: 1.5; height: 100vh; overflow: hidden; }
+    a { text-decoration: none; color: inherit; }
+    button { font-family: 'Inter', sans-serif; cursor: pointer; border: none; background: none; }
+
+    :root {
+      --primary: #1e2b4f; --primary-dark: #151d36;
+      --accent: #f26b21; --accent-hover: #d95b17; --accent-soft: #fdf2e8;
+      --text-main: #1a1a24; --text-muted: #5e5e6b;
+      --border-color: #e5e3df; --white: #fff;
+      --shadow-sm: 0 4px 12px rgba(0,0,0,.05);
+      --shadow-md: 0 12px 32px rgba(0,0,0,.08);
+      --radius-pill: 50px; --radius-card: 24px;
+      --green: #22c55e; --red: #ef4444; --amber: #f59e0b;
+    }
+
+    .portal-shell { display: grid; grid-template-columns: 260px 1fr; height: 100vh; }
+    .portal-sidebar { background: var(--primary); color: #fff; padding: 24px 0; display: flex; flex-direction: column; overflow-y: auto; }
+    .portal-brand { padding: 0 24px 24px; border-bottom: 1px solid rgba(255,255,255,.08); margin-bottom: 16px; }
+    .portal-brand img { height: 40px; filter: brightness(0) invert(1); opacity: .95; }
+    .portal-brand .admin-badge { display: inline-block; margin-top: 8px; padding: 3px 10px; border-radius: 20px; background: rgba(242,107,33,.18); color: var(--accent); font-size: .65rem; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; }
+    .portal-nav { list-style: none; padding: 0 12px; flex: 1; }
+    .portal-nav li { margin-bottom: 4px; }
+    .portal-nav a { display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-radius: 12px; font-size: .92rem; font-weight: 500; color: rgba(255,255,255,.7); transition: all .2s; }
+    .portal-nav a i { width: 18px; text-align: center; font-size: .95rem; }
+    .portal-nav a:hover { background: rgba(255,255,255,.06); color: #fff; }
+    .portal-nav a.active { background: var(--accent); color: #fff; }
+    .portal-nav .nav-section { font-size: .65rem; font-weight: 700; text-transform: uppercase; letter-spacing: .1em; color: rgba(255,255,255,.35); padding: 12px 16px 6px; }
+    .portal-user { padding: 16px 24px; border-top: 1px solid rgba(255,255,255,.08); display: flex; align-items: center; gap: 12px; }
+    .portal-user img { width: 36px; height: 36px; border-radius: 50%; object-fit: cover; }
+    .portal-user-info h4 { font-size: .85rem; font-weight: 600; color: #fff; }
+    .portal-user-info span { font-size: .7rem; color: rgba(255,255,255,.55); }
+    .portal-signout { color: rgba(255,255,255,.5); font-size: .9rem; }
+
+    /* Messenger layout */
+    .inbox-layout { display: grid; grid-template-columns: 380px 1fr; height: 100vh; width: 100%; background: #fff; }
+
+    .sidebar-threads { border-right: 1px solid var(--border-color); display: flex; flex-direction: column; background: #fafaf9; min-height: 0; }
+    .sidebar-header { padding: 20px 24px; border-bottom: 1px solid var(--border-color); background: var(--white); }
+    .sidebar-header h2 { font-size: 1.1rem; font-weight: 700; color: var(--primary); margin-bottom: 10px; }
+    .sidebar-header input { width: 100%; padding: 10px 14px; border-radius: 12px; border: 1px solid var(--border-color); font-family: 'Inter', sans-serif; font-size: .88rem; outline: none; }
+    .sidebar-header input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(30,43,79,.08); }
+
+    .thread-list { flex: 1; overflow-y: auto; }
+    .thread-item { display: flex; gap: 12px; padding: 14px 20px; border-bottom: 1px solid var(--border-color); cursor: pointer; transition: background .15s; position: relative; }
+    .thread-item:hover { background: #f3f2ef; }
+    .thread-item.active { background: var(--accent-soft); border-left: 3px solid var(--accent); padding-left: 17px; }
+    .thread-avatar { width: 40px; height: 40px; border-radius: 50%; background: var(--accent); color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: .9rem; flex-shrink: 0; overflow: hidden; }
+    .thread-avatar img { width: 100%; height: 100%; object-fit: cover; }
+    .thread-body { flex: 1; min-width: 0; }
+    .thread-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 2px; }
+    .thread-name { font-size: .88rem; font-weight: 600; color: var(--primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .thread-time { font-size: .7rem; color: var(--text-muted); flex-shrink: 0; }
+    .thread-preview { font-size: .78rem; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .thread-participants { font-size: .7rem; color: var(--text-muted); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    .chat-panel { display: flex; flex-direction: column; background: #fff; min-height: 0; }
+    .chat-placeholder { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; color: var(--text-muted); text-align: center; padding: 40px; }
+    .chat-placeholder i { font-size: 2.4rem; opacity: .35; margin-bottom: 14px; }
+    .chat-placeholder h3 { color: var(--primary); margin-bottom: 6px; }
+    .chat-placeholder p { font-size: .9rem; max-width: 320px; }
+
+    .chat-header { padding: 16px 24px; border-bottom: 1px solid var(--border-color); background: #fff; display: flex; align-items: center; gap: 14px; flex-shrink: 0; }
+    .chat-header-info { flex: 1; min-width: 0; }
+    .chat-header-info h3 { font-size: 1rem; font-weight: 700; color: var(--primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .chat-header-info p { font-size: .76rem; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .chat-actions { display: flex; gap: 6px; }
+    .chat-action-btn { width: 36px; height: 36px; border-radius: 10px; background: #f3f2ef; color: var(--text-muted); display: flex; align-items: center; justify-content: center; transition: background .2s; font-size: .9rem; }
+    .chat-action-btn:hover { background: #e5e3df; color: var(--primary); }
+
+    .chat-messages { flex: 1; overflow-y: auto; padding: 20px 24px; background: #fafaf9; display: flex; flex-direction: column; gap: 12px; }
+    .msg-row { display: flex; gap: 10px; max-width: 78%; }
+    .msg-row.mine { align-self: flex-end; flex-direction: row-reverse; }
+    .msg-row.mine .msg-bubble { background: var(--primary); color: #fff; border-bottom-right-radius: 4px; }
+    .msg-row.theirs .msg-bubble { background: var(--white); border: 1px solid var(--border-color); border-bottom-left-radius: 4px; }
+    .msg-row.admin-note .msg-bubble { background: #fff7e6; color: var(--text-main); border: 1px dashed var(--amber); }
+    .msg-avatar { width: 30px; height: 30px; border-radius: 50%; background: var(--accent); color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: .72rem; flex-shrink: 0; align-self: flex-end; overflow: hidden; }
+    .msg-avatar img { width: 100%; height: 100%; object-fit: cover; }
+    .msg-bubble { border-radius: 16px; padding: 10px 14px; font-size: .88rem; line-height: 1.45; word-break: break-word; }
+    .msg-meta { font-size: .66rem; opacity: .7; margin-top: 4px; }
+    .msg-sender { font-size: .7rem; font-weight: 700; opacity: .8; margin-bottom: 2px; }
+    .system-msg { align-self: center; background: #f3f2ef; color: var(--text-muted); padding: 6px 14px; border-radius: 20px; font-size: .74rem; max-width: 80%; text-align: center; }
+
+    .chat-composer { padding: 14px 20px; border-top: 1px solid var(--border-color); background: #fff; display: flex; align-items: flex-end; gap: 10px; flex-shrink: 0; }
+    .composer-input-wrap { flex: 1; border: 1px solid var(--border-color); border-radius: 22px; padding: 8px 8px 8px 16px; display: flex; align-items: flex-end; background: #fff; }
+    .composer-input-wrap:focus-within { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(30,43,79,.08); }
+    .composer-input-wrap textarea { flex: 1; border: 0; outline: 0; resize: none; max-height: 120px; font-family: 'Inter', sans-serif; font-size: .9rem; line-height: 1.4; background: transparent; padding: 6px 0; }
+    .send-btn { width: 40px; height: 40px; border-radius: 50%; background: var(--accent); color: #fff; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .send-btn:hover:not(:disabled) { background: var(--accent-hover); }
+    .send-btn:disabled { opacity: .5; cursor: not-allowed; }
+
+    .admin-note-banner { background: var(--accent-soft); color: var(--primary); font-size: .76rem; padding: 8px 24px; border-bottom: 1px solid var(--border-color); display: flex; align-items: center; gap: 8px; }
+    .admin-note-banner i { color: var(--accent); }
+
+    .toast { position: fixed; bottom: 24px; right: 24px; background: var(--primary); color: #fff; padding: 14px 22px; border-radius: 12px; font-size: .9rem; font-weight: 500; box-shadow: var(--shadow-md); transform: translateY(120%); opacity: 0; transition: all .3s ease; z-index: 9999; display: flex; align-items: center; gap: 10px; }
+    .toast.show { transform: translateY(0); opacity: 1; }
+    .toast.success { background: var(--green); }
+    .toast.error { background: var(--red); }
+
+    .loading-overlay { position: fixed; inset: 0; background: rgba(250,250,249,.9); backdrop-filter: blur(2px); z-index: 5000; display: flex; align-items: center; justify-content: center; flex-direction: column; gap: 14px; color: var(--text-muted); font-size: .95rem; }
+    .loading-overlay .spinner { width: 40px; height: 40px; border: 3px solid var(--border-color); border-top-color: var(--accent); border-radius: 50%; animation: spin .8s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .loading-overlay.hidden { display: none; }
+
+    .portal-mobile-toggle { display: none; }
+    .sidebar-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,.4); z-index: 1000; opacity: 0; visibility: hidden; transition: all .2s; }
+    .sidebar-backdrop.show { opacity: 1; visibility: visible; }
+    @media (max-width: 900px) {
+      .portal-shell { grid-template-columns: 1fr; }
+      .portal-sidebar { position: fixed; left: 0; top: 0; width: 260px; transform: translateX(-100%); transition: transform .3s; z-index: 1001; }
+      .portal-sidebar.open { transform: translateX(0); }
+      .portal-mobile-toggle { display: flex !important; position: fixed; top: 16px; left: 16px; width: 44px; height: 44px; border-radius: 50%; background: var(--primary); color: #fff; align-items: center; justify-content: center; z-index: 1002; font-size: 1.1rem; box-shadow: var(--shadow-md); }
+      .inbox-layout { grid-template-columns: 1fr; padding-top: 60px; }
+      .chat-panel { display: none; }
+      .inbox-layout.chat-open .sidebar-threads { display: none; }
+      .inbox-layout.chat-open .chat-panel { display: flex; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="loading-overlay" id="loadingOverlay">
+    <div class="spinner"></div>
+    <span>Loading conversations…</span>
+  </div>
+
+  <button class="portal-mobile-toggle" id="mobileNavToggle"><i class="fas fa-bars"></i></button>
+  <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+  <div class="portal-shell">
+    <aside class="portal-sidebar" id="portalSidebar">
+      <div class="portal-brand">
+        <a href="../../index.html"><img src="../../image/vertted-logo.jpeg" alt="Vertted" /></a>
+        <div class="admin-badge"><i class="fas fa-shield-halved" style="margin-right:4px"></i> Admin</div>
+      </div>
+      <ul class="portal-nav">
+        <li><a href="dashboard.html"><i class="fas fa-th-large"></i> Dashboard</a></li>
+        <li class="nav-section">People</li>
+        <li><a href="users.html"><i class="fas fa-users"></i> All users</a></li>
+        <li><a href="freelancers.html"><i class="fas fa-user-tie"></i> Freelancers</a></li>
+        <li><a href="freelancer-approvals.html"><i class="fas fa-user-check"></i> Freelancer approvals</a></li>
+        <li><a href="clients.html"><i class="fas fa-user"></i> Clients</a></li>
+        <li class="nav-section">Marketplace</li>
+        <li><a href="gigs.html"><i class="fas fa-layer-group"></i> Gigs</a></li>
+        <li><a href="orders.html"><i class="fas fa-shopping-bag"></i> Orders</a></li>
+        <li><a href="reviews.html"><i class="fas fa-star"></i> Reviews</a></li>
+        <li class="nav-section">System</li>
+        <li><a href="inbox.html" class="active"><i class="fas fa-comments"></i> All conversations</a></li>
+        <li><a href="settings.html"><i class="fas fa-cog"></i> Settings</a></li>
+      </ul>
+      <div class="portal-user">
+        <img src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'><circle cx='20' cy='20' r='20' fill='%23e5e3df'/></svg>" id="portalUserAvatar" alt="Admin" />
+        <div class="portal-user-info">
+          <h4 id="portalUserName">Loading…</h4>
+          <span>Administrator</span>
+        </div>
+        <button class="portal-signout" id="signOutBtn" title="Sign out"><i class="fas fa-sign-out-alt"></i></button>
+      </div>
+    </aside>
+
+    <main class="inbox-layout" id="inboxLayout">
+      <aside class="sidebar-threads">
+        <div class="sidebar-header">
+          <h2>All conversations</h2>
+          <input type="text" id="searchInput" placeholder="Search by name, email, or message…" />
+        </div>
+        <div class="thread-list" id="threadList">
+          <div class="chat-placeholder"><i class="fas fa-spinner fa-spin"></i><p>Loading…</p></div>
+        </div>
+      </aside>
+
+      <section class="chat-panel" id="chatPanel">
+        <div class="chat-placeholder" id="chatPlaceholder">
+          <i class="fas fa-comments"></i>
+          <h3>Select a conversation</h3>
+          <p>Every buyer ↔ seller thread on the platform shows up here. Click one to read the full history.</p>
+        </div>
+        <div id="chatActive" style="display:none; flex-direction:column; flex:1; min-height:0;">
+          <div class="admin-note-banner">
+            <i class="fas fa-eye"></i>
+            <span>You are viewing this conversation as an administrator. Replies you send will appear as "Vertted Support".</span>
+          </div>
+          <div class="chat-header">
+            <div class="thread-avatar" id="chatAvatar">?</div>
+            <div class="chat-header-info">
+              <h3 id="chatTitle">—</h3>
+              <p id="chatSubtitle">—</p>
+            </div>
+            <div class="chat-actions">
+              <button class="chat-action-btn" id="refreshBtn" title="Refresh"><i class="fas fa-sync-alt"></i></button>
+            </div>
+          </div>
+          <div class="chat-messages" id="chatMessages"></div>
+          <div class="chat-composer">
+            <div class="composer-input-wrap">
+              <textarea id="composerInput" rows="1" placeholder="Reply as Vertted Support… (optional)"></textarea>
+            </div>
+            <button class="send-btn" id="sendBtn" disabled><i class="fas fa-paper-plane"></i></button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="toast" id="toast"><i class="fas fa-check-circle"></i><span id="toastMsg"></span></div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-app.js";
+    import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-auth.js";
+    import {
+      getFirestore, collection, query, where, orderBy, onSnapshot,
+      doc, getDoc, addDoc, updateDoc, serverTimestamp, limit
+    } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyDsL6tQHjXqTK0NTSDgb6SMS_1_ode2whQ",
+      authDomain: "vertted-28f7f.firebaseapp.com",
+      projectId: "vertted-28f7f",
+      storageBucket: "vertted-28f7f.firebasestorage.app",
+      messagingSenderId: "912377837951",
+      appId: "1:912377837951:web:c5550721e51b2a3a5f824a"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    const $ = (id) => document.getElementById(id);
+    let currentUser = null;
+    let currentAdminName = 'Vertted Support';
+    let threads = [];
+    let activeThreadId = null;
+    let unsubThreads = null;
+    let unsubMessages = null;
+    let nameCache = {};
+
+    const toastEl = $('toast');
+    let toastTimer;
+    function toast(msg, type = 'success') {
+      toastEl.className = `toast ${type}`;
+      $('toastMsg').textContent = msg;
+      toastEl.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toastEl.classList.remove('show'), 3200);
+    }
+    function initials(name) { return (name || '?').trim().charAt(0).toUpperCase(); }
+    function escapeHTML(s) {
+      return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    }
+    function timeAgo(ts) {
+      if (!ts) return '';
+      const d = ts.toDate ? ts.toDate() : new Date(ts);
+      const s = Math.floor((Date.now() - d.getTime()) / 1000);
+      if (s < 60) return 'now';
+      if (s < 3600) return Math.floor(s / 60) + 'm';
+      if (s < 86400) return Math.floor(s / 3600) + 'h';
+      return d.toLocaleDateString([], { month: 'short', day: 'numeric' });
+    }
+    function formatTime(ts) {
+      if (!ts) return '';
+      const d = ts.toDate ? ts.toDate() : new Date(ts);
+      return d.toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+    }
+
+    // Auth guard
+    onAuthStateChanged(auth, async (user) => {
+      if (!user) { window.location.href = 'login.html'; return; }
+      try {
+        const snap = await getDoc(doc(db, 'admins', user.uid));
+        if (!snap.exists()) { await signOut(auth); window.location.href = 'login.html'; return; }
+      } catch { await signOut(auth); window.location.href = 'login.html'; return; }
+
+      currentUser = user;
+      currentAdminName = user.displayName || 'Vertted Support';
+      $('portalUserName').textContent = currentAdminName;
+      $('portalUserAvatar').src = user.photoURL || '';
+
+      loadThreads();
+    });
+
+    $('signOutBtn').addEventListener('click', async () => { await signOut(auth); window.location.href = 'login.html'; });
+    $('mobileNavToggle').addEventListener('click', () => { $('portalSidebar').classList.toggle('open'); $('sidebarBackdrop').classList.toggle('show'); });
+    $('sidebarBackdrop').addEventListener('click', () => { $('portalSidebar').classList.remove('open'); $('sidebarBackdrop').classList.remove('show'); });
+
+    // Resolve display name for a UID — profiles + clients + cached
+    async function resolveName(uid) {
+      if (!uid) return 'Unknown';
+      if (nameCache[uid]) return nameCache[uid];
+
+      // Try profiles first (freelancers, agencies)
+      try {
+        const pSnap = await getDoc(doc(db, 'profiles', uid));
+        if (pSnap.exists()) {
+          const p = pSnap.data();
+          const name = p.displayName || p.fullName || p.name || p.agencyName;
+          if (name) { nameCache[uid] = name; return name; }
+        }
+      } catch {}
+      // Then clients
+      try {
+        const cSnap = await getDoc(doc(db, 'clients', uid));
+        if (cSnap.exists()) {
+          const c = cSnap.data();
+          const name = c.displayName || c.fullName || c.name || c.companyName;
+          if (name) { nameCache[uid] = name; return name; }
+        }
+      } catch {}
+      // Fallback
+      nameCache[uid] = uid.slice(0, 8);
+      return nameCache[uid];
+    }
+
+    // Load all threads — admin has read on every thread now
+    function loadThreads() {
+      if (unsubThreads) unsubThreads();
+      const q = query(collection(db, 'threads'), orderBy('lastMessageAt', 'desc'), limit(200));
+      unsubThreads = onSnapshot(q, async (snap) => {
+        threads = [];
+        for (const d of snap.docs) {
+          const data = d.data();
+          const participants = data.participants || [];
+
+          // Resolve every participant's name in parallel
+          const names = await Promise.all(participants.map(uid => resolveName(uid)));
+
+          threads.push({
+            id: d.id,
+            ...data,
+            participants,
+            participantNames: names
+          });
+        }
+        renderThreadList();
+        $('loadingOverlay').classList.add('hidden');
+      }, (err) => {
+        console.error(err);
+        $('loadingOverlay').classList.add('hidden');
+        toast('Could not load conversations: ' + err.message, 'error');
+      });
+    }
+
+    function renderThreadList() {
+      const list = $('threadList');
+      const search = ($('searchInput').value || '').toLowerCase();
+
+      const filtered = threads.filter(t => {
+        if (!search) return true;
+        const names = (t.participantNames || []).join(' ').toLowerCase();
+        const preview = (t.lastMessage || '').toLowerCase();
+        return names.includes(search) || preview.includes(search);
+      });
+
+      if (filtered.length === 0) {
+        list.innerHTML = `<div class="chat-placeholder"><i class="fas fa-inbox"></i><p>${threads.length === 0 ? 'No conversations yet.' : 'No conversations match your search.'}</p></div>`;
+        return;
+      }
+
+      list.innerHTML = filtered.map(t => {
+        const names = t.participantNames || [];
+        const display = names.join(' ↔ ') || 'Unknown conversation';
+        const avatar = initials(names[0] || '?');
+        return `
+          <div class="thread-item ${t.id === activeThreadId ? 'active' : ''}" data-id="${escapeHTML(t.id)}">
+            <div class="thread-avatar">${avatar}</div>
+            <div class="thread-body">
+              <div class="thread-head">
+                <span class="thread-name">${escapeHTML(display)}</span>
+                <span class="thread-time">${timeAgo(t.lastMessageAt)}</span>
+              </div>
+              <div class="thread-preview">${escapeHTML(t.lastMessage || 'No messages yet')}</div>
+              <div class="thread-participants">${t.participants.length} participant${t.participants.length === 1 ? '' : 's'}</div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      list.querySelectorAll('.thread-item').forEach(el => {
+        el.addEventListener('click', () => openThread(el.dataset.id));
+      });
+    }
+
+    $('searchInput').addEventListener('input', renderThreadList);
+
+    async function openThread(threadId) {
+      activeThreadId = threadId;
+      const thread = threads.find(t => t.id === threadId);
+      if (!thread) return;
+
+      if (window.innerWidth <= 900) $('inboxLayout').classList.add('chat-open');
+
+      $('chatPlaceholder').style.display = 'none';
+      $('chatActive').style.display = 'flex';
+
+      $('chatTitle').textContent = (thread.participantNames || []).join(' ↔ ') || 'Conversation';
+      $('chatSubtitle').textContent = `${thread.participants.length} participants · #${thread.id.slice(0, 8)}`;
+      $('chatAvatar').textContent = initials(thread.participantNames?.[0] || '?');
+
+      renderThreadList();
+      loadMessages(threadId);
+    }
+
+    function loadMessages(threadId) {
+      if (unsubMessages) unsubMessages();
+      const q = query(
+        collection(db, 'threads', threadId, 'messages'),
+        orderBy('createdAt', 'asc'),
+        limit(500)
+      );
+      unsubMessages = onSnapshot(q, async (snap) => {
+        const msgs = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        // Resolve sender names
+        const uniqueUids = [...new Set(msgs.map(m => m.senderUid).filter(Boolean))];
+        await Promise.all(uniqueUids.map(uid => resolveName(uid)));
+        renderMessages(msgs);
+      }, (err) => {
+        console.error('messages listener', err);
+        toast('Could not load messages: ' + err.message, 'error');
+      });
+    }
+
+    function renderMessages(msgs) {
+      const wrap = $('chatMessages');
+      if (!msgs.length) {
+        wrap.innerHTML = `<div class="system-msg">No messages in this thread yet.</div>`;
+        return;
+      }
+
+      wrap.innerHTML = msgs.map(m => {
+        if (m.type === 'system') {
+          return `<div class="system-msg">${escapeHTML(m.text || m.message || '')}</div>`;
+        }
+
+        const senderName = nameCache[m.senderUid] || (m.senderUid === currentUser.uid ? 'Vertted Support' : 'Unknown');
+        const isAdmin = m.senderUid === currentUser.uid;
+        const mine = isAdmin;
+
+        // Card-style messages (offer/delivery) — render as readable text
+        let body = '';
+        if (m.type === 'offer') {
+          const o = m.offer || {};
+          body = `<strong>Offer:</strong> ${escapeHTML(o.title || 'Untitled')} — $${o.amount || 0} · ${o.deliveryDays || '—'} days<br>${o.scope ? `<em>${escapeHTML(o.scope)}</em>` : ''}`;
+        } else if (m.type === 'delivery') {
+          const d = m.delivery || {};
+          body = `<strong>Delivery:</strong> ${escapeHTML(d.note || 'No note')}`;
+          if (Array.isArray(d.files) && d.files.length) {
+            body += '<br>' + d.files.map(f => `<a href="${escapeHTML(f.url)}" target="_blank" style="color:inherit;text-decoration:underline">${escapeHTML(f.name || f.url)}</a>`).join(', ');
+          }
+        } else if (m.type === 'image' && m.imageUrl) {
+          body = `<img src="${escapeHTML(m.imageUrl)}" style="max-width:100%;border-radius:8px;display:block;">`;
+        } else {
+          const text = m.text || m.message || '';
+          body = escapeHTML(text).replace(/\n/g, '<br>');
+        }
+
+        return `
+          <div class="msg-row ${mine ? 'mine' : 'theirs'}">
+            <div class="msg-avatar">${initials(senderName)}</div>
+            <div class="msg-bubble">
+              <div class="msg-sender">${escapeHTML(senderName)}${isAdmin ? ' (you)' : ''}</div>
+              ${body}
+              <div class="msg-meta">${formatTime(m.createdAt)}</div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      wrap.scrollTop = wrap.scrollHeight;
+    }
+
+    // Send as admin (optional)
+    const composer = $('composerInput');
+    const sendBtn = $('sendBtn');
+
+    composer.addEventListener('input', () => {
+      sendBtn.disabled = !composer.value.trim() || !activeThreadId;
+      composer.style.height = 'auto';
+      composer.style.height = Math.min(composer.scrollHeight, 120) + 'px';
+    });
+    composer.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        if (!sendBtn.disabled) sendBtn.click();
+      }
+    });
+
+    sendBtn.addEventListener('click', async () => {
+      const text = composer.value.trim();
+      if (!text || !activeThreadId) return;
+      sendBtn.disabled = true;
+      try {
+        await addDoc(collection(db, 'threads', activeThreadId, 'messages'), {
+          senderUid: currentUser.uid,
+          senderName: currentAdminName,
+          type: 'text',
+          text,
+          isAdmin: true,
+          createdAt: serverTimestamp()
+        });
+        await updateDoc(doc(db, 'threads', activeThreadId), {
+          lastMessage: text.slice(0, 140),
+          lastMessageAt: serverTimestamp()
+        });
+        composer.value = '';
+        composer.style.height = 'auto';
+      } catch (err) {
+        console.error(err);
+        toast('Could not send: ' + err.message, 'error');
+      } finally {
+        sendBtn.disabled = !composer.value.trim();
+      }
+    });
+
+    $('refreshBtn').addEventListener('click', () => {
+      if (activeThreadId) loadMessages(activeThreadId);
+    });
+
+    window.addEventListener('beforeunload', () => {
+      unsubThreads?.();
+      unsubMessages?.();
+    });
+  </script>
+  <!-- In-app notifications (toast + inbox badge) -->
+<script type="module" src="../../notification-bell.js"></script>
+</body>
+</html>

@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Account status — Vertted</title>
+  <link rel="icon" href="data:,">
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+
+<meta name="description" content="Find verified freelancers and agencies for web development, design, marketing, video, and AI automation. Every profile is admin-vetted. Hire talent on Vertted.">
+<link rel="canonical" href="https://vertted.com/">
+
+<!-- Open Graph (Facebook, LinkedIn, WhatsApp) -->
+<meta property="og:type" content="website">
+<meta property="og:title" content="Hire Freelancers & Agencies for Digital Skills | Vertted">
+<meta property="og:description" content="Find verified freelancers and agencies for web development, design, marketing, video, and AI automation. Every profile is admin-vetted.">
+<meta property="og:url" content="https://vertted.com/">
+<meta property="og:image" content="https://vertted.com/image/vertted-og.jpg">
+<meta property="og:site_name" content="Vertted">
+
+<!-- Twitter/X Card -->
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Hire Freelancers & Agencies for Digital Skills | Vertted">
+<meta name="twitter:description" content="Find verified freelancers and agencies for web development, design, marketing, video, and AI automation.">
+<meta name="twitter:image" content="https://vertted.com/image/vertted-og.jpg">
+
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+ 
+<link rel="icon" type="image/png" sizes="32x32" href="image/vertted.png">
+<link rel="apple-touch-icon" href="image/apple-touch-icon.png">
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  "name": "Vertted",
+  "url": "https://vertted.com/",
+  "description": "Curated marketplace to hire verified freelancers and agencies for digital skills.",
+  "potentialAction": {
+    "@type": "SearchAction",
+    "target": "https://vertted.com/service?q={search_term_string}",
+    "query-input": "required name=search_term_string"
+  }
+}
+</script>
+  
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Inter', sans-serif;
+      background:
+        radial-gradient(circle at 20% 10%, rgba(242,107,33,.08), transparent 55%),
+        radial-gradient(circle at 80% 90%, rgba(30,43,79,.06), transparent 55%),
+        #fafaf9;
+      color: #1a1a24;
+      line-height: 1.55;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 32px 20px;
+    }
+    a { text-decoration: none; color: inherit; }
+    button { font-family: 'Inter', sans-serif; cursor: pointer; border: none; background: none; }
+
+    :root {
+      --primary: #1e2b4f; --primary-dark: #151d36;
+      --accent: #f26b21; --accent-hover: #d95b17; --accent-soft: #fdf2e8;
+      --text-main: #1a1a24; --text-muted: #5e5e6b;
+      --border-color: #e5e3df; --white: #fff;
+      --shadow-md: 0 12px 32px rgba(0,0,0,.08);
+      --shadow-lg: 0 24px 64px rgba(0,0,0,.12);
+      --radius-pill: 50px; --radius-card: 24px;
+      --green: #22c55e; --red: #ef4444; --amber: #f59e0b;
+    }
+
+    .pending-shell {
+      max-width: 620px;
+      width: 100%;
+    }
+    .pending-card {
+      background: var(--white);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-card);
+      padding: 44px 40px 36px;
+      box-shadow: var(--shadow-lg);
+      text-align: center;
+    }
+
+    .pending-brand {
+      margin-bottom: 28px;
+    }
+    .pending-brand img { height: 44px; }
+
+    .pending-icon {
+      width: 88px;
+      height: 88px;
+      border-radius: 24px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2.2rem;
+      margin-bottom: 24px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      transition: background .3s, color .3s;
+    }
+    .pending-icon.rejected {
+      background: #fdeaea;
+      color: var(--red);
+    }
+    .pending-icon.error {
+      background: #fff7e6;
+      color: var(--amber);
+    }
+
+    .pending-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.9rem;
+      font-weight: 700;
+      line-height: 1.15;
+      color: var(--primary);
+      margin-bottom: 12px;
+      letter-spacing: -.01em;
+    }
+    .pending-subtitle {
+      font-size: 1rem;
+      color: var(--text-muted);
+      max-width: 460px;
+      margin: 0 auto 24px;
+      line-height: 1.65;
+    }
+
+    .pending-reason {
+      background: #fdeaea;
+      border: 1px solid #f5c2c2;
+      border-radius: 14px;
+      padding: 16px 18px;
+      font-size: .9rem;
+      color: #7a1f1f;
+      text-align: left;
+      margin-bottom: 24px;
+      line-height: 1.6;
+    }
+    .pending-reason strong {
+      display: block;
+      font-size: .72rem;
+      text-transform: uppercase;
+      letter-spacing: .06em;
+      color: #b91c1c;
+      margin-bottom: 6px;
+    }
+
+    .pending-next {
+      background: #fafaf9;
+      border: 1px solid var(--border-color);
+      border-radius: 14px;
+      padding: 22px 24px;
+      text-align: left;
+      margin-bottom: 26px;
+    }
+    .pending-next h3 {
+      font-size: .72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .06em;
+      color: var(--text-muted);
+      margin-bottom: 14px;
+    }
+    .pending-next-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .pending-next-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      font-size: .92rem;
+      color: var(--text-main);
+      line-height: 1.5;
+    }
+    .pending-next-list li i {
+      color: var(--green);
+      font-size: .85rem;
+      margin-top: 3px;
+      flex-shrink: 0;
+    }
+    .pending-next-list li.rejected-item i { color: var(--red); }
+
+    .pending-actions {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+    .pending-actions button {
+      flex: 1;
+      min-width: 140px;
+      padding: 13px 20px;
+      border-radius: var(--radius-pill);
+      font-weight: 600;
+      font-size: .92rem;
+      transition: all .2s;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    .btn-pending-primary {
+      background: var(--accent);
+      color: #fff;
+    }
+    .btn-pending-primary:hover {
+      background: var(--accent-hover);
+      transform: translateY(-1px);
+    }
+    .btn-pending-secondary {
+      background: var(--white);
+      border: 1px solid var(--border-color);
+      color: var(--text-main);
+    }
+    .btn-pending-secondary:hover {
+      background: #fafaf9;
+      border-color: #c9c6c0;
+    }
+    .btn-pending-primary:disabled,
+    .btn-pending-secondary:disabled {
+      opacity: .55;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .pending-support {
+      font-size: .85rem;
+      color: var(--text-muted);
+      padding-top: 18px;
+      border-top: 1px solid var(--border-color);
+    }
+    .pending-support a {
+      color: var(--accent);
+      font-weight: 600;
+    }
+    .pending-support a:hover { text-decoration: underline; }
+
+    .pending-loading {
+      text-align: center;
+      padding: 20px 0;
+    }
+    .pending-loading .spinner {
+      width: 40px;
+      height: 40px;
+      border: 3px solid var(--border-color);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin .8s linear infinite;
+      margin: 0 auto 14px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    @media (max-width: 500px) {
+      .pending-card { padding: 32px 24px 28px; }
+      .pending-title { font-size: 1.6rem; }
+      .pending-actions { flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="pending-shell">
+    <div class="pending-card">
+      <div class="pending-brand">
+        <a href="../index"><img src="../../image/vertted-logo.jpeg" alt="Vertted" /></a>
+      </div>
+
+      <!-- Loading state (initially visible) -->
+      <div id="stateLoading">
+        <div class="pending-loading">
+          <div class="spinner"></div>
+          <p style="color: var(--text-muted); font-size: .9rem;">Checking your account status…</p>
+        </div>
+      </div>
+
+      <!-- Status content (initially hidden) -->
+      <div id="stateContent" style="display: none;">
+        <div class="pending-icon" id="pendingIcon">
+          <i class="fas fa-hourglass-half"></i>
+        </div>
+
+        <h1 class="pending-title" id="pendingTitle">Your account is under review</h1>
+        <p class="pending-subtitle" id="pendingSubtitle">
+          We're reviewing your application. This usually takes less than 24 hours.
+        </p>
+
+        <div class="pending-reason" id="pendingReason" style="display: none;"></div>
+
+        <div class="pending-next">
+          <h3>What happens next?</h3>
+          <ul class="pending-next-list" id="pendingNextList">
+            <li><i class="fas fa-check-circle"></i> Our team reviews your profile and portfolio</li>
+            <li><i class="fas fa-check-circle"></i> Once approved, you get full access to your dashboard</li>
+            <li><i class="fas fa-check-circle"></i> You can sign out and return anytime</li>
+          </ul>
+        </div>
+
+        <div class="pending-actions">
+          <button class="btn-pending-secondary" id="refreshBtn">
+            <i class="fas fa-sync-alt"></i> Refresh status
+          </button>
+          <button class="btn-pending-primary" id="signOutBtn">
+            <i class="fas fa-sign-out-alt"></i> Sign out
+          </button>
+        </div>
+
+        <p class="pending-support">
+          Questions about your application? <a href="mailto:support@vertted.com">Contact support</a>
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-app.js";
+    import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-auth.js";
+    import {
+      getFirestore, doc, getDoc
+    } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyDsL6tQHjXqTK0NTSDgb6SMS_1_ode2whQ",
+      authDomain: "vertted-28f7f.firebaseapp.com",
+      projectId: "vertted-28f7f",
+      storageBucket: "vertted-28f7f.firebasestorage.app",
+      messagingSenderId: "912377837951",
+      appId: "1:912377837951:web:c5550721e51b2a3a5f824a",
+      measurementId: "G-Q4FQ96Q25T"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db   = getFirestore(app);
+
+    const $ = (id) => document.getElementById(id);
+
+    function showContent() {
+      $('stateLoading').style.display = 'none';
+      $('stateContent').style.display = 'block';
+    }
+
+    function setIcon(state) {
+      const el = $('pendingIcon');
+      el.classList.remove('rejected', 'error');
+      if (state === 'rejected') {
+        el.classList.add('rejected');
+        el.innerHTML = '<i class="fas fa-times-circle"></i>';
+      } else if (state === 'error') {
+        el.classList.add('error');
+        el.innerHTML = '<i class="fas fa-triangle-exclamation"></i>';
+      } else {
+        el.innerHTML = '<i class="fas fa-hourglass-half"></i>';
+      }
+    }
+
+    function renderPending(profile) {
+      setIcon('pending');
+      $('pendingTitle').textContent = 'Your account is under review';
+      $('pendingSubtitle').textContent =
+        "We're reviewing your application. This usually takes less than 24 hours.";
+      $('pendingReason').style.display = 'none';
+
+      $('pendingNextList').innerHTML = `
+        <li><i class="fas fa-check-circle"></i> Our team reviews your profile and portfolio</li>
+        <li><i class="fas fa-check-circle"></i> Once approved, you get full access to your dashboard</li>
+        <li><i class="fas fa-check-circle"></i> You can sign out and return anytime</li>
+      `;
+      showContent();
+    }
+
+    function renderRejected(reason) {
+      setIcon('rejected');
+      $('pendingTitle').textContent = "Your application wasn't approved";
+      $('pendingSubtitle').textContent =
+        "After reviewing your profile, our team wasn't able to approve this application at this time.";
+
+      if (reason) {
+        const reasonEl = $('pendingReason');
+        reasonEl.innerHTML = `<strong>Reason from our team</strong>${reason.replace(/</g, '&lt;')}`;
+        reasonEl.style.display = 'block';
+      } else {
+        $('pendingReason').style.display = 'none';
+      }
+
+      $('pendingNextList').innerHTML = `
+        <li class="rejected-item"><i class="fas fa-times-circle"></i> You can contact support to discuss this decision</li>
+        <li class="rejected-item"><i class="fas fa-times-circle"></i> If applicable, support can help you re-apply</li>
+        <li><i class="fas fa-check-circle"></i> You're free to sign out and use Vertted as a client</li>
+      `;
+      showContent();
+    }
+
+    function renderError() {
+      setIcon('error');
+      $('pendingTitle').textContent = "We couldn't check your status";
+      $('pendingSubtitle').textContent =
+        "There was a temporary issue loading your account. Please refresh or try again in a moment.";
+      $('pendingReason').style.display = 'none';
+
+      $('pendingNextList').innerHTML = `
+        <li><i class="fas fa-check-circle"></i> Try refreshing the page</li>
+        <li><i class="fas fa-check-circle"></i> If the problem persists, contact support</li>
+      `;
+      showContent();
+    }
+
+    async function checkStatus(user) {
+      try {
+        const snap = await getDoc(doc(db, 'profiles', user.uid));
+        if (!snap.exists()) {
+          // No profile — nothing to wait for. Send them to sign up.
+          await signOut(auth).catch(() => {});
+          window.location.href = 'login';
+          return;
+        }
+        const data = snap.data();
+        const status = String(data.status || data.approvalStatus || '').toLowerCase();
+
+        // ⚠️ Same legacy fallback as login page. Remove once migrated.
+        if (!status || status === 'approved' || status === 'active') {
+          window.location.href = 'dashboard';
+          return;
+        }
+        if (status === 'rejected') {
+          renderRejected(data.rejectionReason || data.rejectionNote || '');
+          return;
+        }
+        renderPending(data);
+      } catch (err) {
+        console.error('Status check failed:', err);
+        renderError();
+      }
+    }
+
+    // ---- Buttons ----
+    $('refreshBtn').addEventListener('click', () => {
+      $('stateContent').style.display = 'none';
+      $('stateLoading').style.display = 'block';
+      if (auth.currentUser) checkStatus(auth.currentUser);
+    });
+
+    $('signOutBtn').addEventListener('click', async () => {
+      await signOut(auth);
+      window.location.href = 'login';
+    });
+
+    // ---- Boot ----
+    onAuthStateChanged(auth, (user) => {
+      if (!user) {
+        window.location.href = 'login';
+        return;
+      }
+      checkStatus(user);
+    });
+  </script>
+  <!-- In-app notifications (toast + inbox badge) -->
+<script type="module" src="/portal/notification-bell.js"></script>
+</body>
+</html>

@@ -10,6 +10,47 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
 
+<meta name="description" content="Find verified freelancers and agencies for web development, design, marketing, video, and AI automation. Every profile is admin-vetted. Hire talent on Vertted.">
+<link rel="canonical" href="https://vertted.com/">
+
+<!-- Open Graph (Facebook, LinkedIn, WhatsApp) -->
+<meta property="og:type" content="website">
+<meta property="og:title" content="Hire Freelancers & Agencies for Digital Skills | Vertted">
+<meta property="og:description" content="Find verified freelancers and agencies for web development, design, marketing, video, and AI automation. Every profile is admin-vetted.">
+<meta property="og:url" content="https://vertted.com/">
+<meta property="og:image" content="https://vertted.com/image/vertted-og.jpg">
+<meta property="og:site_name" content="Vertted">
+
+<!-- Twitter/X Card -->
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Hire Freelancers & Agencies for Digital Skills | Vertted">
+<meta name="twitter:description" content="Find verified freelancers and agencies for web development, design, marketing, video, and AI automation.">
+<meta name="twitter:image" content="https://vertted.com/image/vertted-og.jpg">
+
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+ 
+<link rel="icon" type="image/png" sizes="32x32" href="image/vertted.png">
+<link rel="apple-touch-icon" href="image/apple-touch-icon.png">
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  "name": "Vertted",
+  "url": "https://vertted.com/",
+  "description": "Curated marketplace to hire verified freelancers and agencies for digital skills.",
+  "potentialAction": {
+    "@type": "SearchAction",
+    "target": "https://vertted.com/service?q={search_term_string}",
+    "query-input": "required name=search_term_string"
+  }
+}
+</script>
+
   <style>
     /* ===== SAME STYLES AS FREELANCER INBOX ===== */
     * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -760,11 +801,7 @@
   <div class="portal-shell">
     <aside class="portal-sidebar" id="portalSidebar">
       <div class="portal-brand">
-<<<<<<< HEAD
-        <a href="../../index.html"><img src="../../image/vertted-logo.png" alt="Vertted" /></a>
-=======
         <a href="../../index"><img src="../../image/vertted-logo.jpeg" alt="Vertted" /></a>
->>>>>>> 29d5d54636a272d3b9572205a541ae5d7f6a3dd4
         <div class="badge"><i class="fas fa-building" style="margin-right:4px"></i> Agency</div>
       </div>
       <ul class="portal-nav">
@@ -973,13 +1010,29 @@
     // ==========================================
     // ⚠️ CLOUDINARY CONFIGURATION ⚠️
     // ==========================================
-    const CLOUDINARY_CLOUD_NAME = 'zignbidz';
-    const CLOUDINARY_UPLOAD_PRESET = 'Verrted';
+    const CLOUDINARY_CLOUD_NAME = 'zigncrewoypibidz';
+    const CLOUDINARY_UPLOAD_PRESET = 'ml_default';
     // ==========================================
 
-    const AGENCY_UID = 'vuLmjHIQevXdvqnxgP42oBwkJ8c2';
+    // ==========================================
+    // MULTI-AGENCY: resolve the current user's agency doc
+    // ==========================================
+    // Legacy: doc ID == auth UID (no `uid` field needed).
+    // New:    doc has a `uid` field and any doc ID.
+    async function findAgencyByAuthUid(uid) {
+      try {
+        const byId = await getDoc(doc(db, 'agencies', uid));
+        if (byId.exists()) return byId;
+      } catch (e) {}
+      try {
+        const qs = await getDocs(query(collection(db, 'agencies'), where('uid', '==', uid), limit(1)));
+        if (!qs.empty) return qs.docs[0];
+      } catch (e) {}
+      return null;
+    }
 
     let currentUser = null;
+    let agencyId = null;      // Firestore doc ID of the current agency
     let threads = [];
     let activeThreadId = null;
     let unsubThreads = null;
@@ -1045,18 +1098,26 @@
     // ==========================================
     onAuthStateChanged(auth, async (user) => {
       if (!user) { window.location.href = 'login'; return; }
-      if (user.uid !== AGENCY_UID) { window.location.href = 'login'; return; }
-      currentUser = user;
 
-      // Fetch agency name for sidebar
+      // One lookup drives both: the auth gate AND the sidebar identity.
+      const agencySnap = await findAgencyByAuthUid(user.uid);
+      if (!agencySnap || !agencySnap.exists()) {
+        // Not an agency account — send back to login.
+        await signOut(auth).catch(() => {});
+        window.location.href = 'login';
+        return;
+      }
+
+      currentUser = user;
+      agencyId = agencySnap.id;
+
+      // Sidebar identity
       try {
-        const snap = await getDoc(doc(db, 'agencies', user.uid));
-        if (snap.exists()) {
-          const data = snap.data();
-          $('portalUserName').textContent = data.agencyName || 'Agency';
-          $('portalUserAvatar').textContent = initialOf(data.agencyName);
-        }
-      } catch(e) {}
+        const data = agencySnap.data() || {};
+        const name = data.agencyName || data.displayName || 'Agency';
+        $('portalUserName').textContent = name;
+        $('portalUserAvatar').textContent = initialOf(name);
+      } catch (e) {}
 
       await loadThreads();
 
@@ -1857,5 +1918,7 @@
       unsubMessages?.();
     });
   </script>
+  <!-- In-app notifications (toast + inbox badge) -->
+<script type="module" src="../../notification-bell.js"></script>
 </body>
 </html>
