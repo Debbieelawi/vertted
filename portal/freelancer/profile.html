@@ -11,47 +11,6 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
 
-<meta name="description" content="Find verified freelancers and agencies for web development, design, marketing, video, and AI automation. Every profile is admin-vetted. Hire talent on Vertted.">
-<link rel="canonical" href="https://vertted.com/">
-
-<!-- Open Graph (Facebook, LinkedIn, WhatsApp) -->
-<meta property="og:type" content="website">
-<meta property="og:title" content="Hire Freelancers & Agencies for Digital Skills | Vertted">
-<meta property="og:description" content="Find verified freelancers and agencies for web development, design, marketing, video, and AI automation. Every profile is admin-vetted.">
-<meta property="og:url" content="https://vertted.com/">
-<meta property="og:image" content="https://vertted.com/image/vertted-og.jpg">
-<meta property="og:site_name" content="Vertted">
-
-<!-- Twitter/X Card -->
-<meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Hire Freelancers & Agencies for Digital Skills | Vertted">
-<meta name="twitter:description" content="Find verified freelancers and agencies for web development, design, marketing, video, and AI automation.">
-<meta name="twitter:image" content="https://vertted.com/image/vertted-og.jpg">
-
-
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
- 
-<link rel="icon" type="image/png" sizes="32x32" href="image/vertted.png">
-<link rel="apple-touch-icon" href="image/apple-touch-icon.png">
-
-<script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@type": "WebSite",
-  "name": "Vertted",
-  "url": "https://vertted.com/",
-  "description": "Curated marketplace to hire verified freelancers and agencies for digital skills.",
-  "potentialAction": {
-    "@type": "SearchAction",
-    "target": "https://vertted.com/service?q={search_term_string}",
-    "query-input": "required name=search_term_string"
-  }
-}
-</script>
-
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
     body { font-family: 'Inter', sans-serif; background: #fafaf9; color: #1a1a24; line-height: 1.5; }
@@ -1094,14 +1053,14 @@
   <div class="toast" id="toast"><i class="fas fa-check-circle"></i><span id="toastMsg"></span></div>
 
   <!-- ===== FIREBASE ===== -->
-  <script type="module">
+    <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-app.js";
     import {
       getAuth, onAuthStateChanged, signOut,
       updatePassword, EmailAuthProvider, reauthenticateWithCredential
     } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-auth.js";
     import {
-      getFirestore, doc, getDoc, setDoc, updateDoc, serverTimestamp
+      getFirestore, doc, getDoc, getDocFromServer, setDoc, serverTimestamp
     } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
     import {
       getStorage, ref as storageRef, uploadBytesResumable, getDownloadURL, deleteObject
@@ -1163,8 +1122,19 @@
         return false;
       }
     }
-    // Normalise any portfolio item to the full shape.
-    // Keeps backward compatibility with items created before details existed.
+    function stripUndefined(obj) {
+      if (Array.isArray(obj)) {
+        return obj.map(stripUndefined).filter(v => v !== undefined);
+      }
+      if (obj && typeof obj === 'object' && obj.constructor === Object) {
+        const out = {};
+        for (const [k, v] of Object.entries(obj)) {
+          if (v !== undefined) out[k] = stripUndefined(v);
+        }
+        return out;
+      }
+      return obj;
+    }
     function normalizePortfolioItem(item) {
       return {
         id: item.id || Date.now(),
@@ -1182,7 +1152,6 @@
       return !!(item.title || item.description || item.testimonial || item.costRange || item.timeline);
     }
 
-    // Time zones
     const TIMEZONES = [
       'UTC', 'Africa/Lagos', 'Africa/Nairobi', 'Africa/Cairo', 'Africa/Johannesburg',
       'Europe/London', 'Europe/Paris', 'Europe/Berlin', 'Europe/Istanbul',
@@ -1197,7 +1166,7 @@
     }
 
     // ==========================================
-    // Auth gate + load (self-healing)
+    // Auth gate + load
     // ==========================================
     onAuthStateChanged(auth, async (user) => {
       if (!user) {
@@ -1210,15 +1179,36 @@
       $('portalUserAvatar').src = user.photoURL || initialsAvatar(user.displayName);
 
       const ref = doc(db, 'profiles', user.uid);
-      let snap;
+      let snap = null;
+      let readFailed = false;
+
+      // Force a server read on initial load to get the absolute latest data
       try {
-        snap = await getDoc(ref);
+        snap = await getDocFromServer(ref);
       } catch (e) {
-        console.error('Could not read profile doc', e);
-        snap = null;
+        console.warn('Server read failed, falling back to cache:', e.message);
+        try {
+          snap = await getDoc(ref);
+        } catch (e2) {
+          console.error('Could not read profile doc', e2);
+          readFailed = true;
+        }
       }
 
-      if (!snap || !snap.exists()) {
+      // If we could not read the profile at all, DO NOT write anything.
+      // Previously, `snap === null` was treated as "no document exists" and
+      // the bootstrap document overwrote the user's saved profile — which is
+      // why data disappeared after a refresh.
+      if (readFailed) {
+        toast('Could not load your profile. Please refresh the page.', 'error');
+        setIndicator('error', 'Load failed');
+        $('loadingOverlay').classList.add('hidden');
+        return;
+      }
+
+      if (!snap.exists()) {
+        // Create a blank profile ONLY when the read succeeded and confirmed
+        // that no document exists for this user.
         const bootstrap = {
           displayName: user.displayName || (user.email || '').split('@')[0] || 'Freelancer',
           photoURL: user.photoURL || '',
@@ -1242,7 +1232,8 @@
           updatedAt: serverTimestamp()
         };
         try {
-          await setDoc(ref, bootstrap);
+          // merge:true prevents clobbering a doc another tab may have just created.
+          await setDoc(ref, bootstrap, { merge: true });
           profile = bootstrap;
         } catch (e) {
           console.error('Could not create profile doc', e);
@@ -1271,7 +1262,6 @@
       $('sidebarBackdrop').classList.remove('show');
     });
 
-    // Tabs
     document.querySelectorAll('.profile-tab').forEach(btn => {
       btn.addEventListener('click', () => {
         document.querySelectorAll('.profile-tab').forEach(b => b.classList.remove('active'));
@@ -1282,18 +1272,18 @@
     });
 
     // ==========================================
-    // Apply profile → form
+    // Apply profile to form (Removed background writes)
     // ==========================================
     function applyProfileToForm(p) {
       $('fieldName').value = p.displayName || '';
       $('fieldLocation').value = p.location || '';
       $('fieldHeadline').value = p.headline || '';
       $('fieldBio').value = p.bio || '';
-      $('fieldLanguages').value = (p.languages || []).join(', ');
+      $('fieldLanguages').value = Array.isArray(p.languages) ? p.languages.join(', ') : '';
       $('avatarPreview').src = p.photoURL || initialsAvatar(p.displayName);
 
       $('fieldServiceCategory').value = p.serviceCategory || '';
-      $('fieldContactEmail').value = p.contactEmail || currentUser.email || '';
+      $('fieldContactEmail').value = p.contactEmail || currentUser?.email || '';
       $('fieldWhatsapp').value = p.whatsapp || '';
       $('fieldWebsite').value = p.socialLinks?.website || '';
 
@@ -1316,7 +1306,12 @@
 
       renderCerts(p.certifications || []);
       renderJobs(p.jobHistory || []);
-      renderPortfolio((p.portfolio || []).map(normalizePortfolioItem));
+
+      // Normalize portfolio for rendering, but DO NOT write to DB here.
+      // It will only write when the user clicks "Save portfolio".
+      const normalized = (p.portfolio || []).map(normalizePortfolioItem);
+      profile.portfolio = normalized;
+      renderPortfolio(normalized);
 
       const set = p.settings || {};
       const notif = set.notifications || {};
@@ -1353,7 +1348,7 @@
     }
 
     // ==========================================
-    // Avatar: upload + URL fallback
+    // Avatar
     // ==========================================
     $('avatarInput').addEventListener('change', async (e) => {
       const file = e.target.files[0];
@@ -1409,7 +1404,7 @@
     });
 
     // ==========================================
-    // Certs / jobs repeaters (unchanged)
+    // Certs / Jobs
     // ==========================================
     function renderCerts(list) {
       const wrap = $('certList');
@@ -1460,7 +1455,7 @@
     }
 
     // ==========================================
-    // Portfolio: upload + URL fallback + details editor
+    // Portfolio
     // ==========================================
     let editingPortfolioIdx = null;
 
@@ -1583,8 +1578,6 @@
 
       profile.portfolio = list;
       renderPortfolio(list);
-      // Reopen editor so user can see the "Details ✓" badge on the tile
-      // — but keep it open in case they want to keep editing.
       $('pfEditorTitle').textContent = `Edit portfolio item ${editingPortfolioIdx + 1}`;
       toast('Details saved — click "Save portfolio" to publish', 'success');
     });
@@ -1633,7 +1626,6 @@
       if (!currentUser) return;
       setIndicator('saving', 'Saving portfolio…');
       try {
-        // Normalise every item before saving so the shape is always complete.
         const clean = (profile.portfolio || []).map(normalizePortfolioItem);
         await setDoc(doc(db, 'profiles', currentUser.uid), {
           portfolio: clean,
@@ -1690,18 +1682,28 @@
         const strength = computeProfileStrength({ ...profile, ...payload });
         payload.profileStrength = strength;
 
-        await setDoc(doc(db, 'profiles', currentUser.uid), payload, { merge: true });
-        profile = { ...profile, ...payload };
+        const cleanPayload = stripUndefined(payload);
 
-        renderVideoPreview(payload.introVideoUrl);
-        if (payload.photoURL) $('avatarPreview').src = payload.photoURL;
+        await setDoc(doc(db, 'profiles', currentUser.uid), cleanPayload, { merge: true });
+        profile = { ...profile, ...cleanPayload };
+
+        renderVideoPreview(cleanPayload.introVideoUrl);
+        if (cleanPayload.photoURL) $('avatarPreview').src = cleanPayload.photoURL;
+
+        // Force a fresh read so the UI reflects exactly what's in the DB
+        try {
+          const fresh = await getDocFromServer(doc(db, 'profiles', currentUser.uid));
+          if (fresh.exists()) {
+            profile = fresh.data();
+          }
+        } catch (e) { /* non-critical */ }
 
         setIndicator('saved', 'Saved · strength ' + strength + '%');
         toast('Profile saved', 'success');
       } catch (err) {
         console.error(err);
         setIndicator('error', 'Save failed');
-        toast('Could not save profile', 'error');
+        toast('Could not save profile: ' + err.message, 'error');
       }
     });
 
@@ -1721,14 +1723,14 @@
     }
 
     $('reloadProfileBtn').addEventListener('click', async () => {
-      const snap = await getDoc(doc(db, 'profiles', currentUser.uid));
-      profile = snap.exists() ? snap.data() : {};
+      const snap = await getDocFromServer(doc(db, 'profiles', currentUser.uid)).catch(() => null);
+      profile = snap && snap.exists() ? snap.data() : {};
       applyProfileToForm(profile);
       toast('Changes discarded', 'success');
     });
 
     // ==========================================
-    // Settings — notifications
+    // Settings
     // ==========================================
     document.querySelectorAll('.switch').forEach(sw => {
       sw.addEventListener('click', () => sw.classList.toggle('on'));
@@ -1762,9 +1764,6 @@
       }
     });
 
-    // ==========================================
-    // Settings — visibility
-    // ==========================================
     document.querySelectorAll('#visibilitySegmented button').forEach(btn => {
       btn.addEventListener('click', () => {
         document.querySelectorAll('#visibilitySegmented button').forEach(b => b.classList.remove('active'));
@@ -1795,9 +1794,6 @@
       }
     });
 
-    // ==========================================
-    // Settings — password
-    // ==========================================
     $('changePassBtn').addEventListener('click', async () => {
       if (!currentUser) return;
       const current = $('currentPass').value;
