@@ -1,15 +1,20 @@
-// portal/notification-bell.js
-// Shared in-app notification layer for Admin, Agency, Client, and Freelancer portals.
-// Auto-detects the portal from the URL, uses the correct Firestore query,
-// renders toasts, and keeps #navMsgBadge up to date.
+// notification-bell.js — at the repo root (vertted/notification-bell.js)
+// In-app toast + badge + FCM push registration.
+// Auto-detects the portal from the URL. No per-page config needed.
 
 import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-app.js";
 import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-auth.js";
 import {
-  getFirestore, collection, query, where, onSnapshot, doc, getDoc, getDocs, limit
+  getFirestore, collection, query, where, onSnapshot,
+  doc, getDoc, setDoc, updateDoc, serverTimestamp
 } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
+import {
+  getMessaging, getToken, onMessage
+} from "https://www.gstatic.com/firebasejs/10.8.1/firebase-messaging.js";
 
-// ── Reuse the app the page has already initialised ────────────────────────
+// ─────────────────────────────────────────────────────────────────────────
+// Firebase config
+// ─────────────────────────────────────────────────────────────────────────
 const firebaseConfig = {
   apiKey: "AIzaSyDsL6tQHjXqTK0NTSDgb6SMS_1_ode2whQ",
   authDomain: "vertted-28f7f.firebaseapp.com",
@@ -19,56 +24,83 @@ const firebaseConfig = {
   appId: "1:912377837951:web:c5550721e51b2a3a5f824a"
 };
 
+// Reuse the app if the page already called initializeApp()
 const existingApps = getApps();
-const app = existingApps.length ? existingApps[0] : initializeApp(firebaseConfig);
+const app  = existingApps.length ? existingApps[0] : initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db   = getFirestore(app);
 
-// ── Detect which portal we're in ─────────────────────────────────────────
+// ─────────────────────────────────────────────────────────────────────────
+// ⚠️ PASTE YOUR VAPID PUBLIC KEY HERE (from Firebase Console →
+//    Project Settings → Cloud Messaging → Web Push certificates)
+// ─────────────────────────────────────────────────────────────────────────
+const VAPID_KEY = 'BNvqiWiGhMHVHB_CXem3jk4_Dy7Z2C_ysTssx1l0AAg4j4yiBQ72hKSJa6I51I31kKxPlvRu-46H00iKNqh-eE8';
+
+// ─────────────────────────────────────────────────────────────────────────
+// ⚠️ PASTE YOUR CLOUDFLARE WORKER URL + PUSH SECRET HERE
+//    (both from Step 6 — you can fill these in once the worker is live;
+//    push sending will be a no-op until they're set)
+// ─────────────────────────────────────────────────────────────────────────
+const PUSH_ENDPOINT = '';                        // e.g. 'https://vertted-push.yoursub.workers.dev'
+const PUSH_SECRET   = '';                        // e.g. 'v3rtt3d-push-2026'
+
+// ─────────────────────────────────────────────────────────────────────────
+// Detect which portal we're in
+// ─────────────────────────────────────────────────────────────────────────
 function detectPortal() {
   const path = location.pathname;
-  if (path.includes('/portal/admin/'))       return 'admin';
-  if (path.includes('/portal/agency/'))      return 'agency';
-  if (path.includes('/portal/freelancer/'))  return 'freelancer';
-  if (path.includes('/portal/client/'))      return 'client';
+  if (path.includes('/portal/admin/'))      return 'admin';
+  if (path.includes('/portal/agency/'))     return 'agency';
+  if (path.includes('/portal/freelancer/')) return 'freelancer';
+  if (path.includes('/portal/client/'))     return 'client';
   return 'unknown';
 }
-
-const PORTAL = detectPortal();
+const PORTAL   = detectPortal();
 const IS_ADMIN = PORTAL === 'admin';
 
-// ── Config ────────────────────────────────────────────────────────────────
-const STORAGE_KEY_LAST_SEEN = 'vert_last_seen_message_at';
-const STORAGE_KEY_ADMIN_LAST_SEEN = 'vert_admin_last_seen_at';
-const TOAST_DURATION_MS      = 6000;
+// Where this user's token lives
+const TOKEN_COLLECTION =
+  PORTAL === 'client'  ? 'clients'  :
+  PORTAL === 'agency'  ? 'agencies' :
+                          'profiles';
 
-// ── State ─────────────────────────────────────────────────────────────────
-let currentUser        = null;
-let unsubThreads       = null;
-let activeThreadId     = null;
-let lastSeenAt         = 0;
-let initialLoadDone    = false;
-let adminCache         = null;   // { adminUid, adminName } for admin portal thread labels
+// ─────────────────────────────────────────────────────────────────────────
+// Config
+// ─────────────────────────────────────────────────────────────────────────
+const STORAGE_KEY_LAST_SEEN        = 'vert_last_seen_message_at';
+const STORAGE_KEY_ADMIN_LAST_SEEN  = 'vert_admin_last_seen_at';
+const TOAST_DURATION_MS            = 6000;
 
-// ── Init ──────────────────────────────────────────────────────────────────
-onAuthStateChanged(auth, (user) => {
+// ─────────────────────────────────────────────────────────────────────────
+// State
+// ─────────────────────────────────────────────────────────────────────────
+let currentUser     = null;
+let unsubThreads    = null;
+let activeThreadId  = null;
+let lastSeenAt      = 0;
+let initialLoadDone = false;
+let pushRegistered  = false;
+
+// ─────────────────────────────────────────────────────────────────────────
+// Init
+// ─────────────────────────────────────────────────────────────────────────
+onAuthStateChanged(auth, async (user) => {
   if (!user) { cleanup(); return; }
-  currentUser = user;
+
+  currentUser     = user;
   initialLoadDone = false;
 
-  const key = IS_ADMIN ? STORAGE_KEY_ADMIN_LAST_SEEN : STORAGE_KEY_LAST_SEEN;
+  const key    = IS_ADMIN ? STORAGE_KEY_ADMIN_LAST_SEEN : STORAGE_KEY_LAST_SEEN;
   const stored = sessionStorage.getItem(key);
-  lastSeenAt = stored ? Number(stored) : 0;
-
-  // Cache the admin's identity once (needed to resolve "who am I" on admin threads)
-  if (IS_ADMIN && !adminCache) {
-    adminCache = {
-      adminUid: user.uid,
-      adminName: user.displayName || 'Vertted Support'
-    };
-  }
+  lastSeenAt   = stored ? Number(stored) : 0;
 
   startListener();
+
+  // Register for push once per session
+  if (!pushRegistered) {
+    pushRegistered = true;
+    registerForPush().catch((e) => console.warn('[push] register error:', e));
+  }
 });
 
 function cleanup() {
@@ -76,11 +108,12 @@ function cleanup() {
   unsubThreads = null;
 }
 
+// ─────────────────────────────────────────────────────────────────────────
+// Threads listener (drives the toast + badge)
+// ─────────────────────────────────────────────────────────────────────────
 function startListener() {
   cleanup();
 
-  // Admin: subscribe to ALL threads (they're not a participant on most)
-  // Everyone else: subscribe to threads where they're a participant
   const q = IS_ADMIN
     ? query(collection(db, 'threads'))
     : query(
@@ -89,12 +122,11 @@ function startListener() {
       );
 
   unsubThreads = onSnapshot(q, async (snap) => {
-    // ── 1. Badge count ────────────────────────────────────────────────────
-    let totalUnread = 0;
+    let totalUnread  = 0;
     let newestThread = null;
 
     snap.forEach(d => {
-      const data = d.data();
+      const data   = d.data();
       const unread = data.unreadBy?.[currentUser.uid] || 0;
       totalUnread += unread;
 
@@ -106,7 +138,7 @@ function startListener() {
 
     updateInboxBadge(totalUnread);
 
-    // ── 2. First snapshot = don't toast old stuff ────────────────────────
+    // Skip toasts on the very first snapshot
     if (!initialLoadDone) {
       initialLoadDone = true;
       if (newestThread?.lastMessageAt?.seconds) {
@@ -116,22 +148,20 @@ function startListener() {
       return;
     }
 
-    // ── 3. Detect a genuinely new message ────────────────────────────────
     if (!newestThread) return;
+
     const newestAtMs = (newestThread.lastMessageAt?.seconds || 0) * 1000;
-    if (newestAtMs <= lastSeenAt) return;
-    if (newestThread.id === activeThreadId) {
+    if (newestAtMs <= lastSeenAt) return;                 // nothing new
+    if (newestThread.id === activeThreadId) {             // open thread, suppress
       lastSeenAt = newestAtMs;
       persistLastSeen();
       return;
     }
-    // Skip messages *we* just sent
-    if (newestThread.lastMessageSenderUid === currentUser.uid) return;
+    if (newestThread.lastMessageSenderUid === currentUser.uid) return; // we sent it
 
     lastSeenAt = newestAtMs;
     persistLastSeen();
 
-    // ── 4. Build the toast content ───────────────────────────────────────
     const { title, body } = await buildToastContent(newestThread);
 
     showToast({
@@ -150,45 +180,37 @@ function persistLastSeen() {
   sessionStorage.setItem(key, String(lastSeenAt));
 }
 
-// ── Build the toast text based on portal ─────────────────────────────────
 async function buildToastContent(thread) {
-  const senderUid = thread.lastMessageSenderUid;
+  const senderUid  = thread.lastMessageSenderUid;
   const senderName = thread.lastMessageSenderName || (await resolveName(senderUid)) || 'Someone';
-  const preview = truncate(thread.lastMessage || 'Sent you a message', 90);
+  const preview    = truncate(thread.lastMessage || 'Sent you a message', 90);
 
   if (IS_ADMIN) {
-    // Admin sees: "New message between Alice and Bob" or "New message in thread X"
     const participants = thread.participants || [];
     if (participants.length === 2) {
       const names = await Promise.all(participants.map(uid => resolveName(uid)));
       const label = names.filter(Boolean).join(' ↔ ') || 'a conversation';
-      return {
-        title: `New message in ${label}`,
-        body: `${senderName}: ${preview}`
-      };
+      return { title: `New message in ${label}`, body: `${senderName}: ${preview}` };
     }
-    return {
-      title: 'New message in a conversation',
-      body: `${senderName}: ${preview}`
-    };
+    return { title: 'New message in a conversation', body: `${senderName}: ${preview}` };
   }
 
-  // Agency / Client / Freelancer: "New message from X"
-  return {
-    title: `New message from ${senderName}`,
-    body: preview
-  };
+  return { title: `New message from ${senderName}`, body: preview };
 }
 
-// ── Badge ─────────────────────────────────────────────────────────────────
+// ─────────────────────────────────────────────────────────────────────────
+// Badge
+// ─────────────────────────────────────────────────────────────────────────
 function updateInboxBadge(count) {
   const badge = document.getElementById('navMsgBadge');
   if (!badge) return;
-  badge.textContent = count > 99 ? '99+' : String(count);
+  badge.textContent   = count > 99 ? '99+' : String(count);
   badge.style.display = count > 0 ? 'inline-block' : 'none';
 }
 
-// ── Toast ─────────────────────────────────────────────────────────────────
+// ─────────────────────────────────────────────────────────────────────────
+// Toast
+// ─────────────────────────────────────────────────────────────────────────
 function showToast({ title, body, threadId, avatarUrl }) {
   let container = document.getElementById('inAppNotifContainer');
   if (!container) {
@@ -256,12 +278,11 @@ function showToast({ title, body, threadId, avatarUrl }) {
   toast.addEventListener('click', () => {
     dismissToast(toast);
     if (!threadId) return;
-    const inboxPath = 'inbox.html';
     const onInbox = /\/inbox\.html?$/.test(location.pathname);
     if (onInbox && typeof window.__openThread === 'function') {
       window.__openThread(threadId);
     } else {
-      window.location.href = `${inboxPath}?thread=${encodeURIComponent(threadId)}`;
+      window.location.href = `inbox.html?thread=${encodeURIComponent(threadId)}`;
     }
   });
 
@@ -283,7 +304,131 @@ function dismissToast(el) {
   setTimeout(() => { if (el.parentNode) el.parentNode.removeChild(el); }, 300);
 }
 
-// ── Helpers ───────────────────────────────────────────────────────────────
+// ─────────────────────────────────────────────────────────────────────────
+// Push registration
+// ─────────────────────────────────────────────────────────────────────────
+async function registerForPush() {
+  if (!VAPID_KEY || VAPID_KEY.startsWith('PASTE_')) {
+    console.info('[push] VAPID_KEY not set yet — skipping registration');
+    return;
+  }
+  if (!('Notification' in window))     return;
+  if (!('serviceWorker' in navigator)) return;
+
+  if (Notification.permission === 'denied') {
+    console.info('[push] notifications denied by user');
+    return;
+  }
+
+  const permission = Notification.permission === 'granted'
+    ? 'granted'
+    : await Notification.requestPermission();
+
+  if (permission !== 'granted') {
+    console.info('[push] permission not granted');
+    return;
+  }
+
+  // Register the service worker from the site root
+  let registration;
+  try {
+    registration = await navigator.serviceWorker.register('/vertted/firebase-messaging-sw.js', { scope: '/vertted/' });
+    await navigator.serviceWorker.ready;
+  } catch (e) {
+    // If deployed to a custom domain (vertted.com), the worker lives at /firebase-messaging-sw.js
+    // Retry with the un-prefixed path.
+    try {
+      registration = await navigator.serviceWorker.register('/firebase-messaging-sw.js', { scope: '/' });
+      await navigator.serviceWorker.ready;
+    } catch (e2) {
+      console.warn('[push] service worker registration failed:', e2.message);
+      return;
+    }
+  }
+
+  // Get the FCM token
+  const messaging = getMessaging(app);
+  let token;
+  try {
+    token = await getToken(messaging, {
+      vapidKey: VAPID_KEY,
+      serviceWorkerRegistration: registration
+    });
+  } catch (e) {
+    console.warn('[push] getToken failed:', e.message);
+    return;
+  }
+
+  if (!token) {
+    console.warn('[push] no token returned');
+    return;
+  }
+
+  // Save the token to the user's doc
+  try {
+    await setDoc(doc(db, TOKEN_COLLECTION, currentUser.uid), {
+      fcmToken: token,
+      fcmUpdatedAt: serverTimestamp()
+    }, { merge: true });
+    console.log('[push] registered token in', TOKEN_COLLECTION, 'for', currentUser.uid);
+  } catch (e) {
+    console.warn('[push] could not save token:', e.message);
+    return;
+  }
+
+  // Foreground messages (tab focused) — we already show an in-app toast
+  // via the Firestore listener, so this is just diagnostics.
+  onMessage(messaging, (payload) => {
+    console.log('[push] foreground message:', payload);
+  });
+}
+
+// ─────────────────────────────────────────────────────────────────────────
+// Push dispatcher — call this from any inbox page:
+//   window.__sendPush({ toUid, title, body, threadId, portal })
+// ─────────────────────────────────────────────────────────────────────────
+window.__sendPush = async function ({ toUid, title, body, threadId, portal }) {
+  if (!PUSH_ENDPOINT || !PUSH_SECRET) {
+    // Not configured yet — silently skip
+    return;
+  }
+  if (!toUid || !title) return;
+
+  try {
+    // Look up the recipient's token in whichever collection they live in
+    const collections = ['profiles', 'clients', 'agencies'];
+    let token  = null;
+    let target = portal || 'client';
+
+    for (const coll of collections) {
+      const snap = await getDoc(doc(db, coll, toUid));
+      if (snap.exists() && snap.data().fcmToken) {
+        token  = snap.data().fcmToken;
+        target = coll === 'clients'  ? 'client'
+               : coll === 'agencies' ? 'agency'
+               :                       'freelancer';
+        break;
+      }
+    }
+    if (!token) return;
+
+    await fetch(PUSH_ENDPOINT, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-Push-Secret': PUSH_SECRET
+      },
+      body: JSON.stringify({ token, title, body, threadId: threadId || '', portal: target })
+    });
+  } catch (e) {
+    // Best-effort — never break the message send
+    console.warn('[push] dispatch skipped:', e.message);
+  }
+};
+
+// ─────────────────────────────────────────────────────────────────────────
+// Helpers
+// ─────────────────────────────────────────────────────────────────────────
 async function resolveName(uid) {
   if (!uid) return null;
   try {
@@ -322,7 +467,9 @@ function escapeHtml(s) {
   return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 }
 
-// ── Public API ────────────────────────────────────────────────────────────
+// ─────────────────────────────────────────────────────────────────────────
+// Public API (already used by inbox pages)
+// ─────────────────────────────────────────────────────────────────────────
 window.__setActiveThread = function (threadId) {
   activeThreadId = threadId || null;
 };
