@@ -1637,6 +1637,21 @@
           createdAt: serverTimestamp()
         });
         await touchThread(text);
+
+        // ── Fire push to the recipient (best-effort, never blocks send) ──
+        try {
+          const pushThread = threads.find(t => t.id === activeThreadId);
+          const pushOtherUid = (pushThread?.participants || []).find(uid => uid !== currentUser.uid);
+          if (pushOtherUid && typeof window.__sendPush === 'function') {
+            window.__sendPush({
+              toUid: pushOtherUid,
+              title: `New message from ${currentUser.displayName || 'User'}`,
+              body: text.slice(0, 120),
+              threadId: activeThreadId
+            });
+          }
+        } catch (pushErr) { console.warn('Push failed (non-critical):', pushErr); }
+
         composer.value = '';
         composer.style.height = 'auto';
       } catch (err) {
