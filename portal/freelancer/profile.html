@@ -1179,8 +1179,9 @@
       $('portalUserAvatar').src = user.photoURL || initialsAvatar(user.displayName);
 
       const ref = doc(db, 'profiles', user.uid);
-      let snap;
-      
+      let snap = null;
+      let readFailed = false;
+
       // Force a server read on initial load to get the absolute latest data
       try {
         snap = await getDocFromServer(ref);
@@ -1190,12 +1191,24 @@
           snap = await getDoc(ref);
         } catch (e2) {
           console.error('Could not read profile doc', e2);
-          snap = null;
+          readFailed = true;
         }
       }
 
-      if (!snap || !snap.exists()) {
-        // Create a blank profile if they don't have one
+      // If we could not read the profile at all, DO NOT write anything.
+      // Previously, `snap === null` was treated as "no document exists" and
+      // the bootstrap document overwrote the user's saved profile — which is
+      // why data disappeared after a refresh.
+      if (readFailed) {
+        toast('Could not load your profile. Please refresh the page.', 'error');
+        setIndicator('error', 'Load failed');
+        $('loadingOverlay').classList.add('hidden');
+        return;
+      }
+
+      if (!snap.exists()) {
+        // Create a blank profile ONLY when the read succeeded and confirmed
+        // that no document exists for this user.
         const bootstrap = {
           displayName: user.displayName || (user.email || '').split('@')[0] || 'Freelancer',
           photoURL: user.photoURL || '',
@@ -1219,7 +1232,8 @@
           updatedAt: serverTimestamp()
         };
         try {
-          await setDoc(ref, bootstrap);
+          // merge:true prevents clobbering a doc another tab may have just created.
+          await setDoc(ref, bootstrap, { merge: true });
           profile = bootstrap;
         } catch (e) {
           console.error('Could not create profile doc', e);
