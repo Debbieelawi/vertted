@@ -1053,14 +1053,14 @@
   <div class="toast" id="toast"><i class="fas fa-check-circle"></i><span id="toastMsg"></span></div>
 
   <!-- ===== FIREBASE ===== -->
-  <script type="module">
+    <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-app.js";
     import {
       getAuth, onAuthStateChanged, signOut,
       updatePassword, EmailAuthProvider, reauthenticateWithCredential
     } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-auth.js";
     import {
-      getFirestore, doc, getDoc, getDocFromServer, setDoc, updateDoc, serverTimestamp
+      getFirestore, doc, getDoc, getDocFromServer, setDoc, serverTimestamp
     } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
     import {
       getStorage, ref as storageRef, uploadBytesResumable, getDownloadURL, deleteObject
@@ -1122,8 +1122,6 @@
         return false;
       }
     }
-    
-    // ✅ FIX: Recursively strip undefined values so Firestore merge doesn't delete fields.
     function stripUndefined(obj) {
       if (Array.isArray(obj)) {
         return obj.map(stripUndefined).filter(v => v !== undefined);
@@ -1137,8 +1135,6 @@
       }
       return obj;
     }
-
-    // Normalise any portfolio item to the full shape.
     function normalizePortfolioItem(item) {
       return {
         id: item.id || Date.now(),
@@ -1156,7 +1152,6 @@
       return !!(item.title || item.description || item.testimonial || item.costRange || item.timeline);
     }
 
-    // Time zones
     const TIMEZONES = [
       'UTC', 'Africa/Lagos', 'Africa/Nairobi', 'Africa/Cairo', 'Africa/Johannesburg',
       'Europe/London', 'Europe/Paris', 'Europe/Berlin', 'Europe/Istanbul',
@@ -1171,7 +1166,7 @@
     }
 
     // ==========================================
-    // Auth gate + load (self-healing)
+    // Auth gate + load
     // ==========================================
     onAuthStateChanged(auth, async (user) => {
       if (!user) {
@@ -1186,7 +1181,7 @@
       const ref = doc(db, 'profiles', user.uid);
       let snap;
       
-      // ✅ FIX: Force a server read on initial load to defeat stale offline cache
+      // Force a server read on initial load to get the absolute latest data
       try {
         snap = await getDocFromServer(ref);
       } catch (e) {
@@ -1200,6 +1195,7 @@
       }
 
       if (!snap || !snap.exists()) {
+        // Create a blank profile if they don't have one
         const bootstrap = {
           displayName: user.displayName || (user.email || '').split('@')[0] || 'Freelancer',
           photoURL: user.photoURL || '',
@@ -1252,7 +1248,6 @@
       $('sidebarBackdrop').classList.remove('show');
     });
 
-    // Tabs
     document.querySelectorAll('.profile-tab').forEach(btn => {
       btn.addEventListener('click', () => {
         document.querySelectorAll('.profile-tab').forEach(b => b.classList.remove('active'));
@@ -1263,7 +1258,7 @@
     });
 
     // ==========================================
-    // Apply profile → form
+    // Apply profile to form (Removed background writes)
     // ==========================================
     function applyProfileToForm(p) {
       $('fieldName').value = p.displayName || '';
@@ -1298,16 +1293,10 @@
       renderCerts(p.certifications || []);
       renderJobs(p.jobHistory || []);
 
-      // ✅ FIX: Persist any missing portfolio IDs back to Firestore
-      const rawPortfolio = p.portfolio || [];
-      const normalized = rawPortfolio.map(normalizePortfolioItem);
-      const idsMissing = rawPortfolio.some(it => !it.id);
-      if (idsMissing && currentUser) {
-        setDoc(doc(db, 'profiles', currentUser.uid), {
-          portfolio: normalized
-        }, { merge: true }).catch(err => console.warn('portfolio id backfill failed:', err));
-        profile.portfolio = normalized;
-      }
+      // Normalize portfolio for rendering, but DO NOT write to DB here.
+      // It will only write when the user clicks "Save portfolio".
+      const normalized = (p.portfolio || []).map(normalizePortfolioItem);
+      profile.portfolio = normalized;
       renderPortfolio(normalized);
 
       const set = p.settings || {};
@@ -1345,7 +1334,7 @@
     }
 
     // ==========================================
-    // Avatar: upload + URL fallback
+    // Avatar
     // ==========================================
     $('avatarInput').addEventListener('change', async (e) => {
       const file = e.target.files[0];
@@ -1401,7 +1390,7 @@
     });
 
     // ==========================================
-    // Certs / jobs repeaters
+    // Certs / Jobs
     // ==========================================
     function renderCerts(list) {
       const wrap = $('certList');
@@ -1452,7 +1441,7 @@
     }
 
     // ==========================================
-    // Portfolio: upload + URL fallback + details editor
+    // Portfolio
     // ==========================================
     let editingPortfolioIdx = null;
 
@@ -1679,7 +1668,6 @@
         const strength = computeProfileStrength({ ...profile, ...payload });
         payload.profileStrength = strength;
 
-        // ✅ FIX: Strip undefined values before saving so Firestore doesn't silently delete fields
         const cleanPayload = stripUndefined(payload);
 
         await setDoc(doc(db, 'profiles', currentUser.uid), cleanPayload, { merge: true });
@@ -1688,9 +1676,12 @@
         renderVideoPreview(cleanPayload.introVideoUrl);
         if (cleanPayload.photoURL) $('avatarPreview').src = cleanPayload.photoURL;
 
-        // ✅ FIX: Force a fresh read so the next reload sees fresh data, not stale cache
+        // Force a fresh read so the UI reflects exactly what's in the DB
         try {
-          await getDocFromServer(doc(db, 'profiles', currentUser.uid));
+          const fresh = await getDocFromServer(doc(db, 'profiles', currentUser.uid));
+          if (fresh.exists()) {
+            profile = fresh.data();
+          }
         } catch (e) { /* non-critical */ }
 
         setIndicator('saved', 'Saved · strength ' + strength + '%');
@@ -1725,7 +1716,7 @@
     });
 
     // ==========================================
-    // Settings — notifications
+    // Settings
     // ==========================================
     document.querySelectorAll('.switch').forEach(sw => {
       sw.addEventListener('click', () => sw.classList.toggle('on'));
@@ -1759,9 +1750,6 @@
       }
     });
 
-    // ==========================================
-    // Settings — visibility
-    // ==========================================
     document.querySelectorAll('#visibilitySegmented button').forEach(btn => {
       btn.addEventListener('click', () => {
         document.querySelectorAll('#visibilitySegmented button').forEach(b => b.classList.remove('active'));
@@ -1792,9 +1780,6 @@
       }
     });
 
-    // ==========================================
-    // Settings — password
-    // ==========================================
     $('changePassBtn').addEventListener('click', async () => {
       if (!currentUser) return;
       const current = $('currentPass').value;
