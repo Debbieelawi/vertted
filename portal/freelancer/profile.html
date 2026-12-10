@@ -11,47 +11,6 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
 
-<meta name="description" content="Find verified freelancers and agencies for web development, design, marketing, video, and AI automation. Every profile is admin-vetted. Hire talent on Vertted.">
-<link rel="canonical" href="https://vertted.com/">
-
-<!-- Open Graph (Facebook, LinkedIn, WhatsApp) -->
-<meta property="og:type" content="website">
-<meta property="og:title" content="Hire Freelancers & Agencies for Digital Skills | Vertted">
-<meta property="og:description" content="Find verified freelancers and agencies for web development, design, marketing, video, and AI automation. Every profile is admin-vetted.">
-<meta property="og:url" content="https://vertted.com/">
-<meta property="og:image" content="https://vertted.com/image/vertted-og.jpg">
-<meta property="og:site_name" content="Vertted">
-
-<!-- Twitter/X Card -->
-<meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Hire Freelancers & Agencies for Digital Skills | Vertted">
-<meta name="twitter:description" content="Find verified freelancers and agencies for web development, design, marketing, video, and AI automation.">
-<meta name="twitter:image" content="https://vertted.com/image/vertted-og.jpg">
-
-
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
- 
-<link rel="icon" type="image/png" sizes="32x32" href="image/vertted.png">
-<link rel="apple-touch-icon" href="image/apple-touch-icon.png">
-
-<script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@type": "WebSite",
-  "name": "Vertted",
-  "url": "https://vertted.com/",
-  "description": "Curated marketplace to hire verified freelancers and agencies for digital skills.",
-  "potentialAction": {
-    "@type": "SearchAction",
-    "target": "https://vertted.com/service?q={search_term_string}",
-    "query-input": "required name=search_term_string"
-  }
-}
-</script>
-
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
     body { font-family: 'Inter', sans-serif; background: #fafaf9; color: #1a1a24; line-height: 1.5; }
@@ -1101,7 +1060,7 @@
       updatePassword, EmailAuthProvider, reauthenticateWithCredential
     } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-auth.js";
     import {
-      getFirestore, doc, getDoc, setDoc, updateDoc, serverTimestamp
+      getFirestore, doc, getDoc, getDocFromServer, setDoc, updateDoc, serverTimestamp
     } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
     import {
       getStorage, ref as storageRef, uploadBytesResumable, getDownloadURL, deleteObject
@@ -1163,8 +1122,23 @@
         return false;
       }
     }
+    
+    // ✅ FIX: Recursively strip undefined values so Firestore merge doesn't delete fields.
+    function stripUndefined(obj) {
+      if (Array.isArray(obj)) {
+        return obj.map(stripUndefined).filter(v => v !== undefined);
+      }
+      if (obj && typeof obj === 'object' && obj.constructor === Object) {
+        const out = {};
+        for (const [k, v] of Object.entries(obj)) {
+          if (v !== undefined) out[k] = stripUndefined(v);
+        }
+        return out;
+      }
+      return obj;
+    }
+
     // Normalise any portfolio item to the full shape.
-    // Keeps backward compatibility with items created before details existed.
     function normalizePortfolioItem(item) {
       return {
         id: item.id || Date.now(),
@@ -1211,11 +1185,18 @@
 
       const ref = doc(db, 'profiles', user.uid);
       let snap;
+      
+      // ✅ FIX: Force a server read on initial load to defeat stale offline cache
       try {
-        snap = await getDoc(ref);
+        snap = await getDocFromServer(ref);
       } catch (e) {
-        console.error('Could not read profile doc', e);
-        snap = null;
+        console.warn('Server read failed, falling back to cache:', e.message);
+        try {
+          snap = await getDoc(ref);
+        } catch (e2) {
+          console.error('Could not read profile doc', e2);
+          snap = null;
+        }
       }
 
       if (!snap || !snap.exists()) {
@@ -1289,11 +1270,11 @@
       $('fieldLocation').value = p.location || '';
       $('fieldHeadline').value = p.headline || '';
       $('fieldBio').value = p.bio || '';
-      $('fieldLanguages').value = (p.languages || []).join(', ');
+      $('fieldLanguages').value = Array.isArray(p.languages) ? p.languages.join(', ') : '';
       $('avatarPreview').src = p.photoURL || initialsAvatar(p.displayName);
 
       $('fieldServiceCategory').value = p.serviceCategory || '';
-      $('fieldContactEmail').value = p.contactEmail || currentUser.email || '';
+      $('fieldContactEmail').value = p.contactEmail || currentUser?.email || '';
       $('fieldWhatsapp').value = p.whatsapp || '';
       $('fieldWebsite').value = p.socialLinks?.website || '';
 
@@ -1316,7 +1297,18 @@
 
       renderCerts(p.certifications || []);
       renderJobs(p.jobHistory || []);
-      renderPortfolio((p.portfolio || []).map(normalizePortfolioItem));
+
+      // ✅ FIX: Persist any missing portfolio IDs back to Firestore
+      const rawPortfolio = p.portfolio || [];
+      const normalized = rawPortfolio.map(normalizePortfolioItem);
+      const idsMissing = rawPortfolio.some(it => !it.id);
+      if (idsMissing && currentUser) {
+        setDoc(doc(db, 'profiles', currentUser.uid), {
+          portfolio: normalized
+        }, { merge: true }).catch(err => console.warn('portfolio id backfill failed:', err));
+        profile.portfolio = normalized;
+      }
+      renderPortfolio(normalized);
 
       const set = p.settings || {};
       const notif = set.notifications || {};
@@ -1409,7 +1401,7 @@
     });
 
     // ==========================================
-    // Certs / jobs repeaters (unchanged)
+    // Certs / jobs repeaters
     // ==========================================
     function renderCerts(list) {
       const wrap = $('certList');
@@ -1583,8 +1575,6 @@
 
       profile.portfolio = list;
       renderPortfolio(list);
-      // Reopen editor so user can see the "Details ✓" badge on the tile
-      // — but keep it open in case they want to keep editing.
       $('pfEditorTitle').textContent = `Edit portfolio item ${editingPortfolioIdx + 1}`;
       toast('Details saved — click "Save portfolio" to publish', 'success');
     });
@@ -1633,7 +1623,6 @@
       if (!currentUser) return;
       setIndicator('saving', 'Saving portfolio…');
       try {
-        // Normalise every item before saving so the shape is always complete.
         const clean = (profile.portfolio || []).map(normalizePortfolioItem);
         await setDoc(doc(db, 'profiles', currentUser.uid), {
           portfolio: clean,
@@ -1690,18 +1679,26 @@
         const strength = computeProfileStrength({ ...profile, ...payload });
         payload.profileStrength = strength;
 
-        await setDoc(doc(db, 'profiles', currentUser.uid), payload, { merge: true });
-        profile = { ...profile, ...payload };
+        // ✅ FIX: Strip undefined values before saving so Firestore doesn't silently delete fields
+        const cleanPayload = stripUndefined(payload);
 
-        renderVideoPreview(payload.introVideoUrl);
-        if (payload.photoURL) $('avatarPreview').src = payload.photoURL;
+        await setDoc(doc(db, 'profiles', currentUser.uid), cleanPayload, { merge: true });
+        profile = { ...profile, ...cleanPayload };
+
+        renderVideoPreview(cleanPayload.introVideoUrl);
+        if (cleanPayload.photoURL) $('avatarPreview').src = cleanPayload.photoURL;
+
+        // ✅ FIX: Force a fresh read so the next reload sees fresh data, not stale cache
+        try {
+          await getDocFromServer(doc(db, 'profiles', currentUser.uid));
+        } catch (e) { /* non-critical */ }
 
         setIndicator('saved', 'Saved · strength ' + strength + '%');
         toast('Profile saved', 'success');
       } catch (err) {
         console.error(err);
         setIndicator('error', 'Save failed');
-        toast('Could not save profile', 'error');
+        toast('Could not save profile: ' + err.message, 'error');
       }
     });
 
@@ -1721,8 +1718,8 @@
     }
 
     $('reloadProfileBtn').addEventListener('click', async () => {
-      const snap = await getDoc(doc(db, 'profiles', currentUser.uid));
-      profile = snap.exists() ? snap.data() : {};
+      const snap = await getDocFromServer(doc(db, 'profiles', currentUser.uid)).catch(() => null);
+      profile = snap && snap.exists() ? snap.data() : {};
       applyProfileToForm(profile);
       toast('Changes discarded', 'success');
     });
