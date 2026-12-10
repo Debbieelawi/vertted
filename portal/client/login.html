@@ -289,12 +289,12 @@
 
     <section class="auth-form-panel">
 
-      <div class="auth-header">
+      <div class="auth-header" id="authHeader">
         <h2 id="authTitle">Welcome back</h2>
         <p id="authSubtitle">Sign in to continue to your client portal.</p>
       </div>
 
-      <div class="auth-tabs">
+      <div class="auth-tabs" id="authTabs">
         <button class="auth-tab active" data-mode="signin">Sign in</button>
         <button class="auth-tab" data-mode="signup">Create account</button>
       </div>
@@ -347,15 +347,39 @@
         </button>
       </form>
 
-      <div class="divider">or</div>
+      <div class="divider" id="authDivider">or</div>
 
       <button type="button" class="btn-google" id="googleBtn">
         <i class="fab fa-google"></i> Continue with Google
       </button>
 
-      <div class="auth-bottom">
+      <div class="auth-bottom" id="authBottom">
         <span id="switchPrompt">New to Vertted?</span>
         <button id="switchBtn" type="button">Create an account</button>
+      </div>
+
+      <!-- Verify email state (shown after signup or unverified login) -->
+      <div id="verifyState" style="display:none; text-align:center;">
+        <div style="width:64px;height:64px;border-radius:50%;background:#fff7e6;display:flex;align-items:center;justify-content:center;margin:0 auto 16px;">
+          <i class="fas fa-envelope-open-text" style="font-size:1.7rem;color:#f59e0b;"></i>
+        </div>
+        <h3 style="font-size:1.2rem;font-weight:700;color:var(--primary);margin-bottom:6px;">Verify your email</h3>
+        <p style="font-size:.9rem;color:var(--text-muted);line-height:1.55;margin-bottom:20px;">
+          We sent a verification link to <strong id="verifyEmail" style="color:var(--primary);"></strong>.<br>
+          Click the link in that email to activate your account.
+        </p>
+        <button type="button" id="resendVerifyBtn" class="btn-google" style="margin-bottom:10px;width:100%;">
+          <i class="fas fa-paper-plane"></i> Resend verification email
+        </button>
+        <button type="button" id="checkVerifiedBtn" class="btn-primary-full" style="width:100%;">
+          <i class="fas fa-check"></i> I've verified — continue
+        </button>
+        <p class="terms-note" style="margin-top:14px;">
+          Didn't get the email? Check your spam folder, or use the resend button above.
+        </p>
+        <p class="terms-note" style="margin-top:8px;">
+          Wrong email? <button type="button" id="verifySignOut" style="color:var(--accent);font-weight:600;">Use a different account</button>
+        </p>
       </div>
 
     </section>
@@ -386,7 +410,8 @@
       getAuth, onAuthStateChanged, signInWithEmailAndPassword,
       createUserWithEmailAndPassword, sendPasswordResetEmail,
       GoogleAuthProvider, signInWithPopup, updateProfile,
-      setPersistence, browserLocalPersistence, browserSessionPersistence
+      setPersistence, browserLocalPersistence, browserSessionPersistence,
+      sendEmailVerification, reload, signOut
     } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-auth.js";
     import {
       getFirestore, doc, getDoc, setDoc, serverTimestamp
@@ -408,25 +433,71 @@
 
     const $ = (id) => document.getElementById(id);
 
+    // ── Email validation ───────────────────────────────────────────────
+    const DISPOSABLE_DOMAINS = new Set([
+      'mailinator.com','guerrillamail.com','10minutemail.com','tempmail.com',
+      'temp-mail.org','throwawaymail.com','yopmail.com','sharklasers.com',
+      'getairmail.com','fakeinbox.com','discard.email','spamgourmet.com',
+      'mytrashmail.com','mailnesia.com','mintemail.com','maildrop.cc',
+      'getnada.com','trashmail.com','tempail.com','mohmal.com'
+    ]);
+
+    const DOMAIN_TYPOS = {
+      'gmial.com':'gmail.com','gmail.con':'gmail.com','gmail.co':'gmail.com',
+      'gmailc.om':'gmail.com','gmaill.com':'gmail.com','gmai.com':'gmail.com',
+      'gamil.com':'gmail.com','gmail.om':'gmail.com',
+      'yaho.com':'yahoo.com','yahoo.con':'yahoo.com','yahooo.com':'yahoo.com',
+      'yahou.com':'yahoo.com',
+      'hotmai.com':'hotmail.com','hotmail.con':'hotmail.com','hotmal.com':'hotmail.com',
+      'outlok.com':'outlook.com','outlook.con':'outlook.com','outllook.com':'outlook.com',
+      'icloud.con':'icloud.com','iclou.com':'icloud.com','iclould.com':'icloud.com'
+    };
+
+    function validateEmail(raw) {
+      const email = String(raw || '').trim().toLowerCase();
+      if (!email) return { ok: false, error: 'Email is required.' };
+      if (email.length > 254) return { ok: false, error: 'That email is too long.' };
+
+      const re = /^[a-z0-9!#$%&'*+/=?^_`{|}~-]+(?:\.[a-z0-9!#$%&'*+/=?^_`{|}~-]+)*@[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)+$/i;
+      if (!re.test(email)) return { ok: false, error: 'Please enter a valid email address.' };
+
+      const [localPart, domain] = email.split('@');
+      if (localPart.length > 64) return { ok: false, error: 'The part before @ is too long.' };
+      if (email.includes('..')) return { ok: false, error: 'Email cannot contain consecutive dots.' };
+      if (localPart.startsWith('.') || localPart.endsWith('.')) {
+        return { ok: false, error: 'Email cannot start or end with a dot.' };
+      }
+
+      const tld = domain.split('.').pop();
+      if (tld.length < 2) return { ok: false, error: 'Email domain must end with a real TLD (e.g., .com).' };
+
+      if (DOMAIN_TYPOS[domain]) {
+        return { ok: false, error: `Did you mean @${DOMAIN_TYPOS[domain]}?`, suggestion: DOMAIN_TYPOS[domain] };
+      }
+      if (DISPOSABLE_DOMAINS.has(domain)) {
+        return { ok: false, error: 'Disposable emails are not accepted — please use a permanent address.' };
+      }
+
+      return { ok: true };
+    }
+
     let mode = 'signin';
+    let pendingUser = null;
 
     // ==========================================
     // REDIRECT HELPER
     // ==========================================
     function getRedirectTarget(fallback = 'dashboard') {
-      // 1) Check URL query string:  login.html?next=/index.html
       const urlParams = new URLSearchParams(window.location.search);
       const nextParam = urlParams.get('next');
       if (nextParam) return decodeURIComponent(nextParam);
 
-      // 2) Check sessionStorage (set by protected links before redirect)
       const saved = sessionStorage.getItem('vert_redirect_after_login');
       if (saved) {
         sessionStorage.removeItem('vert_redirect_after_login');
         return saved;
       }
 
-      // 3) Fallback (default dashboard)
       return fallback;
     }
 
@@ -516,7 +587,8 @@
         'auth/network-request-failed': 'Network error. Check your connection and try again.',
         'auth/popup-closed-by-user': 'Sign-in cancelled.',
         'auth/popup-blocked': 'Pop-up blocked. Please allow pop-ups for this site.',
-        'auth/operation-not-allowed': 'This sign-in method is disabled. Enable it in Firebase Console.'
+        'auth/operation-not-allowed': 'This sign-in method is disabled. Enable it in Firebase Console.',
+        'auth/account-exists-with-different-credential': 'This email is already used with a different sign-in method. Sign in with email & password instead.'
       };
       return map[code] || (err?.message || 'Something went wrong. Please try again.');
     }
@@ -536,6 +608,9 @@
       }
     }
 
+    // ==========================================
+    // Email / password submit
+    // ==========================================
     $('authForm').addEventListener('submit', async (e) => {
       e.preventDefault();
       hideBanner();
@@ -544,7 +619,12 @@
       const password = $('passwordInput').value;
       const name = $('nameInput').value.trim();
 
-      if (!email || !/^\S+@\S+\.\S+$/.test(email)) return showBanner('Please enter a valid email address.');
+      const emailCheck = validateEmail(email);
+      if (!emailCheck.ok) {
+        showBanner(emailCheck.error);
+        if (emailCheck.suggestion) $('emailInput').value = email.split('@')[0] + '@' + emailCheck.suggestion;
+        return;
+      }
       if (!password || password.length < 8) return showBanner('Password must be at least 8 characters.');
       if (mode === 'signup') {
         if (!name || name.length < 2) return showBanner('Please enter your full name.');
@@ -563,16 +643,21 @@
           const cred = await createUserWithEmailAndPassword(auth, email, password);
           await updateProfile(cred.user, { displayName: name });
           await ensureClientDoc(cred.user, { displayName: name });
-          toast('Account created — welcome!', 'success');
+
+          // Send the verification email. onAuthStateChanged will show the
+          // "verify your email" screen because emailVerified is still false.
+          try {
+            await sendEmailVerification(cred.user);
+            toast('Account created — check your inbox to verify', 'success');
+          } catch (verifyErr) {
+            console.warn('Verification email could not be sent:', verifyErr);
+            toast('Account created, but we could not send the verification email.', 'error');
+          }
         } else {
           await signInWithEmailAndPassword(auth, email, password);
           await ensureClientDoc(auth.currentUser);
-          toast('Signed in successfully', 'success');
+          // onAuthStateChanged below decides redirect vs verify screen.
         }
-
-        // ✅ Redirect to intended destination
-        window.location.href = getRedirectTarget('dashboard');
-
       } catch (err) {
         console.error(err);
         showBanner(friendlyError(err));
@@ -580,23 +665,38 @@
       }
     });
 
+    // ==========================================
+    // Google — works for both signup and signin
+    // ==========================================
     $('googleBtn').addEventListener('click', async () => {
       hideBanner();
+      const btn = $('googleBtn');
+      const originalHTML = btn.innerHTML;
+      btn.disabled = true;
+      btn.innerHTML = `<span class="spinner" style="display:inline-block;width:16px;height:16px;border:2px solid rgba(0,0,0,.15);border-top-color:#ea4335;border-radius:50%;animation:spin .7s linear infinite;"></span> Connecting…`;
+
       try {
         const provider = new GoogleAuthProvider();
+        // Force account chooser so users can pick which Google account to use
+        provider.setCustomParameters({ prompt: 'select_account' });
+
         const cred = await signInWithPopup(auth, provider);
         await ensureClientDoc(cred.user);
         toast('Signed in with Google', 'success');
 
-        // ✅ Redirect to intended destination
-        window.location.href = getRedirectTarget('dashboard');
-
+        // onAuthStateChanged will redirect since Google emails are verified
       } catch (err) {
         console.error(err);
         if (err.code !== 'auth/popup-closed-by-user') showBanner(friendlyError(err));
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = originalHTML;
       }
     });
 
+    // ==========================================
+    // Password reset
+    // ==========================================
     $('forgotLink').addEventListener('click', (e) => {
       e.preventDefault();
       $('resetEmail').value = $('emailInput').value.trim();
@@ -610,7 +710,8 @@
     });
     $('resetSend').addEventListener('click', async () => {
       const email = $('resetEmail').value.trim();
-      if (!email || !/^\S+@\S+\.\S+$/.test(email)) return toast('Enter a valid email', 'error');
+      const check = validateEmail(email);
+      if (!check.ok) return toast(check.error || 'Enter a valid email', 'error');
       try {
         await sendPasswordResetEmail(auth, email);
         $('resetModal').classList.remove('show');
@@ -620,12 +721,109 @@
       }
     });
 
+    // ==========================================
+    // Verify-email screen handlers
+    // ==========================================
+    function showVerifyScreen(user) {
+      pendingUser = user;
+
+      // Hide the normal auth UI
+      $('authHeader').style.display = 'none';
+      $('authTabs').style.display = 'none';
+      $('authForm').style.display = 'none';
+      $('authDivider').style.display = 'none';
+      $('googleBtn').style.display = 'none';
+      $('authBottom').style.display = 'none';
+      hideBanner();
+
+      // Populate and show
+      $('verifyEmail').textContent = user.email || '';
+      $('verifyState').style.display = 'block';
+    }
+
+    function showAuthScreen() {
+      pendingUser = null;
+      $('authHeader').style.display = '';
+      $('authTabs').style.display = '';
+      $('authForm').style.display = '';
+      $('authDivider').style.display = '';
+      $('googleBtn').style.display = '';
+      $('authBottom').style.display = '';
+      $('verifyState').style.display = 'none';
+    }
+
+    $('resendVerifyBtn').addEventListener('click', async () => {
+      if (!pendingUser) return;
+      const btn = $('resendVerifyBtn');
+      btn.disabled = true;
+      try {
+        await sendEmailVerification(pendingUser);
+        toast('Verification email sent — check your inbox', 'success');
+      } catch (err) {
+        const msg = err.code === 'auth/too-many-requests'
+          ? 'Please wait a minute before requesting another email.'
+          : (err.message || 'Could not send verification email.');
+        toast(msg, 'error');
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    $('checkVerifiedBtn').addEventListener('click', async () => {
+      if (!pendingUser) return;
+      const btn = $('checkVerifiedBtn');
+      const originalHTML = btn.innerHTML;
+      btn.disabled = true;
+      btn.innerHTML = `<span class="spinner" style="display:inline-block;width:16px;height:16px;border:2px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite;"></span> Checking…`;
+
+      try {
+        await reload(pendingUser);
+        if (auth.currentUser?.emailVerified) {
+          toast('Verified! Redirecting…', 'success');
+          setTimeout(() => { window.location.href = getRedirectTarget('dashboard'); }, 500);
+        } else {
+          toast('Not verified yet — check your inbox (and spam folder).', 'error');
+        }
+      } catch (err) {
+        toast('Could not check verification status.', 'error');
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = originalHTML;
+      }
+    });
+
+    $('verifySignOut').addEventListener('click', async () => {
+      try {
+        await signOut(auth);
+        showAuthScreen();
+        setMode('signin');
+        toast('Signed out', 'success');
+      } catch (err) {
+        toast('Could not sign out', 'error');
+      }
+    });
+
+    // ==========================================
+    // Auth state gate
+    // ==========================================
     onAuthStateChanged(auth, (user) => {
-      if (user) {
+      if (!user) {
+        // Not signed in — show the normal form
+        showAuthScreen();
+        return;
+      }
+
+      // Google accounts are always verified by Google
+      const isGoogle = user.providerData?.[0]?.providerId === 'google.com';
+      if (isGoogle || user.emailVerified) {
         setTimeout(() => {
           window.location.href = getRedirectTarget('dashboard');
         }, 400);
+        return;
       }
+
+      // Email/password user but not verified — show verify screen
+      showVerifyScreen(user);
     });
 
     setMode('signin');
