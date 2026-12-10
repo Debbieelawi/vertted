@@ -41,8 +41,8 @@ const VAPID_KEY = 'BNvqiWiGhMHVHB_CXem3jk4_Dy7Z2C_ysTssx1l0AAg4j4yiBQ72hKSJa6I51
 //    (both from Step 6 — you can fill these in once the worker is live;
 //    push sending will be a no-op until they're set)
 // ─────────────────────────────────────────────────────────────────────────
-const PUSH_ENDPOINT = '';                        // e.g. 'https://vertted-push.yoursub.workers.dev'
-const PUSH_SECRET   = '';                        // e.g. 'v3rtt3d-push-2026'
+const PUSH_ENDPOINT = 'https://verrted-push.digitalpefekt.workers.dev/';
+const PUSH_SECRET   = 'vertted_push_2026';
 
 // ─────────────────────────────────────────────────────────────────────────
 // Detect which portal we're in
@@ -410,9 +410,12 @@ window.__sendPush = async function ({ toUid, title, body, threadId, portal }) {
         break;
       }
     }
-    if (!token) return;
+    if (!token) {
+      console.log('[push] no token found for', toUid, '— recipient has not registered for push');
+      return;
+    }
 
-    await fetch(PUSH_ENDPOINT, {
+    const res = await fetch(PUSH_ENDPOINT, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -420,6 +423,13 @@ window.__sendPush = async function ({ toUid, title, body, threadId, portal }) {
       },
       body: JSON.stringify({ token, title, body, threadId: threadId || '', portal: target })
     });
+
+    if (!res.ok) {
+      const errText = await res.text().catch(() => '');
+      console.warn('[push] worker returned', res.status, errText);
+    } else {
+      console.log('[push] sent OK', await res.json().catch(() => ({})));
+    }
   } catch (e) {
     // Best-effort — never break the message send
     console.warn('[push] dispatch skipped:', e.message);
