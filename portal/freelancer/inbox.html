@@ -1,14 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-
-  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-5FSQKVJ6"></script>
-<script>
-  window.dataLayer = window.dataLayer || [];
-  function gtag(){dataLayer.push(arguments);}
-  gtag('js', new Date());
-</script>
-
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Inbox — Vertted Freelancer</title>
@@ -41,7 +33,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
  
-<link rel="icon" type="image/png" sizes="32x32" href="../../image/vertted.png">
+<link rel="icon" type="image/png" sizes="32x32" href="image/vertted.png">
 <link rel="apple-touch-icon" href="image/apple-touch-icon.png">
 
 <script type="application/ld+json">
@@ -1038,6 +1030,11 @@
     const db = getFirestore(app);
     const storage = getStorage(app);
 
+    // Admin / Vertted Support account
+    const ADMIN_UID = '3ZGMMJxdFEcJYM6Pyw2GPZGs46O2';
+    const ADMIN_NAME = 'Vertted Support';
+    const ADMIN_AVATAR = '../../image/vertted-logo.jpeg';
+
     // ==========================================
     // ⚠️ CLOUDINARY CONFIGURATION ⚠️
     // ==========================================
@@ -1181,36 +1178,43 @@
           const otherUid = (data.participants || []).find(uid => uid !== currentUser.uid);
 
           let otherName = null;
+          let otherAvatar = null;
 
-          if (otherUid) {
-            try {
-              const pSnap = await getDoc(doc(db, 'profiles', otherUid));
-              if (pSnap.exists()) {
-                const p = pSnap.data();
-                otherName = p.displayName || p.fullName || p.name || null;
+          if (otherUid === ADMIN_UID) {
+            // Vertted Support — always branded
+            otherName = ADMIN_NAME;
+            otherAvatar = ADMIN_AVATAR;
+          } else {
+            // ─── The freelancer is viewing this thread. The counterpart is the CLIENT. ───
+            // Prefer the client-specific fields. NEVER use freelancerName here — that's
+            // the viewer's own name and would show the freelancer talking to themselves.
+            otherName = data.clientName || data.otherClientName;
+            otherAvatar = data.clientAvatar || data.otherClientAvatar;
+
+            // If the thread didn't store the client's name, fetch their profile.
+            if (!otherName || otherName === 'Client') {
+              try {
+                const pSnap = await getDoc(doc(db, 'profiles', otherUid));
+                if (pSnap.exists()) {
+                  const p = pSnap.data();
+                  otherName = p.displayName || p.fullName || p.name || null;
+                  otherAvatar = p.photoURL || p.avatar || otherAvatar;
+                }
+              } catch (e) {
+                console.error('Could not fetch client profile for', otherUid, e);
               }
-            } catch (e) {
-              console.error('Could not fetch profile for', otherUid, e);
             }
           }
 
-          // FIX: For the freelancer's inbox, the "other" person is the CLIENT.
-          // Never use data.otherName or data.freelancerName here.
-          // data.otherName is written from the client's perspective as
-          // "the other person in this thread" (i.e. the freelancer), so using
-          // it made the freelancer see their own name in their inbox.
-          // Only data.clientName unambiguously means "the client".
-          if (!otherName) {
-            otherName = data.clientName || 'Client';
-          }
-
+          otherName = otherName || 'Client';
           totalUnread += (data.unreadBy?.[currentUser.uid] || 0);
 
           return {
             id: d.id,
             ...data,
             otherUid,
-            otherName
+            otherName,
+            otherAvatar
           };
         });
 
