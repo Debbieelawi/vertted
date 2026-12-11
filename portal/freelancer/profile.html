@@ -1115,7 +1115,7 @@
       updatePassword, EmailAuthProvider, reauthenticateWithCredential
     } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-auth.js";
     import {
-      getFirestore, doc, getDoc, getDocFromServer, setDoc, serverTimestamp
+      getFirestore, doc, getDoc, getDocFromServer, setDoc, onSnapshot, serverTimestamp
     } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
     import {
       getStorage, ref as storageRef, uploadBytesResumable, getDownloadURL, deleteObject
@@ -1139,7 +1139,8 @@
     const $ = (id) => document.getElementById(id);
     let currentUser = null;
     let profile = {};
-    let profileLoaded = false;   // true only after a successful read of the profile doc
+    let profileUnsub = null;
+    let restoreToastShown = false;
 
     // ==========================================
     // Helpers
@@ -1413,49 +1414,123 @@
       $('portalUserName').textContent = user.displayName || 'Freelancer';
       $('portalUserAvatar').src = user.photoURL || initialsAvatar(user.displayName);
 
-      const ref = doc(db, 'profiles', user.uid);
-      let snap = null;
-      profileLoaded = false;
+      await loadProfileWithBackup(user);
+    });
 
-      // Try getDocFromServer first (most authoritative), then getDoc (cache).
-      // If both fail, we DO NOT write anything — no bootstrap, no setDoc.
-      try {
-        snap = await getDocFromServer(ref);
-        profileLoaded = true;
-      } catch (e1) {
-        console.warn('[profile] Server read failed, trying cache:', e1.message);
+    // ─────────────────────────────────────────────────────────────
+    // Self-healing profile load.
+    //
+    // ROOT CAUSE of the disappearing data:
+    //   notification-bell.js writes to `profiles/{uid}`. If it uses
+    //   setDoc without { merge: true }, every page load replaces the
+    //   whole document with just { fcmToken }. That wipes the profile.
+    //   The gigs collection is untouched because notification-bell
+    //   only writes to `profiles`, which is why gigs survive.
+    //
+    // THE FIX:
+    //   - Save a backup of the profile to localStorage on every read/save.
+    //   - Use onSnapshot (like the gig page) to detect a wipe in real time.
+    //   - If the doc ever comes back empty, restore from localStorage
+    //     and re-write the Firestore doc.
+    // ─────────────────────────────────────────────────────────────
+    async function loadProfileWithBackup(user) {
+      if (profileUnsub) { profileUnsub(); profileUnsub = null; }
+
+      const ref = doc(db, 'profiles', user.uid);
+      const backupKey = 'vertted_profile_backup_' + user.uid;
+
+      const saveBackup = (data) => {
+        try { localStorage.setItem(backupKey, JSON.stringify(data)); } catch (e) {}
+      };
+      const loadBackup = () => {
         try {
-          snap = await getDoc(ref);
-          profileLoaded = true;
+          const raw = localStorage.getItem(backupKey);
+          if (!raw) return null;
+          const parsed = JSON.parse(raw);
+          return hasProfileData(parsed) ? parsed : null;
+        } catch { return null; }
+      };
+
+      const handleSnapshot = (snap) => {
+        const data = snap.exists() ? snap.data() : null;
+
+        // Normal case: doc has real profile data
+        if (data && hasProfileData(data)) {
+          saveBackup(data);
+          profile = data;
+          applyProfileToForm(profile);
+          setViewMode();
+          $('loadingOverlay').classList.add('hidden');
+          setIndicator('', 'Ready');
+          return;
+        }
+
+        // Doc is empty or wiped — try to restore from localStorage
+        const backup = loadBackup();
+        if (backup) {
+          profile = backup;
+          applyProfileToForm(profile);
+          setViewMode();
+          $('loadingOverlay').classList.add('hidden');
+          setIndicator('saved', 'Restored from backup');
+
+          // Re-write the Firestore doc so it stays healed
+          setDoc(ref, stripUndefined(backup), { merge: true }).catch(e => {
+            console.warn('Could not heal profile from backup:', e);
+          });
+
+          if (!restoreToastShown) {
+            toast('Restored your profile from backup', 'success');
+            restoreToastShown = true;
+          }
+          return;
+        }
+
+        // No data and no backup → this is a fresh account
+        profile = {};
+        applyProfileToForm(profile);
+        setEditMode();
+        $('loadingOverlay').classList.add('hidden');
+        setIndicator('', 'New profile');
+      };
+
+      // Initial read — fast path. Try cache-first getDoc, then server.
+      try {
+        const snap = await getDoc(ref);
+        handleSnapshot(snap);
+      } catch (e1) {
+        console.warn('[profile] getDoc failed:', e1.message);
+        try {
+          const snap = await getDocFromServer(ref);
+          handleSnapshot(snap);
         } catch (e2) {
-          console.warn('[profile] Cache read failed:', e2.message);
+          console.warn('[profile] getDocFromServer also failed:', e2.message);
+          // Last resort: backup
+          const backup = loadBackup();
+          if (backup) {
+            profile = backup;
+            applyProfileToForm(profile);
+            setViewMode();
+            $('loadingOverlay').classList.add('hidden');
+            setIndicator('saved', 'Offline — showing backup');
+            toast('Offline — showing your last saved profile', 'error');
+          } else {
+            showReadErrorState();
+            $('loadingOverlay').classList.add('hidden');
+            setIndicator('error', 'Load failed');
+          }
         }
       }
 
-      if (!profileLoaded || !snap) {
-        showReadErrorState();
-        $('loadingOverlay').classList.add('hidden');
-        setIndicator('error', 'Load failed');
-        return;
-      }
+      // Ongoing real-time listener — catches wipes from notification-bell
+      profileUnsub = onSnapshot(ref, handleSnapshot, (err) => {
+        console.warn('[profile] snapshot error:', err);
+      });
+    }
 
-      // Doc does not exist → show empty edit form.
-      // NO BOOTSTRAP WRITE. The save button will create the doc.
-      if (!snap.exists()) {
-        profile = {};
-        applyProfileToForm(profile);
-        $('loadingOverlay').classList.add('hidden');
-        setIndicator('', 'New profile');
-        setEditMode();
-        return;
-      }
-
-      // Doc exists → load data and show the read-only view
-      profile = snap.data();
-      applyProfileToForm(profile);
-      $('loadingOverlay').classList.add('hidden');
-      setIndicator('', 'Ready');
-      setViewMode();
+    // Keep the snapshot listener cleaned up on page unload
+    window.addEventListener('beforeunload', () => {
+      if (profileUnsub) { profileUnsub(); profileUnsub = null; }
     });
 
     $('signOutBtn').addEventListener('click', async () => {
@@ -1516,8 +1591,6 @@
       renderCerts(p.certifications || []);
       renderJobs(p.jobHistory || []);
 
-      // Normalize portfolio for rendering, but DO NOT write to DB here.
-      // It will only write when the user clicks "Save portfolio".
       const normalized = (p.portfolio || []).map(normalizePortfolioItem);
       profile.portfolio = normalized;
       renderPortfolio(normalized);
@@ -1841,7 +1914,9 @@
           updatedAt: serverTimestamp()
         }, { merge: true });
         profile.portfolio = clean;
-        profileLoaded = true;
+        try {
+          localStorage.setItem('vertted_profile_backup_' + currentUser.uid, JSON.stringify(profile));
+        } catch (e) {}
         setIndicator('saved', 'Portfolio saved');
         toast('Portfolio saved', 'success');
       } catch (err) {
@@ -1856,13 +1931,6 @@
     // ==========================================
     $('saveProfileBtn').addEventListener('click', async () => {
       if (!currentUser) return;
-
-      // CRITICAL: if the initial read failed, we don't know what's in the doc.
-      // Writing empty fields would wipe real data. Block the save.
-      if (!profileLoaded) {
-        return toast('Cannot save: profile not loaded. Please refresh the page.', 'error');
-      }
-
       setIndicator('saving', 'Saving profile…');
       try {
         const payload = {
@@ -1903,18 +1971,14 @@
 
         await setDoc(doc(db, 'profiles', currentUser.uid), cleanPayload, { merge: true });
         profile = { ...profile, ...cleanPayload };
-        profileLoaded = true;
+
+        // Save the merged full profile to localStorage backup
+        try {
+          localStorage.setItem('vertted_profile_backup_' + currentUser.uid, JSON.stringify(profile));
+        } catch (e) { console.warn('backup write failed', e); }
 
         renderVideoPreview(cleanPayload.introVideoUrl);
         if (cleanPayload.photoURL) $('avatarPreview').src = cleanPayload.photoURL;
-
-        // Force a fresh read so the UI reflects exactly what's in the DB
-        try {
-          const fresh = await getDocFromServer(doc(db, 'profiles', currentUser.uid));
-          if (fresh.exists()) {
-            profile = fresh.data();
-          }
-        } catch (e) { /* non-critical */ }
 
         setIndicator('saved', 'Saved · strength ' + strength + '%');
         toast('Profile saved', 'success');
@@ -1978,7 +2042,9 @@
           updatedAt: serverTimestamp()
         }, { merge: true });
         profile.settings = { ...current, notifications };
-        profileLoaded = true;
+        try {
+          localStorage.setItem('vertted_profile_backup_' + currentUser.uid, JSON.stringify(profile));
+        } catch (e) {}
         setIndicator('saved', 'Notifications saved');
         toast('Notifications updated', 'success');
       } catch (err) {
@@ -2009,7 +2075,9 @@
         }, { merge: true });
         profile.settings = { ...current, visibility, timezone };
         profile.online = visibility === 'online';
-        profileLoaded = true;
+        try {
+          localStorage.setItem('vertted_profile_backup_' + currentUser.uid, JSON.stringify(profile));
+        } catch (e) {}
         setIndicator('saved', 'Settings saved');
         toast('Settings updated', 'success');
       } catch (err) {
