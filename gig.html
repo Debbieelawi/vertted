@@ -198,6 +198,24 @@
     .review-stars { color: var(--accent); font-size: 0.9rem; margin-bottom: 8px; }
     .review-text { font-size: 0.95rem; color: var(--text-main); line-height: 1.6; }
     .reviews-empty { font-size: .9rem; color: var(--text-muted); padding: 20px; text-align: center; background: #fafaf9; border-radius: 12px; border: 1px dashed var(--border-color); }
+    .reviews-see-more-wrap { margin-top: 16px; text-align: center; display: none; }
+    .btn-see-more-reviews {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 12px 28px;
+      border-radius: var(--radius-pill);
+      background: var(--white);
+      border: 1px solid var(--border-color);
+      color: var(--primary);
+      font-weight: 600;
+      font-size: 0.9rem;
+      transition: background 0.2s, border-color 0.2s, color 0.2s, transform 0.1s;
+    }
+    .btn-see-more-reviews:hover {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+      transform: translateY(-1px);
+    }
 
     /* ===== SIDEBAR ===== */
     .gig-sidebar { position: sticky; top: 100px; display: flex; flex-direction: column; gap: 24px; }
@@ -515,6 +533,11 @@
               <h2 class="section-title">Reviews for this gig</h2>
               <p style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 20px;">Verified reviews from past clients.</p>
               <div class="reviews-grid" id="gigReviews"></div>
+              <div class="reviews-see-more-wrap" id="reviewsSeeMoreWrap">
+                <button class="btn-see-more-reviews" id="seeMoreReviewsBtn">
+                  See more reviews <i class="fas fa-chevron-down"></i>
+                </button>
+              </div>
             </div>
 
           </div>
@@ -768,6 +791,11 @@
     let avgRating = 0;
     let clicked = false;
 
+    // Reviews pagination
+    let allReviews = [];
+    let reviewsShown = 0;
+    const REVIEWS_PER_PAGE = 3;
+
     const $ = (id) => document.getElementById(id);
 
     const toastEl = $('toast');
@@ -789,6 +817,16 @@
     }
     function escapeAttr(s) {
       return String(s ?? '').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+    }
+    function starsHTML(n) {
+      const rating = Number(n) || 0;
+      let out = '';
+      for (let i = 1; i <= 5; i++) {
+        out += i <= rating
+          ? '<i class="fas fa-star"></i>'
+          : '<i class="fas fa-star" style="color:#d1cfc9"></i>';
+      }
+      return out;
     }
     function showError(title, message) {
       $('stateLoading').style.display = 'none';
@@ -953,20 +991,17 @@
         list.sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
         reviewCount = list.length;
         avgRating = reviewCount > 0 ? (sum / reviewCount) : 0;
-        renderReviews(list.slice(0, 5));
+        allReviews = list;
+        renderReviews();
       } catch (e) {
         console.warn('reviews fetch failed', e);
-        renderReviews([]);
+        allReviews = [];
+        renderReviews();
       }
     }
 
-    function renderReviews(list) {
-      const container = $('gigReviews');
-      if (!list.length) {
-        container.innerHTML = `<div class="reviews-empty">No approved reviews yet — be the first to hire ${escapeHTML(sellerProfile?.displayName || 'this freelancer')}.</div>`;
-        return;
-      }
-      container.innerHTML = list.map(r => `
+    function reviewCardHTML(r) {
+      return `
         <div class="review-card">
           <div class="review-header">
             <img src="${r.clientAvatar || initialsAvatar(r.clientName)}" alt="${escapeAttr(r.clientName || 'Client')}" class="review-avatar">
@@ -975,10 +1010,50 @@
               <span>${r.gigTitle ? escapeHTML(r.gigTitle) : 'Verified client'}</span>
             </div>
           </div>
-          <div class="review-stars">${'<i class="fas fa-star"></i>'.repeat(Number(r.rating) || 0)}</div>
+          <div class="review-stars">${starsHTML(r.rating)}</div>
           <p class="review-text">"${escapeHTML(r.text || '')}"</p>
         </div>
-      `).join('');
+      `;
+    }
+
+    function renderReviews() {
+      const container = $('gigReviews');
+      const btnWrap = $('reviewsSeeMoreWrap');
+
+      if (!allReviews.length) {
+        container.innerHTML = `<div class="reviews-empty">No approved reviews yet — be the first to hire ${escapeHTML(sellerProfile?.displayName || 'this freelancer')}.</div>`;
+        if (btnWrap) btnWrap.style.display = 'none';
+        reviewsShown = 0;
+        return;
+      }
+
+      reviewsShown = 0;
+      container.innerHTML = '';
+      appendReviewsBatch();
+    }
+
+    function appendReviewsBatch() {
+      const container = $('gigReviews');
+      const btnWrap = $('reviewsSeeMoreWrap');
+      const btn = $('seeMoreReviewsBtn');
+      if (!container || !btnWrap || !btn) return;
+
+      const nextBatch = allReviews.slice(reviewsShown, reviewsShown + REVIEWS_PER_PAGE);
+      if (!nextBatch.length) {
+        btnWrap.style.display = 'none';
+        return;
+      }
+
+      container.insertAdjacentHTML('beforeend', nextBatch.map(reviewCardHTML).join(''));
+      reviewsShown += nextBatch.length;
+
+      const remaining = allReviews.length - reviewsShown;
+      if (remaining > 0) {
+        btnWrap.style.display = 'block';
+        btn.innerHTML = `See more reviews (${remaining} more) <i class="fas fa-chevron-down"></i>`;
+      } else {
+        btnWrap.style.display = 'none';
+      }
     }
 
     function renderAll() {
@@ -1254,6 +1329,8 @@
         btn.textContent = originalLabel;
       }
     }
+
+    $('seeMoreReviewsBtn')?.addEventListener('click', appendReviewsBatch);
 
     window.handleHeaderSearch = function() {
       const q = $('headerSearchInput').value.trim();
