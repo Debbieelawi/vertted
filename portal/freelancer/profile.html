@@ -751,11 +751,18 @@
       <!-- ===== TAB: PROFILE ===== -->
       <div class="tab-panel active" id="tab-profile">
 
-        <!-- READ-ONLY VIEW (default when data exists) -->
-        <div id="profileView" style="display: none;"></div>
+        <!-- READ-ONLY VIEW (default) -->
+        <div id="profileView">
+          <div class="profile-view-card">
+            <div class="profile-view-empty">
+              <i class="fas fa-spinner fa-spin"></i>
+              <h3>Loading your profile…</h3>
+            </div>
+          </div>
+        </div>
 
-        <!-- EDIT FORM (only shown when the freelancer clicks Edit) -->
-        <div id="profileEdit">
+        <!-- EDIT FORM (hidden until user clicks Edit, or when profile is empty) -->
+        <div id="profileEdit" style="display: none;">
 
         <!-- Identity -->
         <div class="card">
@@ -1132,6 +1139,7 @@
     const $ = (id) => document.getElementById(id);
     let currentUser = null;
     let profile = {};
+    let profileLoaded = false;   // true only after a successful read of the profile doc
 
     // ==========================================
     // Helpers
@@ -1407,80 +1415,47 @@
 
       const ref = doc(db, 'profiles', user.uid);
       let snap = null;
-      let readFailed = false;
+      profileLoaded = false;
 
-      // Cache-first read (same call the public freelancer page uses).
-      // `getDoc` returns data instantly if the doc was ever saved on this
-      // device, and only hits the network when there is no cache. This is
-      // far more robust than getDocFromServer, which fails whenever the
-      // network/ad-blocker blocks googleapis.com.
+      // Try getDocFromServer first (most authoritative), then getDoc (cache).
+      // If both fail, we DO NOT write anything — no bootstrap, no setDoc.
       try {
-        snap = await getDoc(ref);
-      } catch (cacheErr) {
-        console.warn('Cache read failed, trying server:', cacheErr.message);
+        snap = await getDocFromServer(ref);
+        profileLoaded = true;
+      } catch (e1) {
+        console.warn('[profile] Server read failed, trying cache:', e1.message);
         try {
-          snap = await getDocFromServer(ref);
-        } catch (serverErr) {
-          console.error('Could not read profile doc from cache or server:', serverErr);
-          readFailed = true;
+          snap = await getDoc(ref);
+          profileLoaded = true;
+        } catch (e2) {
+          console.warn('[profile] Cache read failed:', e2.message);
         }
       }
 
-      // If we could not read the profile at all, DO NOT write anything.
-      // No bootstrap, no setDoc — just surface the error clearly.
-      if (readFailed) {
+      if (!profileLoaded || !snap) {
         showReadErrorState();
         $('loadingOverlay').classList.add('hidden');
         setIndicator('error', 'Load failed');
         return;
       }
 
-      // Only bootstrap when the read SUCCEEDED and confirmed the doc does not exist.
+      // Doc does not exist → show empty edit form.
+      // NO BOOTSTRAP WRITE. The save button will create the doc.
       if (!snap.exists()) {
-        const bootstrap = {
-          displayName: user.displayName || (user.email || '').split('@')[0] || 'Freelancer',
-          photoURL: user.photoURL || '',
-          headline: '',
-          bio: '',
-          location: '',
-          languages: [],
-          serviceCategory: '',
-          contactEmail: user.email || '',
-          whatsapp: '',
-          socialLinks: {},
-          introVideoUrl: '',
-          availability: { status: 'available', hoursPerWeek: 0, timezone: 'UTC' },
-          certifications: [],
-          jobHistory: [],
-          portfolio: [],
-          online: true,
-          profileStrength: 10,
-          stats: { profileViews: 0, contactLeads: 0 },
-          createdAt: serverTimestamp(),
-          updatedAt: serverTimestamp()
-        };
-        try {
-          await setDoc(ref, bootstrap, { merge: true });
-          profile = bootstrap;
-        } catch (e) {
-          console.error('Could not create profile doc', e);
-          profile = {};
-        }
-      } else {
-        profile = snap.data();
+        profile = {};
+        applyProfileToForm(profile);
+        $('loadingOverlay').classList.add('hidden');
+        setIndicator('', 'New profile');
+        setEditMode();
+        return;
       }
 
+      // Doc exists → load data and show the read-only view
+      profile = snap.data();
       applyProfileToForm(profile);
       $('loadingOverlay').classList.add('hidden');
       setIndicator('', 'Ready');
-
-      // If the freelancer has actual data, show the read-only view by default.
-      // If not, drop them straight into the form so they can fill it in.
-      if (hasProfileData(profile)) {
-        setViewMode();
-      } else {
-        setEditMode();
-      }
+      setViewMode();
     });
 
     $('signOutBtn').addEventListener('click', async () => {
@@ -1866,6 +1841,7 @@
           updatedAt: serverTimestamp()
         }, { merge: true });
         profile.portfolio = clean;
+        profileLoaded = true;
         setIndicator('saved', 'Portfolio saved');
         toast('Portfolio saved', 'success');
       } catch (err) {
@@ -1880,6 +1856,13 @@
     // ==========================================
     $('saveProfileBtn').addEventListener('click', async () => {
       if (!currentUser) return;
+
+      // CRITICAL: if the initial read failed, we don't know what's in the doc.
+      // Writing empty fields would wipe real data. Block the save.
+      if (!profileLoaded) {
+        return toast('Cannot save: profile not loaded. Please refresh the page.', 'error');
+      }
+
       setIndicator('saving', 'Saving profile…');
       try {
         const payload = {
@@ -1920,13 +1903,14 @@
 
         await setDoc(doc(db, 'profiles', currentUser.uid), cleanPayload, { merge: true });
         profile = { ...profile, ...cleanPayload };
+        profileLoaded = true;
 
         renderVideoPreview(cleanPayload.introVideoUrl);
         if (cleanPayload.photoURL) $('avatarPreview').src = cleanPayload.photoURL;
 
         // Force a fresh read so the UI reflects exactly what's in the DB
         try {
-          const fresh = await getDoc(doc(db, 'profiles', currentUser.uid));
+          const fresh = await getDocFromServer(doc(db, 'profiles', currentUser.uid));
           if (fresh.exists()) {
             profile = fresh.data();
           }
@@ -1994,6 +1978,7 @@
           updatedAt: serverTimestamp()
         }, { merge: true });
         profile.settings = { ...current, notifications };
+        profileLoaded = true;
         setIndicator('saved', 'Notifications saved');
         toast('Notifications updated', 'success');
       } catch (err) {
@@ -2024,6 +2009,7 @@
         }, { merge: true });
         profile.settings = { ...current, visibility, timezone };
         profile.online = visibility === 'online';
+        profileLoaded = true;
         setIndicator('saved', 'Settings saved');
         toast('Settings updated', 'success');
       } catch (err) {
