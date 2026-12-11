@@ -239,6 +239,131 @@
     .skeleton-line.short { width: 40%; }
     .skeleton-line.medium { width: 70%; }
 
+    /* ===== PAGINATION (NEW) ===== */
+    .pagination {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 6px;
+      margin-top: 40px;
+      flex-wrap: wrap;
+      padding: 20px 0;
+    }
+    .pagination:empty { display: none; }
+    .pagination button {
+      min-width: 40px;
+      height: 40px;
+      padding: 0 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border-color);
+      background: var(--white);
+      color: var(--text-main);
+      font-weight: 600;
+      font-size: 0.9rem;
+      transition: all 0.2s;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      cursor: pointer;
+      font-family: 'Inter', sans-serif;
+    }
+    .pagination button:hover:not(:disabled):not(.active) {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: var(--accent-soft);
+    }
+    .pagination button.active {
+      background: var(--accent);
+      color: var(--white);
+      border-color: var(--accent);
+      cursor: default;
+    }
+    .pagination button:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+    .pagination button i { font-size: 0.75rem; }
+    .pagination .page-ellipsis {
+      color: var(--text-muted);
+      padding: 0 6px;
+      font-weight: 600;
+      user-select: none;
+    }
+
+    /* ===== CHATBOT (NEW) ===== */
+    .floating-chat-widget {
+      position: fixed; bottom: 32px; right: 32px; width: 60px; height: 60px;
+      background: var(--accent); border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      color: var(--white); font-size: 1.6rem;
+      box-shadow: 0 8px 32px rgba(242, 107, 33, 0.4);
+      cursor: pointer; z-index: 998; transition: transform 0.2s, background 0.2s;
+    }
+    .floating-chat-widget:hover { transform: translateY(-4px); background: var(--accent-hover); }
+
+    .chatbot-overlay {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.2);
+      backdrop-filter: blur(2px); z-index: 999;
+      opacity: 0; visibility: hidden; transition: opacity 0.3s;
+    }
+    .chatbot-overlay.active { opacity: 1; visibility: visible; }
+    .chatbot-panel {
+      position: fixed; top: 0; right: 0; height: 100%; width: 420px; max-width: 100vw;
+      background: var(--white); box-shadow: -10px 0 40px rgba(0,0,0,0.1);
+      z-index: 1000; display: flex; flex-direction: column;
+      transform: translateX(100%); transition: transform 0.3s ease-out;
+    }
+    .chatbot-panel.active { transform: translateX(0); }
+    .chatbot-header {
+      background: var(--primary); color: var(--white); padding: 20px 24px;
+      display: flex; align-items: center; gap: 14px;
+    }
+    .chatbot-header-avatar {
+      width: 40px; height: 40px; background: var(--accent); border-radius: 10px;
+      display: flex; align-items: center; justify-content: center; font-size: 1.2rem;
+    }
+    .chatbot-header-info h3 { font-size: 1.1rem; font-weight: 600; font-family: 'Inter', sans-serif; }
+    .chatbot-header-info p { font-size: 0.75rem; opacity: 0.8; }
+    .chatbot-close { margin-left: auto; color: var(--white); font-size: 1.2rem; opacity: 0.7; transition: opacity 0.2s; }
+    .chatbot-close:hover { opacity: 1; }
+    .chatbot-messages {
+      flex: 1; padding: 24px; overflow-y: auto; display: flex;
+      flex-direction: column; gap: 16px; background: #fafaf9;
+    }
+    .message {
+      max-width: 85%; padding: 14px 18px; border-radius: 16px;
+      font-size: 0.92rem; line-height: 1.5; animation: chatSlideIn 0.3s ease-out;
+    }
+    @keyframes chatSlideIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .message.bot { background: #f3f2ef; color: var(--text-main); align-self: flex-start; border-bottom-left-radius: 4px; }
+    .message.user { background: var(--primary); color: var(--white); align-self: flex-end; border-bottom-right-radius: 4px; }
+    .chat-options { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+    .chat-option-btn {
+      background: var(--white); border: 1px solid var(--accent); color: var(--accent);
+      padding: 8px 16px; border-radius: 20px; font-size: 0.85rem;
+      font-weight: 500; transition: all 0.2s;
+    }
+    .chat-option-btn:hover { background: var(--accent); color: var(--white); }
+    .chatbot-input-area {
+      padding: 16px 24px; border-top: 1px solid var(--border-color);
+      display: flex; align-items: center; gap: 12px; background: var(--white);
+    }
+    .chatbot-input-area input {
+      flex: 1; border: 1px solid var(--border-color); border-radius: 24px;
+      padding: 12px 18px; font-size: 0.9rem; outline: none; font-family: 'Inter', sans-serif;
+    }
+    .chatbot-input-area input:focus { border-color: var(--primary); }
+    .chatbot-send-btn {
+      background: var(--accent); color: var(--white); width: 40px; height: 40px;
+      border-radius: 50%; display: flex; align-items: center; justify-content: center;
+      transition: background 0.2s;
+    }
+    .chatbot-send-btn:hover { background: var(--accent-hover); }
+
     /* ===== FOOTER ===== */
     .vert-footer { background: var(--dark-bg); color: #e8e6e1; position: relative; overflow: hidden; font-size: 0.9rem; margin-top: 80px; }
     .vert-footer::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 1px; background: linear-gradient(90deg, transparent, rgba(242, 107, 33, 0.55), transparent); }
@@ -312,6 +437,7 @@
       .page-header h1 { font-size: 2.2rem; }
       .vert-footer-grid { grid-template-columns: 1fr 1fr; gap: 40px; }
       .vert-footer-brand { grid-column: 1 / -1; }
+      .chatbot-panel { width: 100%; }
     }
     @media (max-width: 600px) {
       .results-header { flex-direction: column; align-items: flex-start; gap: 12px; }
@@ -321,6 +447,7 @@
       .vert-footer-grid { grid-template-columns: 1fr; gap: 36px; }
       .vert-footer-bottom-inner { flex-direction: column; text-align: center; gap: 14px; }
       .vert-footer-legal { justify-content: center; flex-wrap: wrap; gap: 16px; }
+      .floating-chat-widget { bottom: 20px; right: 20px; width: 50px; height: 50px; font-size: 1.3rem; }
     }
   </style>
 </head>
@@ -438,6 +565,8 @@
         </div>
       </div>
       <div class="gig-grid" id="gigGrid"></div>
+      <!-- NEW: pagination controls -->
+      <div class="pagination" id="pagination"></div>
     </main>
   </div>
 
@@ -553,7 +682,42 @@
     </div>
   </footer>
 
-  <!-- ===== FIREBASE + LOGIC (gig fetching — unchanged) ===== -->
+  <!-- ===== FLOATING CHAT WIDGET (NEW) ===== -->
+  <div class="floating-chat-widget" id="floatingChatBtn" aria-label="Chat with AI">
+    <i class="fas fa-comment-dots"></i>
+  </div>
+
+  <!-- ===== CHATBOT PANEL (NEW) ===== -->
+  <div class="chatbot-overlay" id="chatbotOverlay"></div>
+  <aside class="chatbot-panel" id="chatbotPanel" aria-hidden="true">
+    <div class="chatbot-header">
+      <div class="chatbot-header-avatar"><i class="fas fa-robot"></i></div>
+      <div class="chatbot-header-info">
+        <h3>Vertted AI</h3>
+        <p>Ask me who you should hire</p>
+      </div>
+      <button class="chatbot-close" id="chatbotClose" aria-label="Close"><i class="fas fa-times"></i></button>
+    </div>
+    <div class="chatbot-messages" id="chatbotMessages">
+      <div class="message bot">
+        Hi 👋 I’m Vertted AI. Tell me what you’re looking for and I’ll filter the specialists right here on the page.
+        <div class="chat-options" id="chatInitialOptions">
+          <button class="chat-option-btn" data-topic="web">Website</button>
+          <button class="chat-option-btn" data-topic="marketing">Marketing</button>
+          <button class="chat-option-btn" data-topic="video">Video</button>
+          <button class="chat-option-btn" data-topic="ai">AI Automation</button>
+        </div>
+      </div>
+    </div>
+    <div class="chatbot-input-area">
+      <input type="text" id="chatbotInput" placeholder="Describe your project…" />
+      <button class="chatbot-send-btn" id="chatbotSend" aria-label="Send">
+        <i class="fas fa-paper-plane"></i>
+      </button>
+    </div>
+  </aside>
+
+  <!-- ===== FIREBASE + LOGIC (gig fetching + pagination + chatbot) ===== -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-app.js";
     import {
@@ -581,9 +745,15 @@
     let extractedKeywords = [];
     let unsubGigs = null;
 
+    // NEW: pagination state
+    const GIGS_PER_PAGE = 22;
+    let currentPage = 1;
+    let currentFilteredGigs = [];
+
     const $ = (id) => document.getElementById(id);
     const grid = $('gigGrid');
     const countElement = $('gigCount');
+    const paginationEl = $('pagination');
     const searchResultsInfo = $('searchResultsInfo');
     const searchInfoText = $('searchInfoText');
 
@@ -638,6 +808,7 @@
             <button type="button" onclick="window.location.reload()">Retry</button>
           </div>
         `;
+        if (paginationEl) paginationEl.innerHTML = '';
       });
     }
 
@@ -754,7 +925,10 @@
         filtered.sort((a, b) => b._searchScore - a._searchScore);
       }
 
-      renderGigs(filtered);
+      // NEW: store the filtered list and reset to page 1
+      currentFilteredGigs = filtered;
+      currentPage = 1;
+      renderCurrentPage();
     }
 
     function renderSkeletons() {
@@ -769,13 +943,15 @@
           </div>
         </div>
       `).join('');
+      if (paginationEl) paginationEl.innerHTML = '';
     }
 
-    function renderGigs(gigs) {
-      countElement.textContent = gigs.length;
-      grid.innerHTML = '';
+    // NEW: renders the current page of the filtered list + pagination
+    function renderCurrentPage() {
+      const gigs = currentFilteredGigs;
 
       if (gigs.length === 0) {
+        countElement.textContent = '0';
         grid.innerHTML = `
           <div class="empty-state">
             <i class="fas fa-search"></i>
@@ -784,10 +960,21 @@
             <button type="button" onclick="window.location.href='service'">Clear All Filters</button>
           </div>
         `;
+        if (paginationEl) paginationEl.innerHTML = '';
         return;
       }
 
-      grid.innerHTML = gigs.map(g => {
+      const totalPages = Math.ceil(gigs.length / GIGS_PER_PAGE);
+      if (currentPage > totalPages) currentPage = totalPages;
+      if (currentPage < 1) currentPage = 1;
+
+      const start = (currentPage - 1) * GIGS_PER_PAGE;
+      const end = Math.min(start + GIGS_PER_PAGE, gigs.length);
+      const pageGigs = gigs.slice(start, end);
+
+      countElement.textContent = `${start + 1}–${end} of ${gigs.length}`;
+
+      grid.innerHTML = pageGigs.map(g => {
         const seller = g._seller || {};
         const reviews = g._reviews || { rating: 0, count: 0 };
         const online = seller.online !== false;
@@ -813,11 +1000,16 @@
           ? `<div class="rating"><i class="fas fa-star"></i> ${reviews.rating.toFixed(1)} (${reviews.count})</div>`
           : `<div class="rating"><span class="no-reviews">No reviews yet</span></div>`;
 
+        const pkgCount =
+          (g.packages?.basic?.enabled ? 1 : 0) +
+          (g.packages?.standard?.enabled ? 1 : 0) +
+          (g.packages?.premium?.enabled ? 1 : 0);
+
         return `
           <div class="gig-card" data-gig-id="${g.id}">
             <div class="gig-cover-wrap">
               ${coverHtml}
-              ${hasPackages(g) ? `<span class="gig-status-badge">${(g.packages?.basic?.enabled ? 1 : 0) + (g.packages?.standard?.enabled ? 1 : 0) + (g.packages?.premium?.enabled ? 1 : 0)} package${((g.packages?.basic?.enabled ? 1 : 0) + (g.packages?.standard?.enabled ? 1 : 0) + (g.packages?.premium?.enabled ? 1 : 0)) > 1 ? 's' : ''}</span>` : ''}
+              ${hasPackages(g) ? `<span class="gig-status-badge">${pkgCount} package${pkgCount > 1 ? 's' : ''}</span>` : ''}
             </div>
             <div class="gig-content">
               <div class="gig-category">${escapeHTML(g.category || '')}</div>
@@ -852,6 +1044,50 @@
           window.location.href = `gig?id=${card.dataset.gigId}`;
         });
       });
+
+      renderPagination(totalPages);
+    }
+
+    // NEW: renders pagination controls
+    function renderPagination(totalPages) {
+      if (!paginationEl) return;
+      if (totalPages <= 1) {
+        paginationEl.innerHTML = '';
+        return;
+      }
+
+      let html = `<button type="button" data-page="${currentPage - 1}" ${currentPage === 1 ? 'disabled' : ''} aria-label="Previous page"><i class="fas fa-chevron-left"></i></button>`;
+
+      const pageNumbers = [];
+      for (let i = 1; i <= totalPages; i++) {
+        if (i === 1 || i === totalPages || Math.abs(i - currentPage) <= 1) {
+          pageNumbers.push(i);
+        }
+      }
+
+      let lastRendered = 0;
+      pageNumbers.forEach(p => {
+        if (lastRendered > 0 && p - lastRendered > 1) {
+          html += `<span class="page-ellipsis">…</span>`;
+        }
+        html += `<button type="button" data-page="${p}" class="${p === currentPage ? 'active' : ''}">${p}</button>`;
+        lastRendered = p;
+      });
+
+      html += `<button type="button" data-page="${currentPage + 1}" ${currentPage === totalPages ? 'disabled' : ''} aria-label="Next page"><i class="fas fa-chevron-right"></i></button>`;
+
+      paginationEl.innerHTML = html;
+
+      paginationEl.querySelectorAll('button[data-page]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const page = parseInt(btn.dataset.page, 10);
+          if (isNaN(page) || page < 1 || page > totalPages || page === currentPage) return;
+          currentPage = page;
+          renderCurrentPage();
+          const y = document.querySelector('.results-header').getBoundingClientRect().top + window.scrollY - 120;
+          window.scrollTo({ top: y, behavior: 'smooth' });
+        });
+      });
     }
 
     document.querySelectorAll('.filter-checkbox input').forEach(cb => {
@@ -871,6 +1107,116 @@
     });
 
     window.addEventListener('beforeunload', () => { unsubGigs?.(); });
+
+    // ==========================================
+    // Chatbot (NEW) — same look/feel as the homepage, wired to filters
+    // ==========================================
+    (function initChatbot() {
+      const openBtn = document.getElementById('floatingChatBtn');
+      const overlay = document.getElementById('chatbotOverlay');
+      const panel = document.getElementById('chatbotPanel');
+      const closeBtn = document.getElementById('chatbotClose');
+      const messagesEl = document.getElementById('chatbotMessages');
+      const input = document.getElementById('chatbotInput');
+      const sendBtn = document.getElementById('chatbotSend');
+      const initialOptions = document.getElementById('chatInitialOptions');
+
+      if (!openBtn || !panel) return;
+
+      function openChat() {
+        panel.classList.add('active');
+        overlay?.classList.add('active');
+        panel.setAttribute('aria-hidden', 'false');
+      }
+      function closeChat() {
+        panel.classList.remove('active');
+        overlay?.classList.remove('active');
+        panel.setAttribute('aria-hidden', 'true');
+      }
+
+      openBtn.addEventListener('click', openChat);
+      closeBtn?.addEventListener('click', closeChat);
+      overlay?.addEventListener('click', closeChat);
+
+      function addBotMessage(html) {
+        if (!messagesEl) return;
+        const div = document.createElement('div');
+        div.className = 'message bot';
+        div.innerHTML = html;
+        messagesEl.appendChild(div);
+        messagesEl.scrollTop = messagesEl.scrollHeight;
+      }
+      function addUserMessage(text) {
+        if (!messagesEl) return;
+        const div = document.createElement('div');
+        div.className = 'message user';
+        div.textContent = text;
+        messagesEl.appendChild(div);
+        messagesEl.scrollTop = messagesEl.scrollHeight;
+      }
+
+      function filterByCategory(catValue) {
+        document.querySelectorAll('.filter-category').forEach(cb => cb.checked = false);
+        const cb = document.querySelector(`.filter-category[value="${CSS.escape(catValue)}"]`);
+        if (cb) cb.checked = true;
+        applyFilters();
+        closeChat();
+        setTimeout(() => {
+          const y = document.querySelector('.results-header').getBoundingClientRect().top + window.scrollY - 120;
+          window.scrollTo({ top: y, behavior: 'smooth' });
+        }, 120);
+      }
+
+      const topics = {
+        web:       { label: 'Website',       value: 'Website & Development' },
+        marketing: { label: 'Marketing',     value: 'Marketing' },
+        video:     { label: 'Video',         value: 'Video & Animation' },
+        ai:        { label: 'AI Automation', value: 'AI Automation' }
+      };
+
+      if (initialOptions) {
+        initialOptions.querySelectorAll('.chat-option-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const t = topics[btn.dataset.topic];
+            if (!t) return;
+            initialOptions.remove();
+            addUserMessage(t.label);
+            setTimeout(() => {
+              addBotMessage(`Great choice! Filtering the page to show our <strong>${t.label}</strong> specialists…`);
+              setTimeout(() => filterByCategory(t.value), 900);
+            }, 400);
+          });
+        });
+      }
+
+      function handleTyped() {
+        const text = input?.value.trim();
+        if (!text) return;
+        addUserMessage(text);
+        if (input) input.value = '';
+
+        const lower = text.toLowerCase();
+        let matched = null;
+        if (lower.includes('web') || lower.includes('site') || lower.includes('develop') || lower.includes('code')) matched = topics.web;
+        else if (lower.includes('market') || lower.includes('seo') || lower.includes('ads')) matched = topics.marketing;
+        else if (lower.includes('video') || lower.includes('anim')) matched = topics.video;
+        else if (lower.includes(' ai') || lower === 'ai' || lower.includes('automation') || lower.includes('bot')) matched = topics.ai;
+
+        setTimeout(() => {
+          if (matched) {
+            addBotMessage(`Got it — showing <strong>${matched.label}</strong> specialists now.`);
+            setTimeout(() => filterByCategory(matched.value), 800);
+          } else {
+            addBotMessage(`I can help you find <strong>Website</strong>, <strong>Marketing</strong>, <strong>Video</strong>, or <strong>AI Automation</strong> specialists. Use the filters on the left, or tell me which one you need.`);
+          }
+        }, 500);
+      }
+
+      sendBtn?.addEventListener('click', handleTyped);
+      input?.addEventListener('keypress', (e) => {
+        if (e.key === 'Enter') { e.preventDefault(); handleTyped(); }
+      });
+    })();
 
     init();
   </script>
