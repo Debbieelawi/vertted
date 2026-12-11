@@ -509,7 +509,7 @@
 
     .freelancers-grid {
       display: grid; grid-template-columns: repeat(3, 1fr);
-      gap: 24px; transition: opacity 0.4s ease;
+      gap: 24px;
     }
     .freelancer-card {
       background: var(--white); border: 1px solid var(--border-color);
@@ -570,7 +570,6 @@
       0%, 100% { opacity: 1; }
       50% { opacity: 0.5; }
     }
-    .freelancers-grid.rotating { opacity: 0; transition: opacity 0.4s ease; }
 
     /* ===== ABOUT ===== */
     .about-section {
@@ -802,6 +801,117 @@
       line-height: 1.6; margin-bottom: 24px; flex-grow: 1;
     }
     .review-author { font-size: 0.9rem; color: var(--text-muted); font-weight: 500; }
+
+    /* ===== FAQ ===== */
+    .faq-section {
+      padding: 100px 0;
+      background: var(--white);
+      border-bottom: 1px solid var(--border-color);
+    }
+    .faq-header {
+      text-align: center;
+      max-width: 720px;
+      margin: 0 auto 50px;
+    }
+    .faq-label {
+      display: inline-flex; align-items: center; gap: 12px;
+      font-size: 0.8rem; font-weight: 700; color: var(--accent);
+      text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 12px;
+    }
+    .faq-header h2 {
+      font-family: 'Inter', sans-serif; font-size: 2.8rem; font-weight: 700;
+      color: var(--primary); letter-spacing: -0.02em; margin-bottom: 12px;
+    }
+    .faq-header p {
+      font-size: 1.05rem; color: var(--text-muted); line-height: 1.6;
+    }
+    .faq-list {
+      max-width: 820px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .faq-item {
+      background: var(--white);
+      border: 1px solid var(--border-color);
+      border-radius: 16px;
+      overflow: hidden;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .faq-item:hover { border-color: #d9d6d0; }
+    .faq-item.open {
+      border-color: var(--accent);
+      box-shadow: var(--shadow-sm);
+    }
+    .faq-question {
+      width: 100%;
+      padding: 20px 24px;
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 20px;
+      text-align: left;
+      font-family: 'Inter', sans-serif;
+      font-size: 1.02rem;
+      font-weight: 600;
+      color: var(--primary);
+      cursor: pointer;
+      transition: color 0.2s;
+    }
+    .faq-question:hover { color: var(--accent); }
+    .faq-icon {
+      flex-shrink: 0;
+      width: 28px; height: 28px;
+      border-radius: 50%;
+      background: var(--accent-soft);
+      color: var(--accent);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.75rem;
+      transition: transform 0.3s ease, background 0.2s, color 0.2s;
+    }
+    .faq-item.open .faq-icon {
+      background: var(--accent);
+      color: var(--white);
+      transform: rotate(180deg);
+    }
+    .faq-answer {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.4s ease;
+    }
+    .faq-item.open .faq-answer { max-height: 420px; }
+    .faq-answer-inner {
+      padding: 0 24px 22px;
+      font-size: 0.95rem;
+      color: var(--text-muted);
+      line-height: 1.65;
+    }
+    .faq-answer-inner a {
+      color: var(--accent);
+      font-weight: 500;
+    }
+    .faq-answer-inner a:hover { text-decoration: underline; }
+    .faq-cta {
+      text-align: center;
+      margin-top: 40px;
+    }
+    .faq-cta p {
+      font-size: 0.95rem;
+      color: var(--text-muted);
+      margin-bottom: 16px;
+    }
+    .faq-cta a {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--primary);
+      color: var(--white);
+      padding: 12px 24px;
+      border-radius: var(--radius-pill);
+      font-weight: 600;
+      font-size: 0.92rem;
+      transition: background 0.2s;
+    }
+    .faq-cta a:hover { background: var(--primary-dark); }
 
     /* ===== AGENCY BANNER ===== */
     .agency-banner-section { padding: 40px 0 60px; background: var(--white); }
@@ -1157,6 +1267,7 @@
       .agency-actions { flex-direction: column; width: 100%; }
       .btn-white-pill, .btn-outline-white-pill { width: 100%; justify-content: center; }
       .header-search-wrapper { margin: 0 10px; }
+      .faq-section { padding: 80px 0; }
     }
 
     @media (max-width: 900px) {
@@ -1260,6 +1371,10 @@
       .reviews-header h2 { font-size: 2rem; }
       .reviews-steps-grid { grid-template-columns: 1fr; }
       .reviews-cards-grid { grid-template-columns: 1fr; }
+      .faq-section { padding: 60px 0; }
+      .faq-header h2 { font-size: 2rem; }
+      .faq-question { padding: 16px 20px; font-size: 0.95rem; }
+      .faq-answer-inner { padding: 0 20px 18px; font-size: 0.9rem; }
       .agency-banner { padding: 30px 20px; border-radius: 24px; }
       .agency-content h2 { font-size: 2rem; }
       .agency-content p { font-size: 1rem; }
@@ -1790,6 +1905,120 @@
     </div>
   </section>
 
+  <!-- ===== FAQ ===== -->
+  <section class="faq-section" id="faqSection">
+    <div class="container">
+      <div class="faq-header">
+        <div class="faq-label">FREQUENTLY ASKED QUESTIONS</div>
+        <h2>Everything you need to know</h2>
+        <p>Can't find the answer you're looking for? Chat with us — we're here to help.</p>
+      </div>
+
+      <div class="faq-list">
+        <div class="faq-item">
+          <button class="faq-question" type="button">
+            <span>What is Vertted and how does it work?</span>
+            <span class="faq-icon"><i class="fas fa-chevron-down"></i></span>
+          </button>
+          <div class="faq-answer">
+            <div class="faq-answer-inner">
+              Vertted is a curated freelance marketplace where every professional is admin-verified and every client review is human-moderated. Search for a service, chat directly with talent, receive a clear offer, and get your delivery — all in one place.
+            </div>
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <button class="faq-question" type="button">
+            <span>How are freelancers verified on Vertted?</span>
+            <span class="faq-icon"><i class="fas fa-chevron-down"></i></span>
+          </button>
+          <div class="faq-answer">
+            <div class="faq-answer-inner">
+              Every freelancer submits their portfolio, work history, and identity for admin review. Our team manually checks each profile before it's approved, so you only ever work with real, qualified specialists — not just anyone who signs up.
+            </div>
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <button class="faq-question" type="button">
+            <span>Are the reviews real?</span>
+            <span class="faq-icon"><i class="fas fa-chevron-down"></i></span>
+          </button>
+          <div class="faq-answer">
+            <div class="faq-answer-inner">
+              Yes — every review is human-moderated. Freelancers send a unique review link to clients after a project, and our team reviews each submission before it goes live. Fake, inflated, or incentivized reviews are removed.
+            </div>
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <button class="faq-question" type="button">
+            <span>How much does it cost to hire on Vertted?</span>
+            <span class="faq-icon"><i class="fas fa-chevron-down"></i></span>
+          </button>
+          <div class="faq-answer">
+            <div class="faq-answer-inner">
+              Browsing, searching, and chatting with freelancers is completely free. You only pay the agreed project price when you accept an offer. Pricing is set by each freelancer and shown clearly in the offer — no hidden fees, no surprises.
+            </div>
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <button class="faq-question" type="button">
+            <span>What if I'm not happy with the work?</span>
+            <span class="faq-icon"><i class="fas fa-chevron-down"></i></span>
+          </button>
+          <div class="faq-answer">
+            <div class="faq-answer-inner">
+              Every offer includes a revisions policy agreed upfront. If a delivery doesn't match the scope, you can request a revision right inside the chat. If you still can't reach an agreement, our support team steps in to mediate — just contact us.
+            </div>
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <button class="faq-question" type="button">
+            <span>How fast can I get started?</span>
+            <span class="faq-icon"><i class="fas fa-chevron-down"></i></span>
+          </button>
+          <div class="faq-answer">
+            <div class="faq-answer-inner">
+              Most clients find a specialist and receive an offer within a single session. Since you can chat directly with freelancers by chat, email, or WhatsApp, there's no back-and-forth through a middleman — you get to work faster.
+            </div>
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <button class="faq-question" type="button">
+            <span>Can I hire a whole team instead of one freelancer?</span>
+            <span class="faq-icon"><i class="fas fa-chevron-down"></i></span>
+          </button>
+          <div class="faq-answer">
+            <div class="faq-answer-inner">
+              Yes. If you'd rather not assemble the team yourself, hand the project to the Vertted agency — we'll pull together the right specialists and manage delivery end-to-end. <a href="portal/agency/agencies">Hire the agency →</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <button class="faq-question" type="button">
+            <span>How does payment work?</span>
+            <span class="faq-icon"><i class="fas fa-chevron-down"></i></span>
+          </button>
+          <div class="faq-answer">
+            <div class="faq-answer-inner">
+              You agree on a price with the freelancer inside the chat. The offer you accept includes the full project amount, timeline, and scope. Payment is released when you accept the delivery — so you only pay for work you're happy with.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="faq-cta">
+        <p>Still have questions?</p>
+        <a href="mailto:support@vertted.com"><i class="fas fa-envelope"></i> Contact support</a>
+      </div>
+    </div>
+  </section>
+
   <!-- ===== AGENCY BANNER ===== -->
   <section class="agency-banner-section">
     <div class="container">
@@ -2142,11 +2371,33 @@
         }
     };
 
-    // ===== FETCH FREELANCERS (Moved inside module script to avoid race conditions) =====
+    // ===== FETCH FREELANCERS (optimized) =====
+    const FREELANCER_CACHE_KEY = 'vert_top_freelancers_v2';
+    const FREELANCER_CACHE_TTL = 5 * 60 * 1000; // 5 minutes
+
     async function initFreelancers() {
       const grid = document.getElementById('freelancersGrid');
       if (!grid) return;
-      
+
+      // 1. Try cache first — instant render for repeat visitors
+      let cached = null;
+      try {
+        const raw = sessionStorage.getItem(FREELANCER_CACHE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed.ts && Date.now() - parsed.ts < FREELANCER_CACHE_TTL) {
+            cached = parsed.data;
+          }
+        }
+      } catch (e) {}
+
+      if (cached && cached.length) {
+        renderFreelancerCards(grid, cached);
+        setInterval(() => renderFreelancerCards(grid, cached, /*rotating*/true), 6000);
+        return;
+      }
+
+      // 2. Show skeletons immediately
       grid.innerHTML = Array.from({ length: 3 }).map(() => `
         <div class="freelancer-card skeleton">
           <div class="freelancer-card-header">
@@ -2165,112 +2416,138 @@
       `).join('');
 
       try {
-        const q = query(collection(db, 'gigs'), where('status', '==', 'live'), limit(30));
+        // 3. Fetch gigs (limited)
+        const q = query(collection(db, 'gigs'), where('status', '==', 'live'), limit(20));
         const snap = await getDocs(q);
         const gigs = [];
         snap.forEach(d => gigs.push({ id: d.id, ...d.data() }));
-        
-        const sellers = [];
+
+        // Collect unique owner UIDs
+        const ownerIds = [];
         const seen = new Set();
-        
         for (const g of gigs) {
           if (!g.ownerUid || seen.has(g.ownerUid)) continue;
           seen.add(g.ownerUid);
-          
-          try {
-            const pSnap = await getDoc(doc(db, 'profiles', g.ownerUid));
-            if (pSnap.exists()) {
-              sellers.push({ ...pSnap.data(), uid: g.ownerUid, gigCategory: g.category });
-            } else {
-              sellers.push({ uid: g.ownerUid, displayName: 'Freelancer', gigCategory: g.category });
-            }
-          } catch(e) {}
+          ownerIds.push({ uid: g.ownerUid, gigCategory: g.category });
         }
-        
-        if (sellers.length === 0) {
-          grid.innerHTML = '<div style="grid-column: 1/-1; text-align:center; color:var(--text-muted);">No freelancers available yet.</div>';
+
+        // 4. Fetch all profiles IN PARALLEL (was the biggest bottleneck)
+        const profileFetches = ownerIds.map(async (o) => {
+          try {
+            const pSnap = await getDoc(doc(db, 'profiles', o.uid));
+            if (pSnap.exists()) return { ...pSnap.data(), uid: o.uid, gigCategory: o.gigCategory };
+            return { uid: o.uid, displayName: 'Freelancer', gigCategory: o.gigCategory };
+          } catch (e) {
+            return null;
+          }
+        });
+        const sellersRaw = await Promise.all(profileFetches);
+        const sellers = sellersRaw.filter(Boolean);
+
+        if (!sellers.length) {
+          grid.innerHTML = '<div style="grid-column: 1/-1; text-align:center; color:var(--text-muted); padding:40px 0;">No freelancers available yet.</div>';
           return;
         }
 
-        // Fetch actual reviews
+        // 5. Fetch reviews in parallel chunks (unchanged logic, kept)
         const reviewCache = {};
         const uids = sellers.map(s => s.uid);
         const chunkSize = 10;
-        
+        const reviewChunks = [];
         for (let i = 0; i < uids.length; i += chunkSize) {
-            const chunk = uids.slice(i, i + chunkSize);
-            try {
-                const rq = query(
-                    collection(db, 'reviews'),
-                    where('freelancerUid', 'in', chunk),
-                    where('status', '==', 'approved')
-                );
-                const rSnap = await getDocs(rq);
-                rSnap.forEach(d => {
-                    const r = d.data();
-                    if (!reviewCache[r.freelancerUid]) reviewCache[r.freelancerUid] = { sum: 0, count: 0 };
-                    reviewCache[r.freelancerUid].sum += (Number(r.rating) || 0);
-                    reviewCache[r.freelancerUid].count++;
-                });
-            } catch(e) {
-                console.warn('Review fetch chunk failed', e);
-            }
+          reviewChunks.push(uids.slice(i, i + chunkSize));
         }
-        
-        function renderRandom() {
-          grid.classList.add('rotating');
-          setTimeout(() => {
-            const shuffled = [...sellers].sort(() => 0.5 - Math.random());
-            const selected = shuffled.slice(0, 3);
-            
-            grid.innerHTML = selected.map(s => {
-              const name = s.displayName || s.fullName || 'Freelancer';
-              const headline = s.headline || s.title || 'Specialist';
-              const avatar = s.photoURL || s.avatar || `data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'><rect width='40' height='40' fill='%23f26b21'/><text x='50%' y='55%' font-family='Inter,sans-serif' font-size='18' fill='white' text-anchor='middle' dominant-baseline='middle'>${name.charAt(0).toUpperCase()}</text></svg>`;
-              
-              const revData = reviewCache[s.uid] || { sum: 0, count: 0 };
-              const avgRating = revData.count > 0 ? (revData.sum / revData.count).toFixed(1) : null;
-              const reviewCount = revData.count;
+        await Promise.all(reviewChunks.map(async (chunk) => {
+          try {
+            const rq = query(
+              collection(db, 'reviews'),
+              where('freelancerUid', 'in', chunk),
+              where('status', '==', 'approved')
+            );
+            const rSnap = await getDocs(rq);
+            rSnap.forEach(d => {
+              const r = d.data();
+              if (!reviewCache[r.freelancerUid]) reviewCache[r.freelancerUid] = { sum: 0, count: 0 };
+              reviewCache[r.freelancerUid].sum += (Number(r.rating) || 0);
+              reviewCache[r.freelancerUid].count++;
+            });
+          } catch (e) {
+            console.warn('Review fetch chunk failed', e);
+          }
+        }));
 
-              const ratingHTML = avgRating 
-                ? `<i class="fas fa-star star"></i> ${avgRating} <span>(${reviewCount} review${reviewCount === 1 ? '' : 's'})</span>`
-                : `<span class="no-reviews" style="color: var(--text-muted); font-style: italic; font-size: 0.85rem;">No reviews yet</span>`;
+        // 6. Attach reviews to sellers, then cache
+        const sellersWithReviews = sellers.map(s => ({
+          ...s,
+          _rating: reviewCache[s.uid] || { sum: 0, count: 0 }
+        }));
 
-              const tags = s.skills ? s.skills.slice(0,3) : (s.gigCategory ? [s.gigCategory] : ['Verified Talent']);
-              
-              return `
-                <div class="freelancer-card">
-                  <div class="freelancer-card-header">
-                    <div class="freelancer-avatar-wrap">
-                      <img class="freelancer-avatar" src="${avatar}" alt="${name}" />
-                      <span class="online-indicator"></span>
-                    </div>
-                    <div class="freelancer-info">
-                      <h3>${name} <i class="fas fa-check-circle verified-badge"></i></h3>
-                      <p>${headline}</p>
-                    </div>
-                  </div>
-                  <div class="freelancer-rating">
-                    ${ratingHTML}
-                  </div>
-                  <div class="freelancer-tags">
-                    ${tags.map(t => `<span>${t}</span>`).join('')}
-                  </div>
-                  <button class="btn-contact" onclick="window.location.href='freelancer?uid=${s.uid}'">View Profile</button>
-                </div>
-              `;
-            }).join('');
-            
-            grid.classList.remove('rotating');
-          }, 400);
-        }
-        
-        renderRandom();
-        setInterval(renderRandom, 6000);
-        
+        try {
+          sessionStorage.setItem(FREELANCER_CACHE_KEY, JSON.stringify({
+            ts: Date.now(),
+            data: sellersWithReviews
+          }));
+        } catch (e) {}
+
+        // 7. Render + start rotation
+        renderFreelancerCards(grid, sellersWithReviews);
+        setInterval(() => renderFreelancerCards(grid, sellersWithReviews, /*rotating*/true), 6000);
+
       } catch (err) {
         console.error('Error loading freelancers:', err);
-        grid.innerHTML = '<div style="grid-column: 1/-1; text-align:center; color:var(--text-muted);">Could not load freelancers.</div>';
+        grid.innerHTML = '<div style="grid-column: 1/-1; text-align:center; color:var(--text-muted); padding:40px 0;">Could not load freelancers right now. Please try again shortly.</div>';
+      }
+    }
+
+    function renderFreelancerCards(grid, sellers, rotating = false) {
+      const apply = () => {
+        const shuffled = [...sellers].sort(() => 0.5 - Math.random());
+        const selected = shuffled.slice(0, 3);
+
+        grid.innerHTML = selected.map(s => {
+          const name = s.displayName || s.fullName || 'Freelancer';
+          const headline = s.headline || s.title || 'Specialist';
+          const avatar = s.photoURL || s.avatar || `data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'><rect width='40' height='40' fill='%23f26b21'/><text x='50%' y='55%' font-family='Inter,sans-serif' font-size='18' fill='white' text-anchor='middle' dominant-baseline='middle'>${name.charAt(0).toUpperCase()}</text></svg>`;
+
+          const revData = s._rating || { sum: 0, count: 0 };
+          const avgRating = revData.count > 0 ? (revData.sum / revData.count).toFixed(1) : null;
+          const reviewCount = revData.count;
+
+          const ratingHTML = avgRating
+            ? `<i class="fas fa-star star"></i> ${avgRating} <span>(${reviewCount} review${reviewCount === 1 ? '' : 's'})</span>`
+            : `<span class="no-reviews" style="color: var(--text-muted); font-style: italic; font-size: 0.85rem;">No reviews yet</span>`;
+
+          const tags = s.skills ? s.skills.slice(0,3) : (s.gigCategory ? [s.gigCategory] : ['Verified Talent']);
+
+          return `
+            <div class="freelancer-card">
+              <div class="freelancer-card-header">
+                <div class="freelancer-avatar-wrap">
+                  <img class="freelancer-avatar" src="${avatar}" alt="${name}" loading="lazy" decoding="async" />
+                  <span class="online-indicator"></span>
+                </div>
+                <div class="freelancer-info">
+                  <h3>${name} <i class="fas fa-check-circle verified-badge"></i></h3>
+                  <p>${headline}</p>
+                </div>
+              </div>
+              <div class="freelancer-rating">
+                ${ratingHTML}
+              </div>
+              <div class="freelancer-tags">
+                ${tags.map(t => `<span>${t}</span>`).join('')}
+              </div>
+              <button class="btn-contact" onclick="window.location.href='freelancer?uid=${s.uid}'">View Profile</button>
+            </div>
+          `;
+        }).join('');
+      };
+
+      if (!rotating) {
+        apply();
+      } else {
+        // Rotate in place — no fade-to-invisible like the old code
+        apply();
       }
     }
 
@@ -2322,6 +2599,18 @@
 
       document.addEventListener('keydown', (e) => {
         if (e.key === 'Escape') menu.classList.remove('open');
+      });
+    })();
+
+    // ===== FAQ accordion =====
+    (function () {
+      document.querySelectorAll('.faq-question').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const item = btn.closest('.faq-item');
+          const wasOpen = item.classList.contains('open');
+          document.querySelectorAll('.faq-item.open').forEach(i => i.classList.remove('open'));
+          if (!wasOpen) item.classList.add('open');
+        });
       });
     })();
 
