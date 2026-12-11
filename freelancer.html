@@ -231,6 +231,28 @@
     .review-stars { color: var(--accent); font-size: 0.9rem; margin-bottom: 12px; }
     .review-text { font-size: 0.95rem; color: var(--text-main); line-height: 1.6; }
 
+    /* NEW: See more reviews button */
+    .reviews-see-more-wrap { margin-top: 16px; text-align: center; display: none; }
+    .btn-see-more-reviews {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 12px 28px;
+      border-radius: var(--radius-pill);
+      background: var(--white);
+      border: 1px solid var(--border-color);
+      color: var(--primary);
+      font-weight: 600;
+      font-size: 0.9rem;
+      transition: background 0.2s, border-color 0.2s, color 0.2s, transform 0.1s;
+    }
+    .btn-see-more-reviews:hover {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+      transform: translateY(-1px);
+    }
+    .btn-see-more-reviews i { font-size: 0.8rem; transition: transform 0.2s; }
+    .btn-see-more-reviews:hover i { transform: translateY(2px); }
+
     /* ===== PORTFOLIO LIGHTBOX ===== */
     .pf-lightbox { position: fixed; inset: 0; background: rgba(10, 14, 24, 0.85); backdrop-filter: blur(6px); z-index: 2000; display: flex; align-items: center; justify-content: center; padding: 24px; opacity: 0; visibility: hidden; transition: opacity .25s ease, visibility .25s ease; }
     .pf-lightbox.show { opacity: 1; visibility: visible; }
@@ -510,6 +532,11 @@
         <div class="content-section">
           <h2 class="section-title"><i class="fas fa-star"></i> Reviews (<span id="reviewsHeadingCount">0</span>)</h2>
           <div class="reviews-list" id="reviewsList"></div>
+          <div class="reviews-see-more-wrap" id="reviewsSeeMoreWrap">
+            <button class="btn-see-more-reviews" id="seeMoreReviewsBtn">
+              See more reviews <i class="fas fa-chevron-down"></i>
+            </button>
+          </div>
         </div>
 
       </div>
@@ -724,6 +751,10 @@
     let portfolioItems = [];           
     let activePfIdx = -1;
 
+    // NEW: Reviews pagination
+    const REVIEWS_PER_PAGE = 4;
+    let reviewsShown = 0;
+
     const $ = (id) => document.getElementById(id);
 
     // ==========================================
@@ -855,6 +886,8 @@
       $('jobHistoryTimeline').innerHTML = '';
       $('certList').innerHTML = '';
       $('reviewsList').innerHTML = '';
+      const seeMore = $('reviewsSeeMoreWrap');
+      if (seeMore) seeMore.style.display = 'none';
     }
 
     // ==========================================
@@ -1144,15 +1177,10 @@
     }
 
     // ==========================================
-    // Reviews
+    // Reviews — paginated 4 at a time, "See more" reveals the next batch
     // ==========================================
-    function renderReviews() {
-      const wrap = $('reviewsList');
-      if (!reviews.length) {
-        wrap.innerHTML = `<div class="section-empty">No approved reviews yet.</div>`;
-        return;
-      }
-      wrap.innerHTML = reviews.map(r => `
+    function reviewCardHTML(r) {
+      return `
         <div class="review-card">
           <div class="review-header">
             <img src="${r.clientAvatar || initialsAvatar(r.clientName)}" alt="${escapeAttr(r.clientName || 'Client')}" class="review-avatar" />
@@ -1164,8 +1192,52 @@
           <div class="review-stars">${starsHTML(r.rating)}</div>
           <p class="review-text">"${escapeHTML(r.text || '')}"</p>
         </div>
-      `).join('');
+      `;
     }
+
+    function renderReviews() {
+      const wrap = $('reviewsList');
+      const btnWrap = $('reviewsSeeMoreWrap');
+
+      if (!reviews.length) {
+        wrap.innerHTML = `<div class="section-empty">No approved reviews yet.</div>`;
+        if (btnWrap) btnWrap.style.display = 'none';
+        reviewsShown = 0;
+        return;
+      }
+
+      // Reset and show first batch
+      reviewsShown = 0;
+      wrap.innerHTML = '';
+      appendReviewsBatch();
+    }
+
+    function appendReviewsBatch() {
+      const wrap = $('reviewsList');
+      const btnWrap = $('reviewsSeeMoreWrap');
+      const btn = $('seeMoreReviewsBtn');
+      if (!wrap || !btnWrap || !btn) return;
+
+      const nextBatch = reviews.slice(reviewsShown, reviewsShown + REVIEWS_PER_PAGE);
+      if (!nextBatch.length) {
+        btnWrap.style.display = 'none';
+        return;
+      }
+
+      wrap.insertAdjacentHTML('beforeend', nextBatch.map(reviewCardHTML).join(''));
+      reviewsShown += nextBatch.length;
+
+      const remaining = reviews.length - reviewsShown;
+      if (remaining > 0) {
+        btnWrap.style.display = 'block';
+        btn.innerHTML = `See more reviews (${remaining} more) <i class="fas fa-chevron-down"></i>`;
+      } else {
+        btnWrap.style.display = 'none';
+      }
+    }
+
+    // Wire the "See more reviews" button once at module load
+    $('seeMoreReviewsBtn').addEventListener('click', appendReviewsBatch);
 
     // ==========================================
     // Contact — Find or create thread, then open in inbox
