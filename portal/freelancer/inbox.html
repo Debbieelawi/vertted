@@ -1073,7 +1073,7 @@
       return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
     }
     
-        function linkifyText(text) {
+    function linkifyText(text) {
       const linkRegex = /\[([^\]]+)\]\(((?:https?:\/\/|www\.)[^\s)]+)\)|((?:https?:\/\/|www\.)[^\s<]+)/gi;
 
       return String(text ?? '').replace(linkRegex, (match, label, markdownUrl, plainUrl) => {
@@ -1194,11 +1194,25 @@
             // If the thread didn't store the client's name, fetch their profile.
             if (!otherName || otherName === 'Client') {
               try {
+                // Try profiles collection first
                 const pSnap = await getDoc(doc(db, 'profiles', otherUid));
                 if (pSnap.exists()) {
                   const p = pSnap.data();
-                  otherName = p.displayName || p.fullName || p.name || null;
+                  // Fallback to email prefix if display name is missing
+                  const nameFromEmail = p.contactEmail || p.email ? (p.contactEmail || p.email).split('@')[0] : null;
+                  otherName = p.displayName || p.fullName || p.name || nameFromEmail || null;
                   otherAvatar = p.photoURL || p.avatar || otherAvatar;
+                }
+
+                // If still no name, check the users collection (common for standard clients)
+                if (!otherName || otherName === 'Client') {
+                  const uSnap = await getDoc(doc(db, 'users', otherUid));
+                  if (uSnap.exists()) {
+                    const u = uSnap.data();
+                    const nameFromEmail = u.email ? u.email.split('@')[0] : null;
+                    otherName = u.displayName || u.name || u.fullName || nameFromEmail || null;
+                    otherAvatar = u.photoURL || u.avatar || otherAvatar;
+                  }
                 }
               } catch (e) {
                 console.error('Could not fetch client profile for', otherUid, e);
@@ -1318,8 +1332,6 @@
 });
 
     }
-
-
 
     // ==========================================
     // Load messages
@@ -1647,6 +1659,7 @@
       try {
         await addDoc(collection(db, 'threads', activeThreadId, 'messages'), {
           senderUid: currentUser.uid,
+          senderName: currentUser.displayName || (currentUser.email || '').split('@')[0] || 'User',
           type: 'text',
           text,
           createdAt: serverTimestamp()
@@ -1722,6 +1735,7 @@
 
         await addDoc(collection(db, 'threads', activeThreadId, 'messages'), {
           senderUid: currentUser.uid,
+          senderName: currentUser.displayName || (currentUser.email || '').split('@')[0] || 'User',
           type: 'image',
           imageUrl,
           createdAt: serverTimestamp()

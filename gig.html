@@ -1304,6 +1304,7 @@
           const newRef = await addDoc(threadsRef, {
             participants: [currentUser.uid, gigData.ownerUid],
             otherName: sellerProfile?.displayName || 'Freelancer',
+            clientName: currentUser.displayName || currentUser.email || 'Client',
             otherAvatar: sellerProfile?.photoURL || '',
             lastMessage: intro,
             lastMessageAt: serverTimestamp(),
