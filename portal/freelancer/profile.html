@@ -864,7 +864,7 @@
               <div class="social-input"><i class="fab fa-behance"></i><input type="url" id="socialBehance" placeholder="Behance URL" /></div>
               <div class="social-input"><i class="fab fa-twitter"></i><input type="url" id="socialTwitter" placeholder="Twitter / X URL" /></div>
               <div class="social-input"><i class="fab fa-instagram"></i><input type="url" id="socialInstagram" placeholder="Instagram URL" /></div>
-              <div class="social-input"><i class="fab fa-github"></i><input type="url" id="socialGithub" placeholder="GitHub URL" /></div>
+              <div class="social-input"><i class="fab fa-facebook"></i><input type="url" id="socialFacebook" placeholder="GitHub URL" /></div>
             </div>
           </div>
         </div>
@@ -1295,7 +1295,7 @@
         { url: s.behance,   icon: 'fab fa-behance',     label: 'Behance' },
         { url: s.twitter,   icon: 'fab fa-twitter',     label: 'Twitter' },
         { url: s.instagram, icon: 'fab fa-instagram',   label: 'Instagram' },
-        { url: s.github,    icon: 'fab fa-github',      label: 'GitHub' },
+        { url: s.facebook,    icon: 'fab fa-facebook',      label: 'GitHub' },
         { url: s.website,   icon: 'fas fa-globe',       label: 'Website' }
       ].filter(x => x.url);
 
@@ -1579,7 +1579,7 @@
       $('socialBehance').value = s.behance || '';
       $('socialTwitter').value = s.twitter || '';
       $('socialInstagram').value = s.instagram || '';
-      $('socialGithub').value = s.github || '';
+      $('socialFacebook').value = s.facebook || '';
 
       $('fieldIntroVideo').value = p.introVideoUrl || '';
       renderVideoPreview(p.introVideoUrl);
@@ -1951,7 +1951,7 @@
             behance: $('socialBehance').value.trim(),
             twitter: $('socialTwitter').value.trim(),
             instagram: $('socialInstagram').value.trim(),
-            github: $('socialGithub').value.trim()
+            facebook: $('socialFacebook').value.trim()
           },
           introVideoUrl: $('fieldIntroVideo').value.trim(),
           availability: {
