@@ -327,6 +327,34 @@
     .btn-primary:hover { background: var(--accent-hover); }
     .btn-primary:disabled { opacity: .6; cursor: not-allowed; }
 
+    /* View/Edit mode */
+    .portal-topbar-actions { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+
+    .profile-view-card { background: var(--white); border: 1px solid var(--border-color); border-radius: var(--radius-card); padding: 28px; margin-bottom: 24px; box-shadow: var(--shadow-sm); }
+    .profile-view-head { display: flex; gap: 20px; align-items: flex-start; margin-bottom: 20px; flex-wrap: wrap; }
+    .profile-view-avatar { width: 88px; height: 88px; border-radius: 50%; object-fit: cover; border: 3px solid var(--white); box-shadow: var(--shadow-sm); background: #f3f2ef; flex-shrink: 0; }
+    .profile-view-name { font-size: 1.5rem; font-weight: 700; color: var(--primary); margin-bottom: 4px; }
+    .profile-view-headline { font-size: 1rem; color: var(--text-muted); margin-bottom: 8px; }
+    .profile-view-meta { display: flex; gap: 16px; font-size: .85rem; color: var(--text-muted); flex-wrap: wrap; }
+    .profile-view-field { margin-bottom: 16px; }
+    .profile-view-field:last-child { margin-bottom: 0; }
+    .profile-view-field-label { font-size: .72rem; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: var(--text-muted); margin-bottom: 4px; }
+    .profile-view-field-value { font-size: .95rem; color: var(--text-main); line-height: 1.55; white-space: pre-line; }
+    .profile-view-field-value.empty { color: var(--text-muted); font-style: italic; }
+    .profile-view-socials { display: flex; gap: 8px; flex-wrap: wrap; }
+    .profile-view-socials a { padding: 8px 12px; border-radius: 10px; background: #f3f2ef; color: var(--text-main); font-size: .82rem; font-weight: 600; display: inline-flex; align-items: center; gap: 6px; transition: background .2s; }
+    .profile-view-socials a:hover { background: var(--accent-soft); color: var(--accent); }
+
+    .profile-view-empty { text-align: center; padding: 60px 24px; }
+    .profile-view-empty i { font-size: 3rem; margin-bottom: 16px; color: var(--text-muted); opacity: .4; display: block; }
+    .profile-view-empty h3 { font-size: 1.1rem; font-weight: 700; color: var(--primary); margin-bottom: 6px; }
+    .profile-view-empty p { font-size: .9rem; color: var(--text-muted); margin-bottom: 20px; }
+
+    .profile-view-error { text-align: center; padding: 60px 24px; }
+    .profile-view-error i { font-size: 3rem; color: var(--red); margin-bottom: 16px; display: block; }
+    .profile-view-error h3 { font-size: 1.1rem; font-weight: 700; color: var(--primary); margin-bottom: 6px; }
+    .profile-view-error p { font-size: .9rem; color: var(--text-muted); margin-bottom: 20px; }
+
     /* Portfolio grid */
     .portfolio-grid {
       display: grid;
@@ -702,9 +730,14 @@
           <h1>Your profile</h1>
           <p>Everything clients see when they discover you.</p>
         </div>
-        <div class="save-indicator" id="saveIndicator">
-          <i class="fas fa-circle-notch"></i>
-          <span id="saveIndicatorText">Ready</span>
+        <div class="portal-topbar-actions">
+          <div class="save-indicator" id="saveIndicator">
+            <i class="fas fa-circle-notch"></i>
+            <span id="saveIndicatorText">Ready</span>
+          </div>
+          <button class="btn-primary" id="editProfileBtn" style="display: none;">
+            <i class="fas fa-pen"></i> Edit profile
+          </button>
         </div>
       </div>
 
@@ -717,6 +750,12 @@
 
       <!-- ===== TAB: PROFILE ===== -->
       <div class="tab-panel active" id="tab-profile">
+
+        <!-- READ-ONLY VIEW (default when data exists) -->
+        <div id="profileView" style="display: none;"></div>
+
+        <!-- EDIT FORM (only shown when the freelancer clicks Edit) -->
+        <div id="profileEdit">
 
         <!-- Identity -->
         <div class="card">
@@ -892,6 +931,7 @@
         <div class="save-bar">
           <button class="btn-secondary" id="reloadProfileBtn">Discard changes</button>
           <button class="btn-primary" id="saveProfileBtn"><i class="fas fa-save"></i> Save profile</button>
+        </div>
         </div>
       </div>
 
@@ -1174,6 +1214,185 @@
     }
 
     // ==========================================
+    // View / Edit mode helpers
+    // ==========================================
+    function hasProfileData(p) {
+      if (!p) return false;
+      return !!(
+        p.displayName || p.headline || p.bio || p.location ||
+        (Array.isArray(p.languages) && p.languages.length) ||
+        p.serviceCategory || p.contactEmail || p.whatsapp || p.introVideoUrl ||
+        (Array.isArray(p.certifications) && p.certifications.length) ||
+        (Array.isArray(p.jobHistory) && p.jobHistory.length) ||
+        (Array.isArray(p.portfolio) && p.portfolio.length)
+      );
+    }
+
+    function setViewMode() {
+      $('profileView').style.display = 'block';
+      $('profileEdit').style.display = 'none';
+      $('editProfileBtn').style.display = 'inline-flex';
+      renderProfileView(profile);
+    }
+
+    function setEditMode() {
+      $('profileView').style.display = 'none';
+      $('profileEdit').style.display = 'block';
+      $('editProfileBtn').style.display = 'none';
+      applyProfileToForm(profile);
+    }
+
+    function showReadErrorState() {
+      $('profileEdit').style.display = 'none';
+      $('editProfileBtn').style.display = 'none';
+      $('profileView').style.display = 'block';
+      $('profileView').innerHTML = `
+        <div class="profile-view-card">
+          <div class="profile-view-error">
+            <i class="fas fa-exclamation-triangle"></i>
+            <h3>Could not load your profile</h3>
+            <p>We couldn't read your saved profile. Your data is safe — this is a temporary connection issue.</p>
+            <button class="btn-primary" onclick="location.reload()">
+              <i class="fas fa-redo"></i> Retry
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderProfileView(p) {
+      const container = $('profileView');
+      if (!p || !hasProfileData(p)) {
+        container.innerHTML = `
+          <div class="profile-view-card">
+            <div class="profile-view-empty">
+              <i class="fas fa-user-circle"></i>
+              <h3>Your profile is empty</h3>
+              <p>Click "Edit profile" to start building your public profile.</p>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      const name = p.displayName || 'Freelancer';
+      const langs = Array.isArray(p.languages) ? p.languages.join(', ') : (p.languages || '');
+      const s = p.socialLinks || {};
+      const socials = [
+        { url: s.linkedin,  icon: 'fab fa-linkedin-in', label: 'LinkedIn' },
+        { url: s.dribbble,  icon: 'fab fa-dribbble',    label: 'Dribbble' },
+        { url: s.behance,   icon: 'fab fa-behance',     label: 'Behance' },
+        { url: s.twitter,   icon: 'fab fa-twitter',     label: 'Twitter' },
+        { url: s.instagram, icon: 'fab fa-instagram',   label: 'Instagram' },
+        { url: s.github,    icon: 'fab fa-github',      label: 'GitHub' },
+        { url: s.website,   icon: 'fas fa-globe',       label: 'Website' }
+      ].filter(x => x.url);
+
+      const av = p.availability || {};
+      const certs = Array.isArray(p.certifications) ? p.certifications : [];
+      const jobs = Array.isArray(p.jobHistory) ? p.jobHistory : [];
+
+      const esc = (v) => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+      const sections = [];
+
+      sections.push(`
+        <div class="profile-view-card">
+          <div class="profile-view-head">
+            <img src="${p.photoURL || initialsAvatar(name)}" alt="${esc(name)}" class="profile-view-avatar" />
+            <div style="min-width: 0;">
+              <div class="profile-view-name">${esc(name)}</div>
+              <div class="profile-view-headline">${esc(p.headline || 'No headline yet')}</div>
+              <div class="profile-view-meta">
+                ${p.location ? `<span><i class="fas fa-map-marker-alt"></i> ${esc(p.location)}</span>` : ''}
+                ${langs ? `<span><i class="fas fa-language"></i> ${esc(langs)}</span>` : ''}
+                ${av.status ? `<span><i class="fas fa-circle" style="color: var(--green)"></i> ${esc(av.status)}</span>` : ''}
+              </div>
+            </div>
+          </div>
+          ${p.bio ? `
+            <div class="profile-view-field">
+              <div class="profile-view-field-label">Bio</div>
+              <div class="profile-view-field-value">${esc(p.bio)}</div>
+            </div>` : ''}
+        </div>
+      `);
+
+      sections.push(`
+        <div class="profile-view-card">
+          <div class="card-header"><div><h2>Service &amp; contact</h2><p>How clients reach you.</p></div></div>
+          <div class="profile-view-field">
+            <div class="profile-view-field-label">Category</div>
+            <div class="profile-view-field-value ${!p.serviceCategory ? 'empty' : ''}">${esc(p.serviceCategory || 'Not set')}</div>
+          </div>
+          <div class="profile-view-field">
+            <div class="profile-view-field-label">Contact email</div>
+            <div class="profile-view-field-value ${!p.contactEmail ? 'empty' : ''}">${esc(p.contactEmail || 'Not set')}</div>
+          </div>
+          <div class="profile-view-field">
+            <div class="profile-view-field-label">WhatsApp</div>
+            <div class="profile-view-field-value ${!p.whatsapp ? 'empty' : ''}">${esc(p.whatsapp || 'Not set')}</div>
+          </div>
+          ${socials.length ? `
+            <div class="profile-view-field">
+              <div class="profile-view-field-label">Social links</div>
+              <div class="profile-view-socials">
+                ${socials.map(x => `<a href="${esc(x.url)}" target="_blank" rel="noopener"><i class="${x.icon}"></i> ${x.label}</a>`).join('')}
+              </div>
+            </div>` : ''}
+        </div>
+      `);
+
+      sections.push(`
+        <div class="profile-view-card">
+          <div class="card-header"><div><h2>Availability</h2><p>When clients can expect you.</p></div></div>
+          <div class="profile-view-field">
+            <div class="profile-view-field-label">Status</div>
+            <div class="profile-view-field-value">${esc(av.status || 'Available')}</div>
+          </div>
+          <div class="profile-view-field">
+            <div class="profile-view-field-label">Hours per week</div>
+            <div class="profile-view-field-value">${av.hoursPerWeek || 0}</div>
+          </div>
+          <div class="profile-view-field">
+            <div class="profile-view-field-label">Timezone</div>
+            <div class="profile-view-field-value">${esc(av.timezone || 'UTC')}</div>
+          </div>
+        </div>
+      `);
+
+      if (certs.length) {
+        sections.push(`
+          <div class="profile-view-card">
+            <div class="card-header"><div><h2>Certifications</h2></div></div>
+            ${certs.map(c => `
+              <div class="profile-view-field">
+                <div class="profile-view-field-value"><strong>${esc(c.title || '')}</strong></div>
+                ${c.issuer ? `<div class="profile-view-field-value" style="color: var(--text-muted); font-size: .85rem;">${esc(c.issuer)}</div>` : ''}
+              </div>`).join('')}
+          </div>
+        `);
+      }
+
+      if (jobs.length) {
+        sections.push(`
+          <div class="profile-view-card">
+            <div class="card-header"><div><h2>Job history</h2></div></div>
+            ${jobs.map(j => `
+              <div class="profile-view-field">
+                <div class="profile-view-field-value"><strong>${esc(j.title || '')}</strong>${j.company ? ' at ' + esc(j.company) : ''}</div>
+                ${j.date ? `<div class="profile-view-field-value" style="color: var(--text-muted); font-size: .85rem;">${esc(j.date)}</div>` : ''}
+              </div>`).join('')}
+          </div>
+        `);
+      }
+
+      container.innerHTML = sections.join('');
+    }
+
+    $('editProfileBtn').addEventListener('click', setEditMode);
+
+    // ==========================================
     // Auth gate + load
     // ==========================================
     onAuthStateChanged(auth, async (user) => {
@@ -1190,33 +1409,34 @@
       let snap = null;
       let readFailed = false;
 
-      // Force a server read on initial load to get the absolute latest data
+      // Cache-first read (same call the public freelancer page uses).
+      // `getDoc` returns data instantly if the doc was ever saved on this
+      // device, and only hits the network when there is no cache. This is
+      // far more robust than getDocFromServer, which fails whenever the
+      // network/ad-blocker blocks googleapis.com.
       try {
-        snap = await getDocFromServer(ref);
-      } catch (e) {
-        console.warn('Server read failed, falling back to cache:', e.message);
+        snap = await getDoc(ref);
+      } catch (cacheErr) {
+        console.warn('Cache read failed, trying server:', cacheErr.message);
         try {
-          snap = await getDoc(ref);
-        } catch (e2) {
-          console.error('Could not read profile doc', e2);
+          snap = await getDocFromServer(ref);
+        } catch (serverErr) {
+          console.error('Could not read profile doc from cache or server:', serverErr);
           readFailed = true;
         }
       }
 
       // If we could not read the profile at all, DO NOT write anything.
-      // Previously, `snap === null` was treated as "no document exists" and
-      // the bootstrap document overwrote the user's saved profile — which is
-      // why data disappeared after a refresh.
+      // No bootstrap, no setDoc — just surface the error clearly.
       if (readFailed) {
-        toast('Could not load your profile. Please refresh the page.', 'error');
-        setIndicator('error', 'Load failed');
+        showReadErrorState();
         $('loadingOverlay').classList.add('hidden');
+        setIndicator('error', 'Load failed');
         return;
       }
 
+      // Only bootstrap when the read SUCCEEDED and confirmed the doc does not exist.
       if (!snap.exists()) {
-        // Create a blank profile ONLY when the read succeeded and confirmed
-        // that no document exists for this user.
         const bootstrap = {
           displayName: user.displayName || (user.email || '').split('@')[0] || 'Freelancer',
           photoURL: user.photoURL || '',
@@ -1240,7 +1460,6 @@
           updatedAt: serverTimestamp()
         };
         try {
-          // merge:true prevents clobbering a doc another tab may have just created.
           await setDoc(ref, bootstrap, { merge: true });
           profile = bootstrap;
         } catch (e) {
@@ -1252,9 +1471,16 @@
       }
 
       applyProfileToForm(profile);
-
       $('loadingOverlay').classList.add('hidden');
       setIndicator('', 'Ready');
+
+      // If the freelancer has actual data, show the read-only view by default.
+      // If not, drop them straight into the form so they can fill it in.
+      if (hasProfileData(profile)) {
+        setViewMode();
+      } else {
+        setEditMode();
+      }
     });
 
     $('signOutBtn').addEventListener('click', async () => {
@@ -1700,7 +1926,7 @@
 
         // Force a fresh read so the UI reflects exactly what's in the DB
         try {
-          const fresh = await getDocFromServer(doc(db, 'profiles', currentUser.uid));
+          const fresh = await getDoc(doc(db, 'profiles', currentUser.uid));
           if (fresh.exists()) {
             profile = fresh.data();
           }
@@ -1708,6 +1934,7 @@
 
         setIndicator('saved', 'Saved · strength ' + strength + '%');
         toast('Profile saved', 'success');
+        setViewMode();
       } catch (err) {
         console.error(err);
         setIndicator('error', 'Save failed');
@@ -1731,9 +1958,13 @@
     }
 
     $('reloadProfileBtn').addEventListener('click', async () => {
-      const snap = await getDocFromServer(doc(db, 'profiles', currentUser.uid)).catch(() => null);
-      profile = snap && snap.exists() ? snap.data() : {};
+      // Revert unsaved edits, then return to the read-only view.
+      let snap = null;
+      try { snap = await getDoc(doc(db, 'profiles', currentUser.uid)); }
+      catch (e) { console.warn('Discard read failed, using in-memory profile.', e); }
+      profile = snap && snap.exists() ? snap.data() : (profile || {});
       applyProfileToForm(profile);
+      setViewMode();
       toast('Changes discarded', 'success');
     });
 
