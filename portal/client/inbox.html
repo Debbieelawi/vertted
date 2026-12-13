@@ -700,27 +700,28 @@
           let otherName;
           let otherAvatar;
 
-          // ─── Vertted Support / Admin ───────────────────────────────
-          // If the counterpart is the admin account, use the branded
-          // support identity. Never fall back to their profile.
           if (otherUid === ADMIN_UID) {
+            // Vertted Support — always branded
             otherName = ADMIN_NAME;
             otherAvatar = ADMIN_AVATAR;
           } else {
-            // ─── Regular user ────────────────────────────────────────
-            otherName = data.otherName || data.clientName || data.freelancerName;
-            otherAvatar = data.otherAvatar || data.clientAvatar || data.freelancerAvatar;
+            // ─── The client is viewing this thread. The counterpart is the FREELANCER. ───
+            // Prefer the freelancer-specific fields. NEVER use clientName here — that's
+            // the viewer's own name and would show the client talking to themselves.
+            otherName = data.freelancerName || data.otherFreelancerName;
+            otherAvatar = data.freelancerAvatar || data.otherFreelancerAvatar;
 
-            if (!otherName || otherName === 'Freelancer' || otherName === 'Client') {
+            // If the thread didn't store the freelancer's name, fetch their profile.
+            if (!otherName) {
               try {
                 const pSnap = await getDoc(doc(db, 'profiles', otherUid));
                 if (pSnap.exists()) {
                   const pData = pSnap.data();
-                  otherName = pData.displayName || pData.fullName || 'User';
-                  otherAvatar = pData.photoURL;
+                  otherName = pData.displayName || pData.fullName || pData.name || 'Freelancer';
+                  otherAvatar = pData.photoURL || pData.avatar || otherAvatar;
                 }
               } catch (e) {
-                console.error("Could not fetch profile for", otherUid, e);
+                console.error("Could not fetch freelancer profile for", otherUid, e);
               }
             }
           }
