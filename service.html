@@ -981,11 +981,31 @@
         const verified = !!sellerCache[g.ownerUid];
         const price = g._price;
 
+        // ── COVER: supports image OR video, autoplay-muted-loop, with poster fallback
         let coverHtml;
-        if (g.coverUrl && g.coverType === 'video') {
-          coverHtml = `<video src="${escapeAttr(g.coverUrl)}" muted playsinline></video>`;
-        } else if (g.coverUrl) {
-          coverHtml = `<img src="${escapeAttr(g.coverUrl)}" alt="${escapeAttr(g.title || '')}" loading="lazy">`;
+        const coverUrl = g.coverUrl || '';
+        const isVideoCover = (
+          g.coverType === 'video' ||
+          g.mediaType === 'video' ||
+          /\.(mp4|webm|ogg|mov|m4v)(\?|#|$)/i.test(coverUrl)
+        );
+
+        if (coverUrl && isVideoCover) {
+          const poster = g.coverPoster || g.posterUrl || '';
+          coverHtml = `
+            <video
+              src="${escapeAttr(coverUrl)}"
+              ${poster ? `poster="${escapeAttr(poster)}"` : ''}
+              muted
+              loop
+              playsinline
+              preload="metadata"
+              autoplay
+              class="gig-cover-video"
+            ></video>
+          `;
+        } else if (coverUrl) {
+          coverHtml = `<img src="${escapeAttr(coverUrl)}" alt="${escapeAttr(g.title || '')}" loading="lazy">`;
         } else {
           coverHtml = `<div class="gig-cover-placeholder"><i class="fas fa-image"></i></div>`;
         }
@@ -1043,6 +1063,48 @@
         card.addEventListener('click', () => {
           window.location.href = `gig?id=${card.dataset.gigId}`;
         });
+      });
+
+      // ── VIDEO COVER BEHAVIOUR ────────────────────────────────────────
+      // 1. Try autoplay (already set on the tag). If the browser blocks
+      //    it, silently retry on first user interaction with the card.
+      // 2. Hover → play. Un-hover → pause + reset (so it doesn't
+      //    silently keep running for 22 cards on the page).
+      // 3. Respect prefers-reduced-motion: leave the video paused.
+      const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      grid.querySelectorAll('.gig-cover-video').forEach(vid => {
+        if (reduceMotion) {
+          vid.removeAttribute('autoplay');
+          vid.pause();
+          return;
+        }
+
+        // Autoplay attempt
+        const tryPlay = () => {
+          const p = vid.play();
+          if (p && typeof p.catch === 'function') {
+            p.catch(() => {
+              // Blocked — wait for hover instead (already wired below)
+            });
+          }
+        };
+        tryPlay();
+
+        // Hover playback
+        const card = vid.closest('.gig-card');
+        if (!card) return;
+        card.addEventListener('mouseenter', () => {
+          if (vid.paused) { const p = vid.play(); if (p && p.catch) p.catch(() => {}); }
+        });
+        card.addEventListener('mouseleave', () => {
+          vid.pause();
+          try { vid.currentTime = 0; } catch (_) {}
+        });
+
+        // If autoplay was blocked, unmute and play on first click before navigating
+        vid.addEventListener('loadeddata', () => {
+          if (vid.paused) tryPlay();
+        }, { once: true });
       });
 
       renderPagination(totalPages);
