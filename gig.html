@@ -929,12 +929,20 @@
     // ==========================================
     // Boot
     // ==========================================
+    let gigPageInitialized = false;
+
     onAuthStateChanged(auth, async (user) => {
       currentUser = user;
       await updateHeaderAuth(user);
+
+      // Run init() only once, after Firebase Auth has resolved currentUser.
+      if (!gigPageInitialized) {
+        gigPageInitialized = true;
+        initGigPage();
+      }
     });
 
-    (async function init() {
+    async function initGigPage() {
       const urlParams = new URLSearchParams(window.location.search);
       const gigId = urlParams.get('id');
       if (!gigId) {
@@ -952,10 +960,14 @@
           return showUnavailable();
         }
 
-        if (currentUser?.uid !== gigData.ownerUid) {
+        // Increment impressions for anyone who is NOT the gig owner.
+        // (If currentUser is null, this is a guest viewer → count the view.)
+        if (!currentUser || currentUser.uid !== gigData.ownerUid) {
           try {
             await updateDoc(doc(db, 'gigs', gigId), { impressions: increment(1) });
-          } catch (e) { /* non-critical */ }
+          } catch (e) {
+            console.warn('Could not increment impressions:', e);
+          }
         }
 
         try {
@@ -970,7 +982,7 @@
         console.error(err);
         showError('Could not load gig', 'Something went wrong. Please try again in a moment.');
       }
-    })();
+    }
 
     async function fetchReviewsAndSellerStats() {
       try {
