@@ -132,6 +132,56 @@
     }
     .btn-cta:hover { background: var(--accent-hover); transform: translateY(-1px); }
 
+    /* ===== NEW: topbar service search ===== */
+    .portal-search-wrap {
+      display: flex; align-items: center;
+      background: var(--white);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-pill);
+      padding: 4px 4px 4px 16px;
+      box-shadow: var(--shadow-sm);
+      width: 100%;
+      max-width: 420px;
+      flex-shrink: 0;
+      transition: box-shadow .2s, border-color .2s;
+    }
+    .portal-search-wrap:focus-within {
+      box-shadow: var(--shadow-md);
+      border-color: #c9c6c0;
+    }
+    .portal-search-wrap i {
+      color: var(--text-muted);
+      font-size: .9rem;
+      margin-right: 8px;
+    }
+    .portal-search-wrap input {
+      flex: 1;
+      border: none;
+      outline: none;
+      background: transparent;
+      font-family: 'Inter', sans-serif;
+      font-size: .92rem;
+      color: var(--text-main);
+      padding: 9px 4px;
+      min-width: 0;
+    }
+    .portal-search-wrap input::placeholder { color: #a5a2b0; }
+    .portal-search-btn {
+      background: var(--accent);
+      color: #fff;
+      width: 36px; height: 36px;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+      transition: background .2s;
+      font-size: .9rem;
+    }
+    .portal-search-btn:hover { background: var(--accent-hover); }
+
+    @media (max-width: 600px) {
+      .portal-search-wrap { max-width: 100%; }
+    }
+
     /* ===== STATS ===== */
     .stats-grid {
       display: grid;
@@ -612,6 +662,10 @@
         <a href="../../index.html"><img src="../../image/vertted-logo.png" alt="Vertted" /></a>
       </div>
       <ul class="portal-nav">
+        <!-- NEW: link back to homepage and browse services -->
+        <li><a href="../../index.html"><i class="fas fa-house"></i> Homepage</a></li>
+        <li><a href="../../service"><i class="fas fa-magnifying-glass"></i> Browse services</a></li>
+
         <li><a href="dashboard" class="active"><i class="fas fa-th-large"></i> Dashboard</a></li>
         <li><a href="inbox"><i class="fas fa-comment-dots"></i> Inbox <span class="badge" id="navMsgBadge" style="display:none;">0</span></a></li>
         <li><a href="orders"><i class="fas fa-shopping-bag"></i> Orders <span class="badge" id="navOrderBadge" style="display:none;">0</span></a></li>
@@ -634,7 +688,20 @@
           <h1 id="greetingTitle">Welcome back</h1>
           <p id="greetingSub">Here's everything happening with your projects.</p>
         </div>
-        
+
+        <!-- NEW: service search bar -->
+        <form class="portal-search-wrap" id="portalSearchForm" role="search" onsubmit="return false;">
+          <i class="fas fa-magnifying-glass"></i>
+          <input
+            type="text"
+            id="portalSearchInput"
+            placeholder="Search for a service…"
+            autocomplete="off"
+          />
+          <button type="button" class="portal-search-btn" id="portalSearchBtn" aria-label="Search services">
+            <i class="fas fa-arrow-right"></i>
+          </button>
+        </form>
       </div>
 
       <!-- Stats -->
@@ -868,6 +935,25 @@
       delivered: 'fa-box-open', revision: 'fa-undo',
       completed: 'fa-check-circle', cancelled: 'fa-ban'
     };
+
+    // ==========================================
+    // NEW: service search — navigates to ../../service?q=…
+    // ==========================================
+    function runServiceSearch() {
+      const input = document.getElementById('portalSearchInput');
+      const q = (input?.value || '').trim();
+      const target = q
+        ? `../../service?q=${encodeURIComponent(q)}`
+        : `../../service`;
+      window.location.href = target;
+    }
+    document.getElementById('portalSearchBtn')?.addEventListener('click', runServiceSearch);
+    document.getElementById('portalSearchInput')?.addEventListener('keypress', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        runServiceSearch();
+      }
+    });
 
     // ==========================================
     // Auth
