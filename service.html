@@ -775,6 +775,35 @@
         .split(/\s+/)
         .filter(w => w.length > 1 && !stopWords.includes(w));
     }
+
+    // ── Fuzzy string similarity (Dice coefficient on character bigrams) ──────
+    // Returns 0..1. 1 = identical, 0 = no shared bigrams.
+    // Fast, dependency-free, robust to typos and word-order changes.
+    function bigrams(str) {
+      const s = str.toLowerCase().replace(/[^a-z0-9]/g, '');
+      const out = new Set();
+      for (let i = 0; i < s.length - 1; i++) out.add(s.slice(i, i + 2));
+      return out;
+    }
+    function diceSimilarity(a, b) {
+      const A = bigrams(a);
+      const B = bigrams(b);
+      if (!A.size || !B.size) return 0;
+      let shared = 0;
+      for (const g of A) if (B.has(g)) shared++;
+      return (2 * shared) / (A.size + B.size);
+    }
+    // Best match of a search term against an array of candidate strings
+    function bestMatchScore(term, candidates) {
+      let best = 0;
+      for (const c of candidates) {
+        if (!c) continue;
+        const s = diceSimilarity(term, c);
+        if (s > best) best = s;
+      }
+      return best;
+    }
+
     function getStartingPrice(g) {
       if (g.startingPrice && Number(g.startingPrice) > 0) return Number(g.startingPrice);
       const pk = g.packages || {};
@@ -886,16 +915,40 @@
         const seller = sellerCache[g.ownerUid] || {};
         const reviews = reviewsCache[g.ownerUid] || { rating: 0, count: 0 };
         const price = getStartingPrice(g);
+
+        // ── Search ranking (tag-proximity aware) ────────────────────────
+        // For each search term, find its BEST fuzzy match against the gig's
+        // tags, title, category, and description — weighted so tags count
+        // most. Higher similarity = higher rank. Gig matches if at least one
+        // term hit above the floor (0.35) somewhere.
         let searchScore = 0;
+        let searchMatched = extractedKeywords.length === 0;
         if (extractedKeywords.length > 0) {
-          const haystack = `${g.title || ''} ${g.description || ''} ${g.category || ''} ${(g.tags || []).join(' ')}`.toLowerCase();
-          extractedKeywords.forEach(kw => { if (haystack.includes(kw)) searchScore++; });
+          const tags = (g.tags || []).map(String);
+          const title = g.title || '';
+          const category = g.category || '';
+          const desc = g.description || '';
+
+          extractedKeywords.forEach(term => {
+            const tagScore   = bestMatchScore(term, tags) * 3.0;   // tags matter most
+            const titleScore = diceSimilarity(term, title) * 1.5;  // title next
+            const catScore   = diceSimilarity(term, category) * 1.0; // category
+            const descScore  = diceSimilarity(term, desc) * 0.4;   // description weakest
+
+            const termScore = Math.max(tagScore, titleScore, catScore, descScore);
+            searchScore += termScore;
+            if (termScore >= 0.35) searchMatched = true;
+          });
+
+          // Average so a multi-word search doesn't get an unfair boost
+          searchScore = searchScore / extractedKeywords.length;
         }
-        return { ...g, _seller: seller, _reviews: reviews, _price: price, _searchScore: searchScore };
+
+        return { ...g, _seller: seller, _reviews: reviews, _price: price, _searchScore: searchScore, _searchMatched: searchMatched };
       });
 
       const filtered = scored.filter(g => {
-        if (extractedKeywords.length > 0 && g._searchScore === 0) return false;
+        if (extractedKeywords.length > 0 && !g._searchMatched) return false;
         if (selectedCategories.length > 0 && !selectedCategories.includes(g.category)) return false;
         if (selectedBudgets.length > 0) {
           const match = selectedBudgets.some(r => {
