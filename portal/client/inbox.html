@@ -559,6 +559,7 @@
     // ==========================================
 
     let currentUser = null;
+    let myClientName = 'Client';
     let threads = [];
     let activeThreadId = null;
     let unsubThreads = null;
@@ -630,14 +631,44 @@
       return Math.floor(diff / 86400) + 'd';
     }
 
+    // NEW: resolve the logged-in client's real display name
+    async function resolveClientName(user) {
+      if (!user) return 'Client';
+      if (user.displayName && user.displayName.trim()) return user.displayName.trim();
+
+      try {
+        const cSnap = await getDoc(doc(db, 'clients', user.uid));
+        if (cSnap.exists()) {
+          const c = cSnap.data();
+          const emailPrefix = c.email ? c.email.split('@')[0] : null;
+          const name = c.displayName || c.fullName || c.name || c.clientName || c.companyName || emailPrefix;
+          if (name && name.trim()) return name.trim();
+        }
+      } catch (e) { /* non-critical */ }
+
+      try {
+        const pSnap = await getDoc(doc(db, 'profiles', user.uid));
+        if (pSnap.exists()) {
+          const p = pSnap.data();
+          const emailPrefix = (p.email || p.contactEmail) ? (p.email || p.contactEmail).split('@')[0] : null;
+          const name = p.displayName || p.fullName || p.name || emailPrefix;
+          if (name && name.trim()) return name.trim();
+        }
+      } catch (e) { /* non-critical */ }
+
+      if (user.email) return user.email.split('@')[0];
+      return 'Client';
+    }
+
     // ==========================================
     // Auth
     // ==========================================
     onAuthStateChanged(auth, async (user) => {
       if (!user) { window.location.href = 'login'; return; }
       currentUser = user;
-      $('portalUserName').textContent = user.displayName || 'Client';
-      $('portalUserAvatar').src = user.photoURL || initialsAvatar(user.displayName);
+      myClientName = await resolveClientName(user);
+      $('portalUserName').textContent = myClientName;
+      $('portalUserAvatar').src = user.photoURL || initialsAvatar(myClientName);
 
       loadThreads();
 
@@ -723,6 +754,23 @@
               } catch (e) {
                 console.error("Could not fetch freelancer profile for", otherUid, e);
               }
+            }
+          }
+
+          // NEW: Heal missing/placeholder clientName on the thread so the freelancer inbox shows the real client name
+          if (
+            otherUid !== ADMIN_UID &&
+            myClientName &&
+            myClientName !== 'Client' &&
+            (!data.clientName || data.clientName === 'Client')
+          ) {
+            try {
+              await updateDoc(doc(db, 'threads', d.id), {
+                clientName: myClientName,
+                clientUid: currentUser.uid
+              });
+            } catch (e) {
+              console.warn('Could not update thread clientName:', e);
             }
           }
 
@@ -1060,7 +1108,7 @@
           const clientUid = currentUser.uid;
 
           const freelancerName = (thread?.otherName || 'Freelancer');
-          const clientName = currentUser.displayName || (currentUser.email || '').split('@')[0] || 'Client';
+          const clientName = myClientName || currentUser.displayName || (currentUser.email || '').split('@')[0] || 'Client';
 
           const orderRef = await addDoc(collection(db, 'orders'), {
             freelancerUid,
@@ -1082,6 +1130,8 @@
           });
 
           threadUpdate.lastOrderId = orderRef.id;
+          threadUpdate.clientName = clientName;
+          threadUpdate.clientUid = currentUser.uid;
 
           // NEW: bump the gig's order count so CONV. works on the freelancer's gigs page
           if (thread?.gigId) {
@@ -1094,6 +1144,7 @@
 
           await addDoc(collection(db, 'threads', activeThreadId, 'messages'), {
             senderUid: currentUser.uid,
+            senderName: clientName,
             type: 'system',
             text: `Offer accepted — order created.`,
             createdAt: serverTimestamp()
@@ -1135,6 +1186,7 @@
 
         await addDoc(collection(db, 'threads', activeThreadId, 'messages'), {
           senderUid: currentUser.uid,
+          senderName: myClientName,
           type: 'system',
           text: action === 'accept' ? 'Delivery accepted.' : 'Revision requested.',
           createdAt: serverTimestamp()
@@ -1172,6 +1224,7 @@
       try {
         await addDoc(collection(db, 'threads', activeThreadId, 'messages'), {
           senderUid: currentUser.uid,
+          senderName: myClientName,
           type: 'text',
           text,
           createdAt: serverTimestamp()
@@ -1185,7 +1238,7 @@
           if (pushOtherUid && typeof window.__sendPush === 'function') {
             window.__sendPush({
               toUid: pushOtherUid,
-              title: `New message from ${currentUser.displayName || 'User'}`,
+              title: `New message from ${myClientName || 'User'}`,
               body: text.slice(0, 120),
               threadId: activeThreadId
             });
@@ -1250,6 +1303,7 @@
         // 2. Send message to Firestore
         await addDoc(collection(db, 'threads', activeThreadId, 'messages'), {
           senderUid: currentUser.uid,
+          senderName: myClientName,
           type: 'image',
           imageUrl,
           createdAt: serverTimestamp()

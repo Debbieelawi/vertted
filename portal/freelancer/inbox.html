@@ -1191,31 +1191,49 @@
             otherName = data.clientName || data.otherClientName;
             otherAvatar = data.clientAvatar || data.otherClientAvatar;
 
-            // If the thread didn't store the client's name, fetch their profile.
+            // If the thread didn't store the client's name, fetch from client/profile docs.
             if (!otherName || otherName === 'Client') {
+              // 1. Check clients/{otherUid} (primary client collection per Firestore rules)
               try {
-                // Try profiles collection first
-                const pSnap = await getDoc(doc(db, 'profiles', otherUid));
-                if (pSnap.exists()) {
-                  const p = pSnap.data();
-                  // Fallback to email prefix if display name is missing
-                  const nameFromEmail = p.contactEmail || p.email ? (p.contactEmail || p.email).split('@')[0] : null;
-                  otherName = p.displayName || p.fullName || p.name || nameFromEmail || null;
-                  otherAvatar = p.photoURL || p.avatar || otherAvatar;
+                const cSnap = await getDoc(doc(db, 'clients', otherUid));
+                if (cSnap.exists()) {
+                  const c = cSnap.data();
+                  const emailPrefix = c.email ? c.email.split('@')[0] : null;
+                  otherName = c.displayName || c.fullName || c.name || c.clientName || c.companyName || emailPrefix || null;
+                  otherAvatar = c.photoURL || c.avatar || otherAvatar;
                 }
+              } catch (e) {
+                console.error('Could not fetch clients doc for', otherUid, e);
+              }
 
-                // If still no name, check the users collection (common for standard clients)
-                if (!otherName || otherName === 'Client') {
+              // 2. Check profiles/{otherUid}
+              if (!otherName || otherName === 'Client') {
+                try {
+                  const pSnap = await getDoc(doc(db, 'profiles', otherUid));
+                  if (pSnap.exists()) {
+                    const p = pSnap.data();
+                    const emailPrefix = (p.email || p.contactEmail) ? (p.email || p.contactEmail).split('@')[0] : null;
+                    otherName = p.displayName || p.fullName || p.name || emailPrefix || null;
+                    otherAvatar = p.photoURL || p.avatar || otherAvatar;
+                  }
+                } catch (e) {
+                  console.error('Could not fetch profiles doc for', otherUid, e);
+                }
+              }
+
+              // 3. Check users/{otherUid} (legacy / optional)
+              if (!otherName || otherName === 'Client') {
+                try {
                   const uSnap = await getDoc(doc(db, 'users', otherUid));
                   if (uSnap.exists()) {
                     const u = uSnap.data();
-                    const nameFromEmail = u.email ? u.email.split('@')[0] : null;
-                    otherName = u.displayName || u.name || u.fullName || nameFromEmail || null;
+                    const emailPrefix = u.email ? u.email.split('@')[0] : null;
+                    otherName = u.displayName || u.fullName || u.name || emailPrefix || null;
                     otherAvatar = u.photoURL || u.avatar || otherAvatar;
                   }
+                } catch (e) {
+                  // users collection might not exist/be readable; ignore
                 }
-              } catch (e) {
-                console.error('Could not fetch client profile for', otherUid, e);
               }
             }
           }
@@ -1354,6 +1372,19 @@
       const wrap = $('convMessages');
       const thread = threads.find(t => t.id === activeThreadId);
       if (!thread) return;
+
+      // Fallback: if thread still says "Client" but a message carries senderName, heal the header
+      if (thread.otherName === 'Client') {
+        const namedMsg = messageCache.find(m => m.senderUid !== currentUser.uid && m.senderName);
+        if (namedMsg && namedMsg.senderName) {
+          thread.otherName = namedMsg.senderName;
+          const nameEl = $('convName');
+          const avatarEl = $('convAvatar');
+          if (nameEl) nameEl.textContent = thread.otherName;
+          if (avatarEl) avatarEl.textContent = initialOf(thread.otherName);
+          renderThreads();
+        }
+      }
 
       let lastDay = '';
       let html = '';
@@ -1659,7 +1690,7 @@
       try {
         await addDoc(collection(db, 'threads', activeThreadId, 'messages'), {
           senderUid: currentUser.uid,
-          senderName: currentUser.displayName || (currentUser.email || '').split('@')[0] || 'User',
+          senderName: currentUser.displayName || (currentUser.email || '').split('@')[0] || 'Freelancer',
           type: 'text',
           text,
           createdAt: serverTimestamp()
@@ -1735,7 +1766,7 @@
 
         await addDoc(collection(db, 'threads', activeThreadId, 'messages'), {
           senderUid: currentUser.uid,
-          senderName: currentUser.displayName || (currentUser.email || '').split('@')[0] || 'User',
+          senderName: currentUser.displayName || (currentUser.email || '').split('@')[0] || 'Freelancer',
           type: 'image',
           imageUrl,
           createdAt: serverTimestamp()
@@ -1819,6 +1850,7 @@
 
         await addDoc(collection(db, 'threads', activeThreadId, 'messages'), {
           senderUid: currentUser.uid,
+          senderName: currentUser.displayName || (currentUser.email || '').split('@')[0] || 'Freelancer',
           type: 'offer',
           offer: {
             title, amount, deliveryDays: days, scope,
@@ -1958,6 +1990,7 @@
 
         await addDoc(collection(db, 'threads', activeThreadId, 'messages'), {
           senderUid: currentUser.uid,
+          senderName: currentUser.displayName || (currentUser.email || '').split('@')[0] || 'Freelancer',
           type: 'delivery',
           delivery: {
             note,
