@@ -1083,6 +1083,15 @@
 
           threadUpdate.lastOrderId = orderRef.id;
 
+          // NEW: bump the gig's order count so CONV. works on the freelancer's gigs page
+          if (thread?.gigId) {
+            try {
+              await updateDoc(doc(db, 'gigs', thread.gigId), { orders: increment(1) });
+            } catch (e) {
+              console.warn('Could not increment gig orders:', e);
+            }
+          }
+
           await addDoc(collection(db, 'threads', activeThreadId, 'messages'), {
             senderUid: currentUser.uid,
             type: 'system',
