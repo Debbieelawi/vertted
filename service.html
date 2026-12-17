@@ -449,6 +449,76 @@
       .vert-footer-legal { justify-content: center; flex-wrap: wrap; gap: 16px; }
       .floating-chat-widget { bottom: 20px; right: 20px; width: 50px; height: 50px; font-size: 1.3rem; }
     }
+    /* ===== PROMO MARQUEE BANNER ===== */
+    .vt-promo-bar {
+      position: relative;
+      width: 100%;
+      background:
+        radial-gradient(120% 160% at 50% 50%, rgba(242,107,33,.18) 0%, rgba(242,107,33,0) 60%),
+        linear-gradient(90deg, #0b1424 0%, #17233f 50%, #0b1424 100%);
+      border-top: 1px solid rgba(242,107,33,.55);
+      border-bottom: 1px solid rgba(242,107,33,.55);
+      overflow: hidden;
+      z-index: 90;
+      animation: vtPromoGlow 2.8s ease-in-out infinite;
+    }
+    @keyframes vtPromoGlow {
+      0%, 100% { box-shadow: 0 0 16px rgba(242,107,33,.35), inset 0 0 26px rgba(242,107,33,.07); }
+      50%      { box-shadow: 0 0 36px rgba(242,107,33,.65), inset 0 0 42px rgba(242,107,33,.16); }
+    }
+    .vt-promo-inner { display: flex; align-items: center; width: 100%; }
+    .vt-promo-viewport { flex: 1 1 auto; min-width: 0; overflow: hidden; }
+    .vt-promo-track {
+      display: flex; width: max-content;
+      animation: vtPromoScroll 24s linear infinite;
+      will-change: transform;
+    }
+    .vt-promo-bar:hover .vt-promo-track { animation-play-state: paused; }
+        @keyframes vtPromoScroll {
+      from { transform: translateX(0); }
+      to   { transform: translateX(calc(-100% / 6)); }
+    }
+    .vt-promo-group { display: flex; align-items: center; flex-shrink: 0; padding: 13px 0; }
+    .vt-promo-item {
+      display: inline-block; white-space: nowrap; padding: 0 16px;
+      font-size: .92rem; font-weight: 800; letter-spacing: .03em;
+      text-transform: uppercase; color: #ffffff;
+    }
+    .vt-promo-pct {
+      color: #ff8a3d;
+      text-shadow: 0 0 10px rgba(242,107,33,.9), 0 0 22px rgba(242,107,33,.55);
+    }
+    .vt-promo-dot { color: #f26b21; font-size: 1rem; line-height: 1; padding: 0 2px; opacity: .95; }
+    .vt-promo-cta {
+      flex-shrink: 0; display: inline-flex; align-items: center; gap: 8px;
+      margin: 0 16px; padding: 9px 22px; border-radius: var(--radius-pill);
+      background: linear-gradient(135deg, #f26b21 0%, #ff8a3d 100%);
+      color: #ffffff; font-weight: 800; font-size: .82rem;
+      letter-spacing: .06em; text-transform: uppercase; white-space: nowrap;
+      box-shadow: 0 0 18px rgba(242,107,33,.65), 0 4px 14px rgba(0,0,0,.35);
+      animation: vtPromoCtaPulse 2.2s ease-in-out infinite;
+      transition: transform .15s ease, box-shadow .15s ease;
+    }
+    .vt-promo-cta:hover {
+      transform: translateY(-1px) scale(1.03);
+      box-shadow: 0 0 28px rgba(242,107,33,.9), 0 6px 18px rgba(0,0,0,.4);
+    }
+    .vt-promo-cta i { font-size: .75rem; }
+    @keyframes vtPromoCtaPulse {
+      0%, 100% { box-shadow: 0 0 14px rgba(242,107,33,.55), 0 4px 14px rgba(0,0,0,.35); }
+      50%      { box-shadow: 0 0 26px rgba(242,107,33,.95), 0 4px 14px rgba(0,0,0,.35); }
+    }
+    @media (max-width: 640px) {
+      .vt-promo-inner { flex-direction: column; }
+      .vt-promo-viewport { width: 100%; }
+      .vt-promo-group { padding: 11px 0; }
+      .vt-promo-item { font-size: .8rem; padding: 0 12px; }
+      .vt-promo-cta { margin: 4px 0 12px; align-self: center; padding: 8px 20px; font-size: .78rem; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .vt-promo-bar, .vt-promo-track, .vt-promo-cta { animation: none !important; }
+    }
+    /* ===== END PROMO MARQUEE BANNER ===== */
   </style>
 </head>
 <body>
@@ -492,6 +562,80 @@
       </div>
     </div>
   </header>
+
+  <!-- ===== PROMO MARQUEE BANNER ===== -->
+  <div class="vt-promo-bar" role="region" aria-label="Current promotions">
+    <div class="vt-promo-inner">
+      <div class="vt-promo-viewport">
+        <div class="vt-promo-track">
+          <div class="vt-promo-group">
+            <span class="vt-promo-item"><span class="vt-promo-pct">50%</span> OFF $1,000+ PROJECTS</span>
+            <span class="vt-promo-dot">•</span>
+            <span class="vt-promo-item"><span class="vt-promo-pct">40%</span> OFF $500+ PROJECTS</span>
+            <span class="vt-promo-dot">•</span>
+            <span class="vt-promo-item"><span class="vt-promo-pct">25%</span> OFF $200+ PROJECTS</span>
+            <span class="vt-promo-dot">•</span>
+            <span class="vt-promo-item">BIGGER PROJECTS, BIGGER SAVINGS!</span>
+            <span class="vt-promo-dot">•</span>
+          </div>
+          <div class="vt-promo-group" aria-hidden="true">
+            <span class="vt-promo-item"><span class="vt-promo-pct">50%</span> OFF $1,000+ PROJECTS</span>
+            <span class="vt-promo-dot">•</span>
+            <span class="vt-promo-item"><span class="vt-promo-pct">40%</span> OFF $500+ PROJECTS</span>
+            <span class="vt-promo-dot">•</span>
+            <span class="vt-promo-item"><span class="vt-promo-pct">25%</span> OFF $200+ PROJECTS</span>
+            <span class="vt-promo-dot">•</span>
+            <span class="vt-promo-item">BIGGER PROJECTS, BIGGER SAVINGS!</span>
+            <span class="vt-promo-dot">•</span>
+          </div>
+          <div class="vt-promo-group" aria-hidden="true">
+            <span class="vt-promo-item"><span class="vt-promo-pct">50%</span> OFF $1,000+ PROJECTS</span>
+            <span class="vt-promo-dot">•</span>
+            <span class="vt-promo-item"><span class="vt-promo-pct">40%</span> OFF $500+ PROJECTS</span>
+            <span class="vt-promo-dot">•</span>
+            <span class="vt-promo-item"><span class="vt-promo-pct">25%</span> OFF $200+ PROJECTS</span>
+            <span class="vt-promo-dot">•</span>
+            <span class="vt-promo-item">BIGGER PROJECTS, BIGGER SAVINGS!</span>
+            <span class="vt-promo-dot">•</span>
+          </div>
+          <div class="vt-promo-group" aria-hidden="true">
+            <span class="vt-promo-item"><span class="vt-promo-pct">50%</span> OFF $1,000+ PROJECTS</span>
+            <span class="vt-promo-dot">•</span>
+            <span class="vt-promo-item"><span class="vt-promo-pct">40%</span> OFF $500+ PROJECTS</span>
+            <span class="vt-promo-dot">•</span>
+            <span class="vt-promo-item"><span class="vt-promo-pct">25%</span> OFF $200+ PROJECTS</span>
+            <span class="vt-promo-dot">•</span>
+            <span class="vt-promo-item">BIGGER PROJECTS, BIGGER SAVINGS!</span>
+            <span class="vt-promo-dot">•</span>
+          </div>
+          <div class="vt-promo-group" aria-hidden="true">
+            <span class="vt-promo-item"><span class="vt-promo-pct">50%</span> OFF $1,000+ PROJECTS</span>
+            <span class="vt-promo-dot">•</span>
+            <span class="vt-promo-item"><span class="vt-promo-pct">40%</span> OFF $500+ PROJECTS</span>
+            <span class="vt-promo-dot">•</span>
+            <span class="vt-promo-item"><span class="vt-promo-pct">25%</span> OFF $200+ PROJECTS</span>
+            <span class="vt-promo-dot">•</span>
+            <span class="vt-promo-item">BIGGER PROJECTS, BIGGER SAVINGS!</span>
+            <span class="vt-promo-dot">•</span>
+          </div>
+          <div class="vt-promo-group" aria-hidden="true">
+            <span class="vt-promo-item"><span class="vt-promo-pct">50%</span> OFF $1,000+ PROJECTS</span>
+            <span class="vt-promo-dot">•</span>
+            <span class="vt-promo-item"><span class="vt-promo-pct">40%</span> OFF $500+ PROJECTS</span>
+            <span class="vt-promo-dot">•</span>
+            <span class="vt-promo-item"><span class="vt-promo-pct">25%</span> OFF $200+ PROJECTS</span>
+            <span class="vt-promo-dot">•</span>
+            <span class="vt-promo-item">BIGGER PROJECTS, BIGGER SAVINGS!</span>
+            <span class="vt-promo-dot">•</span>
+          </div>
+        </div>
+      </div>
+      <a href="https://sales.vertted.com" class="vt-promo-cta" target="_blank" rel="noopener">
+        Learn More <i class="fas fa-arrow-right"></i>
+      </a>
+    </div>
+  </div>
+  <!-- ===== END PROMO MARQUEE BANNER ===== -->
 
   <!-- ===== PAGE HEADER ===== -->
   <section class="page-header">
